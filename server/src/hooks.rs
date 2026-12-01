@@ -32,18 +32,24 @@ pub const COMPUTE_HOOKS: &[(&str, ComputeHook)] = &[
     //   ("work_orders", ...), ("procurements", ...), ("purchase_orders", ...), ("fixed_assets", ...),
     //   ("performance_cards", ...)
     // entities_lab.py: ("lab_tests", erp_lab::compute_lab_test), ("sample_receipts", ...), ("nonconformities", ...)
-    // entities_monitor.py: ("instruments", monitor::compute_instrument)
+    // entities_monitor.py:
+    ("instruments", crate::monitor::compute_instrument),
     // entities_report.py: ("project_reports", client_reports::compute_report),
     //   ("lab_tests", client_reports::seal_lab_test)          (after erp_lab's lab_tests hook)
-    // entities_work.py: ("tasks", ...), ("field_submissions", ...), ("crew_deployments", ...),
-    //   ("lab_work_orders", <source + compute_lab_order>),
-    //   ("projects", <standard tasks>)                         (after the zone hook)
-    //   ("lab_tests", erp_work::refresh_orders_for_test)        (after the seal hook)
+    // entities_work.py (the projects hook after the zone hook, the lab_tests hook after the seal hook):
+    ("tasks", crate::erp_work::compute_task),
+    ("field_submissions", crate::erp_work::compute_submission),
+    ("crew_deployments", crate::erp_work::compute_deployment),
+    ("lab_work_orders", crate::erp_work::compute_work_order),
+    ("projects", crate::erp_work::project_tasks),
+    ("lab_tests", crate::erp_work::refresh_orders_for_test),
 ];
 
 /// Lock hooks; the first one listed for an entity is used.
 pub const LOCK_HOOKS: &[(&str, LockHook)] = &[
-    // entities_work.py: ("field_submissions", erp_work::submission_lock), ("projects", erp_work::project_delete_guard)
+    // entities_work.py:
+    ("field_submissions", crate::erp_work::submission_lock),
+    ("projects", crate::erp_work::project_delete_guard),
 ];
 
 /// Approval-step hooks; the first one listed for an entity is used.

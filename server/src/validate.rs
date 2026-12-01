@@ -676,6 +676,124 @@ impl Validator {
     }
 }
 
+// Lists of booleans and lists with a minimum length (work coordination routes).
+impl Validator {
+    fn list_length_ok(
+        &mut self,
+        name: &str,
+        value: &Value,
+        len: usize,
+        min: usize,
+        max: usize,
+    ) -> bool {
+        if len > max {
+            self.error(
+                &[json!(name)],
+                "too_long",
+                format!(
+                    "List should have at most {max} item{} after validation, not {len}",
+                    plural(max)
+                ),
+                value,
+                Some(json!({"field_type": "List", "max_length": max, "actual_length": len})),
+            );
+            return false;
+        }
+        if len < min {
+            self.error(
+                &[json!(name)],
+                "too_short",
+                format!(
+                    "List should have at least {min} item{} after validation, not {len}",
+                    plural(min)
+                ),
+                value,
+                Some(json!({"field_type": "List", "min_length": min, "actual_length": len})),
+            );
+            return false;
+        }
+        true
+    }
+
+    /// An `Optional[List[bool]]` with at most `max_len` items (pydantic's lax booleans).
+    pub fn opt_bool_list(&mut self, name: &str, max_len: usize) -> Option<Vec<bool>> {
+        let value = match self.obj.get(name).cloned() {
+            None | Some(Value::Null) => return None,
+            Some(v) => v,
+        };
+        let Value::Array(items) = &value else {
+            self.error(
+                &[json!(name)],
+                "list_type",
+                "Input should be a valid list".into(),
+                &value,
+                None,
+            );
+            return None;
+        };
+        if !self.list_length_ok(name, &value, items.len(), 0, max_len) {
+            return None;
+        }
+        let mut out = Vec::new();
+        for (i, item) in items.iter().enumerate() {
+            let parsed = match item {
+                Value::Bool(b) => Ok(*b),
+                Value::Number(n) => match n.as_f64() {
+                    Some(x) if x == 0.0 || x == 1.0 => Ok(x == 1.0),
+                    Some(x) if x.fract() == 0.0 => Err("bool_parsing"),
+                    _ => Err("bool_type"),
+                },
+                Value::String(s) => match s.to_lowercase().as_str() {
+                    "0" | "off" | "f" | "false" | "n" | "no" => Ok(false),
+                    "1" | "on" | "t" | "true" | "y" | "yes" => Ok(true),
+                    _ => Err("bool_parsing"),
+                },
+                _ => Err("bool_type"),
+            };
+            match parsed {
+                Ok(b) => out.push(b),
+                Err(kind) => {
+                    let msg = if kind == "bool_parsing" {
+                        "Input should be a valid boolean, unable to interpret input"
+                    } else {
+                        "Input should be a valid boolean"
+                    };
+                    self.error(&[json!(name), json!(i)], kind, msg.into(), item, None);
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// A required `List[str]` with `min_len` to `max_len` items.
+    pub fn str_list_min(&mut self, name: &str, min_len: usize, max_len: usize) -> Vec<String> {
+        let Some(value) = self.obj.get(name).cloned() else {
+            self.missing(name);
+            return Vec::new();
+        };
+        let Value::Array(items) = &value else {
+            self.error(
+                &[json!(name)],
+                "list_type",
+                "Input should be a valid list".into(),
+                &value,
+                None,
+            );
+            return Vec::new();
+        };
+        if !self.list_length_ok(name, &value, items.len(), min_len, max_len) {
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for (i, item) in items.iter().enumerate() {
+            if let Some(s) = self.check_str(&[json!(name), json!(i)], item, 0, usize::MAX) {
+                out.push(s);
+            }
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

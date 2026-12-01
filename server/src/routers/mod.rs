@@ -3,6 +3,7 @@
 
 pub mod audit;
 pub mod auth;
+pub mod erp_work;
 pub mod records;
 pub mod testing;
 pub mod users;
