@@ -12,6 +12,8 @@ pub mod config;
 pub mod docstore;
 pub mod eng;
 pub mod entities;
+pub mod erp_lab;
+pub mod erp_ops;
 pub mod error;
 pub mod fields;
 pub mod geo;

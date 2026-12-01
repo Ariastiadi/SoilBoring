@@ -12,6 +12,7 @@ use serde_json::Value;
 
 use crate::error::AppResult;
 use crate::records::Record;
+use crate::{erp_lab, erp_ops};
 
 /// Calculation run on every save (`COMPUTE_HOOKS[entity](record)`), before the built-in totals.
 pub type ComputeHook = fn(&mut Record) -> AppResult<()>;
@@ -28,10 +29,20 @@ pub type ActionHook = fn(&mut Record, &str, &str, &str) -> AppResult<()>;
 pub const COMPUTE_HOOKS: &[(&str, ComputeHook)] = &[
     // entities_commercial.py: ("pbd", ...), ("client_decisions", ...), ("work_plans", ...),
     //   ("guarantees", ...), ("projects", <zone from province>)
-    // entities_ops.py: ("vendors", ...), ("vendor_evaluations", ...), ("equipment", ...), ("mobilisations", ...),
-    //   ("work_orders", ...), ("procurements", ...), ("purchase_orders", ...), ("fixed_assets", ...),
-    //   ("performance_cards", ...)
-    // entities_lab.py: ("lab_tests", erp_lab::compute_lab_test), ("sample_receipts", ...), ("nonconformities", ...)
+    // entities_ops.py
+    ("vendors", erp_ops::compute_vendor),
+    ("vendor_evaluations", erp_ops::compute_vendor_evaluation),
+    ("equipment", erp_ops::compute_equipment),
+    ("mobilisations", erp_ops::compute_mobilisation),
+    ("work_orders", erp_ops::compute_work_order),
+    ("procurements", erp_ops::compute_procurement),
+    ("purchase_orders", erp_ops::compute_purchase_order),
+    ("fixed_assets", erp_ops::compute_fixed_asset),
+    ("performance_cards", erp_ops::compute_performance),
+    // entities_lab.py
+    ("lab_tests", erp_lab::compute_lab_test),
+    ("sample_receipts", erp_lab::compute_sample_receipt),
+    ("nonconformities", erp_lab::compute_nonconformity),
     // entities_monitor.py: ("instruments", monitor::compute_instrument)
     // entities_report.py: ("project_reports", client_reports::compute_report),
     //   ("lab_tests", client_reports::seal_lab_test)          (after erp_lab's lab_tests hook)
