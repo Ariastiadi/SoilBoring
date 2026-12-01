@@ -27,7 +27,9 @@ async fn reset() -> Json<Value> {
 
 /// `{"NAME": "value" | null, ...}`: sets or unsets environment variables for this server.
 async fn set_env(body: JsonBody) -> AppResult<Json<Value>> {
-    let Some(Value::Object(vars)) = body.0 else { return Err(AppError::http(422, "Send an object")) };
+    let Some(Value::Object(vars)) = body.0 else {
+        return Err(AppError::http(422, "Send an object"));
+    };
     for (name, value) in vars {
         config::set_test_override(&name, value.as_str().map(str::to_string));
     }

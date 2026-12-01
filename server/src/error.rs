@@ -17,7 +17,11 @@ use crate::docstore::StoreError;
 pub enum AppError {
     /// `HTTPException(status_code, detail, headers)`.
     #[error("{status}: {detail}")]
-    Http { status: StatusCode, detail: Value, headers: Vec<(&'static str, String)> },
+    Http {
+        status: StatusCode,
+        detail: Value,
+        headers: Vec<(&'static str, String)>,
+    },
     /// Input that cannot be stored or calculated (422), e.g. `records.RecordError`.
     #[error("{0}")]
     Invalid(String),
@@ -56,9 +60,17 @@ impl AppError {
     /// Adds a response header (e.g. `Retry-After`).
     pub fn with_header(self, name: &'static str, value: impl Into<String>) -> Self {
         match self {
-            AppError::Http { status, detail, mut headers } => {
+            AppError::Http {
+                status,
+                detail,
+                mut headers,
+            } => {
                 headers.push((name, value.into()));
-                AppError::Http { status, detail, headers }
+                AppError::Http {
+                    status,
+                    detail,
+                    headers,
+                }
             }
             other => other,
         }
@@ -86,7 +98,10 @@ impl AppError {
     /// The `detail` text (for errors whose detail is a string).
     pub fn detail_text(&self) -> String {
         match self {
-            AppError::Http { detail: Value::String(s), .. } => s.clone(),
+            AppError::Http {
+                detail: Value::String(s),
+                ..
+            } => s.clone(),
             AppError::Http { detail, .. } => detail.to_string(),
             AppError::Invalid(s) | AppError::Conflict(s) | AppError::Internal(s) => s.clone(),
             AppError::NotFound => "Not Found".into(),
@@ -118,19 +133,27 @@ impl IntoResponse for AppError {
             tracing::error!("internal error: {message}");
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                [(axum::http::header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+                [(
+                    axum::http::header::CONTENT_TYPE,
+                    "text/plain; charset=utf-8",
+                )],
                 "Internal Server Error",
             )
                 .into_response();
         }
         let status = self.status();
         let (detail, headers) = match self {
-            AppError::Http { detail, headers, .. } => (detail, headers),
+            AppError::Http {
+                detail, headers, ..
+            } => (detail, headers),
             other => (Value::String(other.detail_text()), Vec::new()),
         };
         let mut response = (status, axum::Json(json!({ "detail": detail }))).into_response();
         for (name, value) in headers {
-            if let (Ok(name), Ok(value)) = (HeaderName::from_bytes(name.as_bytes()), HeaderValue::from_str(&value)) {
+            if let (Ok(name), Ok(value)) = (
+                HeaderName::from_bytes(name.as_bytes()),
+                HeaderValue::from_str(&value),
+            ) {
                 response.headers_mut().insert(name, value);
             }
         }

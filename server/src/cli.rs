@@ -15,7 +15,10 @@ const USAGE: &str = "usage: soilboring [serve | create-user EMAIL [--role {admin
 const CLI_ROLES: [&str; 5] = ["admin", "manager", "general", "lab", "finance"];
 
 pub fn run(args: &[String]) -> ExitCode {
-    let runtime = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
+    let runtime = match tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+    {
         Ok(rt) => rt,
         Err(err) => {
             eprintln!("Error: {err}");

@@ -50,11 +50,15 @@ pub fn send(to: &str, subject: &str, body: &str) -> bool {
         return false;
     }
     if config::testing() {
-        outbox().lock().push(json!({"to": to, "subject": subject, "body": body}));
+        outbox()
+            .lock()
+            .push(json!({"to": to, "subject": subject, "body": body}));
         return true;
     }
     let host = config::env_str("SMTP_HOST");
-    let port_text = config::env("SMTP_PORT").filter(|p| !p.is_empty()).unwrap_or_else(|| "587".into());
+    let port_text = config::env("SMTP_PORT")
+        .filter(|p| !p.is_empty())
+        .unwrap_or_else(|| "587".into());
     let Ok(port) = crate::py::strip(&port_text).parse::<u16>() else {
         tracing::warn!("Could not send email to {to}: invalid SMTP_PORT {port_text:?}");
         return false;
@@ -67,7 +71,8 @@ pub fn send(to: &str, subject: &str, body: &str) -> bool {
         None if !user.is_empty() => user.clone(),
         None => format!("no-reply@{host}"),
     };
-    let use_ssl = port == 465 || ["1", "true", "yes"].contains(&config::env_str("SMTP_SSL").to_lowercase().as_str());
+    let use_ssl = port == 465
+        || ["1", "true", "yes"].contains(&config::env_str("SMTP_SSL").to_lowercase().as_str());
     let result = (|| -> Result<(), String> {
         let from: Mailbox = sender.parse().map_err(|e| format!("invalid sender: {e}"))?;
         let to_box: Mailbox = to.parse().map_err(|e| format!("invalid recipient: {e}"))?;
@@ -78,12 +83,24 @@ pub fn send(to: &str, subject: &str, body: &str) -> bool {
             .header(ContentType::TEXT_PLAIN)
             .body(body.to_string())
             .map_err(|e| e.to_string())?;
-        let builder = if use_ssl { SmtpTransport::relay(&host) } else { SmtpTransport::starttls_relay(&host) }
-            .map_err(|e| e.to_string())?
-            .port(port)
-            .timeout(Some(Duration::from_secs(15)));
-        let builder = if user.is_empty() { builder } else { builder.credentials(Credentials::new(user.clone(), password)) };
-        builder.build().send(&message).map(|_| ()).map_err(|e| e.to_string())
+        let builder = if use_ssl {
+            SmtpTransport::relay(&host)
+        } else {
+            SmtpTransport::starttls_relay(&host)
+        }
+        .map_err(|e| e.to_string())?
+        .port(port)
+        .timeout(Some(Duration::from_secs(15)));
+        let builder = if user.is_empty() {
+            builder
+        } else {
+            builder.credentials(Credentials::new(user.clone(), password))
+        };
+        builder
+            .build()
+            .send(&message)
+            .map(|_| ())
+            .map_err(|e| e.to_string())
     })();
     match result {
         Ok(()) => true,

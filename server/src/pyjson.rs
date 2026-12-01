@@ -17,13 +17,33 @@ pub struct Style {
 
 impl Style {
     /// `json.dumps(v, ensure_ascii=False, separators=(",", ":"))`.
-    pub const COMPACT: Style = Style { indent: None, ensure_ascii: false, item_sep: ",", key_sep: ":" };
+    pub const COMPACT: Style = Style {
+        indent: None,
+        ensure_ascii: false,
+        item_sep: ",",
+        key_sep: ":",
+    };
     /// `json.dumps(v, separators=(",", ":"))`.
-    pub const COMPACT_ASCII: Style = Style { indent: None, ensure_ascii: true, item_sep: ",", key_sep: ":" };
+    pub const COMPACT_ASCII: Style = Style {
+        indent: None,
+        ensure_ascii: true,
+        item_sep: ",",
+        key_sep: ":",
+    };
     /// `json.dumps(v)`.
-    pub const DEFAULT: Style = Style { indent: None, ensure_ascii: true, item_sep: ", ", key_sep: ": " };
+    pub const DEFAULT: Style = Style {
+        indent: None,
+        ensure_ascii: true,
+        item_sep: ", ",
+        key_sep: ": ",
+    };
     /// `json.dumps(v, indent=2)`.
-    pub const INDENT2: Style = Style { indent: Some(2), ensure_ascii: true, item_sep: ",", key_sep: ": " };
+    pub const INDENT2: Style = Style {
+        indent: Some(2),
+        ensure_ascii: true,
+        item_sep: ",",
+        key_sep: ": ",
+    };
 }
 
 /// `json.dumps(value, ...)` with the given style.
@@ -136,11 +156,26 @@ mod tests {
     #[test]
     fn matches_python_dumps() {
         let v = json!({"email": "ä@x", "n": [1, 2.0, 1e16], "e": {}, "l": []});
-        assert_eq!(compact(&v), r#"{"email":"ä@x","n":[1,2.0,1e+16],"e":{},"l":[]}"#);
-        assert_eq!(dumps(&v, Style::COMPACT_ASCII), "{\"email\":\"\\u00e4@x\",\"n\":[1,2.0,1e+16],\"e\":{},\"l\":[]}");
-        assert_eq!(dumps(&json!([{"a": 1}]), Style::INDENT2), "[\n  {\n    \"a\": 1\n  }\n]");
-        assert_eq!(dumps(&json!({"a": [1, "😀"]}), Style::DEFAULT), "{\"a\": [1, \"\\ud83d\\ude00\"]}");
-        assert_eq!(dumps(&json!("\u{7f}\u{1}"), Style::COMPACT_ASCII), r#""\u007f\u0001""#);
+        assert_eq!(
+            compact(&v),
+            r#"{"email":"ä@x","n":[1,2.0,1e+16],"e":{},"l":[]}"#
+        );
+        assert_eq!(
+            dumps(&v, Style::COMPACT_ASCII),
+            "{\"email\":\"\\u00e4@x\",\"n\":[1,2.0,1e+16],\"e\":{},\"l\":[]}"
+        );
+        assert_eq!(
+            dumps(&json!([{"a": 1}]), Style::INDENT2),
+            "[\n  {\n    \"a\": 1\n  }\n]"
+        );
+        assert_eq!(
+            dumps(&json!({"a": [1, "😀"]}), Style::DEFAULT),
+            "{\"a\": [1, \"\\ud83d\\ude00\"]}"
+        );
+        assert_eq!(
+            dumps(&json!("\u{7f}\u{1}"), Style::COMPACT_ASCII),
+            r#""\u007f\u0001""#
+        );
         assert_eq!(compact(&json!("\u{7f}")), "\"\u{7f}\"");
     }
 }

@@ -32,7 +32,10 @@ pub const DEPARTMENTS: [(&str, &str); 6] = [
 ];
 
 fn department_role(department: &str) -> Option<&'static str> {
-    DEPARTMENTS.iter().find(|(d, _)| *d == department).map(|(_, r)| *r)
+    DEPARTMENTS
+        .iter()
+        .find(|(d, _)| *d == department)
+        .map(|(_, r)| *r)
 }
 
 fn disposable_domains() -> &'static HashSet<String> {
@@ -77,12 +80,20 @@ fn at_of(entry: &Map<String, Value>) -> f64 {
 
 fn load() -> AppResult<IndexMap<String, Map<String, Value>>> {
     let mut out = IndexMap::new();
-    let Some(text) = docstore::read_text(REQUESTS_DOC)? else { return Ok(out) };
-    let Ok(Value::Array(data)) = serde_json::from_str::<Value>(&text) else { return Ok(out) };
+    let Some(text) = docstore::read_text(REQUESTS_DOC)? else {
+        return Ok(out);
+    };
+    let Ok(Value::Array(data)) = serde_json::from_str::<Value>(&text) else {
+        return Ok(out);
+    };
     let cutoff = py::time_now() - PENDING_DAYS * 86400.0;
     for entry in data {
-        let Value::Object(entry) = entry else { continue };
-        let Some(email) = entry.get("email").and_then(Value::as_str) else { continue };
+        let Value::Object(entry) = entry else {
+            continue;
+        };
+        let Some(email) = entry.get("email").and_then(Value::as_str) else {
+            continue;
+        };
         if at_of(&entry) > cutoff {
             out.insert(email.to_lowercase(), entry);
         }
@@ -97,33 +108,66 @@ fn sorted_by_at(requests: &IndexMap<String, Map<String, Value>>) -> Vec<&Map<Str
 }
 
 fn save(requests: &IndexMap<String, Map<String, Value>>) -> AppResult<()> {
-    let items: Vec<Value> = sorted_by_at(requests).into_iter().map(|m| Value::Object(m.clone())).collect();
-    docstore::write_text(REQUESTS_DOC, &(pyjson::dumps(&Value::Array(items), Style::INDENT2) + "\n"), true)?;
+    let items: Vec<Value> = sorted_by_at(requests)
+        .into_iter()
+        .map(|m| Value::Object(m.clone()))
+        .collect();
+    docstore::write_text(
+        REQUESTS_DOC,
+        &(pyjson::dumps(&Value::Array(items), Style::INDENT2) + "\n"),
+        true,
+    )?;
     Ok(())
 }
 
 /// Stores a request; `true` when a new one was stored. Errors only for problems the applicant
 /// can fix, or the limits.
-pub fn submit(email: &str, password: &str, name: &str, department: &str, note: &str, source: &str) -> AppResult<bool> {
+pub fn submit(
+    email: &str,
+    password: &str,
+    name: &str,
+    department: &str,
+    note: &str,
+    source: &str,
+) -> AppResult<bool> {
     if !enabled() {
-        return Err(AppError::http(403, "Account requests are switched off; ask an administrator for an account"));
+        return Err(AppError::http(
+            403,
+            "Account requests are switched off; ask an administrator for an account",
+        ));
     }
     let email = auth::normalize_email(email).map_err(|e| AppError::http(400, e))?;
     if is_disposable(&email) {
-        return Err(AppError::http(400, "Use your work or personal email address, not a temporary inbox"));
+        return Err(AppError::http(
+            400,
+            "Use your work or personal email address, not a temporary inbox",
+        ));
     }
     let name = py::collapse_ws(name);
     if py::len(&name) < 2 {
         return Err(AppError::http(400, "Enter your full name"));
     }
-    let department = if department_role(department).is_some() { department } else { "other" };
+    let department = if department_role(department).is_some() {
+        department
+    } else {
+        "other"
+    };
     if py::len(password) < auth::MIN_PASSWORD_LENGTH {
-        return Err(AppError::http(400, format!("Password must be at least {} characters", auth::MIN_PASSWORD_LENGTH)));
+        return Err(AppError::http(
+            400,
+            format!(
+                "Password must be at least {} characters",
+                auth::MIN_PASSWORD_LENGTH
+            ),
+        ));
     }
     // Counted before the (slow) password hash, so the form cannot be used to load the server.
     if !auth::allow_signup(source, SIGNUPS_PER_HOUR)? {
-        return Err(AppError::http(429, "Too many account requests from this connection. Try again in an hour.")
-            .with_header("Retry-After", "3600"));
+        return Err(AppError::http(
+            429,
+            "Too many account requests from this connection. Try again in an hour.",
+        )
+        .with_header("Retry-After", "3600"));
     }
     let password_hash = auth::hash_new_password(password)?;
     if auth::user_exists(&email)? {
@@ -135,7 +179,10 @@ pub fn submit(email: &str, password: &str, name: &str, department: &str, note: &
             return Ok(false); // the first request stands
         }
         if requests.len() >= MAX_PENDING {
-            return Err(AppError::http(503, "Too many account requests are waiting. Ask an administrator for an account."));
+            return Err(AppError::http(
+                503,
+                "Too many account requests are waiting. Ask an administrator for an account.",
+            ));
         }
         let entry = json!({
             "email": email,
@@ -193,7 +240,11 @@ fn take(email: &str) -> AppResult<Option<Map<String, Value>>> {
 
 pub fn approve(email: &str, role: &str) -> AppResult<Value> {
     let request = take(email)?.ok_or_else(|| AppError::http(404, "Account request not found"))?;
-    let req_email = request.get("email").and_then(Value::as_str).unwrap_or("").to_string();
+    let req_email = request
+        .get("email")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let password = request.get("password").map(py::str_of).unwrap_or_default();
     let name = text_or(&request, "name", "");
     match auth::create_user_with_hash(&req_email, &password, role, &name) {
@@ -227,7 +278,11 @@ mod tests {
 
     #[test]
     fn temporary_inboxes() {
-        assert!(is_disposable("a@mailinator.com") && is_disposable("x@sub.10minutemail.com") && is_disposable("y@MAILINATOR.COM"));
+        assert!(
+            is_disposable("a@mailinator.com")
+                && is_disposable("x@sub.10minutemail.com")
+                && is_disposable("y@MAILINATOR.COM")
+        );
         assert!(!is_disposable("a@gmail.com") && !is_disposable("budi@contoh.co.id"));
     }
 }

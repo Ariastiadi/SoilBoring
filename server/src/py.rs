@@ -48,7 +48,11 @@ pub fn float_repr(x: f64) -> String {
         return if x > 0.0 { "inf".into() } else { "-inf".into() };
     }
     if x == 0.0 {
-        return if x.is_sign_negative() { "-0.0".into() } else { "0.0".into() };
+        return if x.is_sign_negative() {
+            "-0.0".into()
+        } else {
+            "0.0".into()
+        };
     }
     // Rust's `{:e}` prints the shortest round-trip digits, e.g. "1.2345e3" or "-5e-7".
     let sci = format!("{x:e}");
@@ -70,7 +74,11 @@ pub fn float_repr(x: f64) -> String {
         format!("{sign}{out}")
     } else {
         let (first, rest) = digits.split_at(1);
-        let mant = if rest.is_empty() { first.to_string() } else { format!("{first}.{rest}") };
+        let mant = if rest.is_empty() {
+            first.to_string()
+        } else {
+            format!("{first}.{rest}")
+        };
         let esign = if exp < 0 { '-' } else { '+' };
         format!("{sign}{mant}e{esign}{:02}", exp.abs())
     }
@@ -90,7 +98,10 @@ pub fn str_of(value: &Value) -> String {
             format!("[{}]", parts.join(", "))
         }
         Value::Object(map) => {
-            let parts: Vec<String> = map.iter().map(|(k, v)| format!("{}: {}", repr_str(k), repr_of(v))).collect();
+            let parts: Vec<String> = map
+                .iter()
+                .map(|(k, v)| format!("{}: {}", repr_str(k), repr_of(v)))
+                .collect();
             format!("{{{}}}", parts.join(", "))
         }
     }
@@ -114,7 +125,11 @@ pub fn repr_of(value: &Value) -> String {
 
 /// Python's `repr(str)` (single quotes unless the text holds a single quote and no double quote).
 pub fn repr_str(text: &str) -> String {
-    let quote = if text.contains('\'') && !text.contains('"') { '"' } else { '\'' };
+    let quote = if text.contains('\'') && !text.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
     let mut out = String::with_capacity(text.len() + 2);
     out.push(quote);
     for c in text.chars() {
@@ -127,7 +142,9 @@ pub fn repr_str(text: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => out.push_str(&format!("\\x{:02x}", c as u32)),
+            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
+                out.push_str(&format!("\\x{:02x}", c as u32))
+            }
             c => out.push(c),
         }
     }
@@ -154,7 +171,8 @@ pub fn truthy_opt(value: Option<&Value>) -> bool {
 
 /// `value in (None, "")`.
 pub fn is_none_or_empty_str(value: Option<&Value>) -> bool {
-    matches!(value, None | Some(Value::Null)) || matches!(value, Some(Value::String(s)) if s.is_empty())
+    matches!(value, None | Some(Value::Null))
+        || matches!(value, Some(Value::String(s)) if s.is_empty())
 }
 
 /// `value in (None, "", [])` (also true for `False`/`0`? no: `0 == ""` is False in Python).
@@ -221,20 +239,35 @@ pub fn is_iso_date(text: &str) -> bool {
         y >= 1 && chrono::NaiveDate::from_ymd_opt(y as i32, m, d).is_some()
     };
     let valid_week = |y: u32, w: u32, d: u32| {
-        y >= 1 && (1..=7).contains(&d) && chrono::NaiveDate::from_isoywd_opt(y as i32, w, weekday(d)).is_some()
+        y >= 1
+            && (1..=7).contains(&d)
+            && chrono::NaiveDate::from_isoywd_opt(y as i32, w, weekday(d)).is_some()
     };
     match b.len() {
-        10 if b[4] == b'-' && b[7] == b'-' && digits(&b[..4]) && digits(&b[5..7]) && digits(&b[8..]) => {
+        10 if b[4] == b'-'
+            && b[7] == b'-'
+            && digits(&b[..4])
+            && digits(&b[5..7])
+            && digits(&b[8..]) =>
+        {
             valid_ymd(num(&b[..4]), num(&b[5..7]), num(&b[8..]))
         }
-        10 if b[4] == b'-' && b[5] == b'W' && b[8] == b'-' && digits(&b[..4]) && digits(&b[6..8]) && digits(&b[9..]) => {
+        10 if b[4] == b'-'
+            && b[5] == b'W'
+            && b[8] == b'-'
+            && digits(&b[..4])
+            && digits(&b[6..8])
+            && digits(&b[9..]) =>
+        {
             valid_week(num(&b[..4]), num(&b[6..8]), num(&b[9..]))
         }
         8 if digits(b) => valid_ymd(num(&b[..4]), num(&b[4..6]), num(&b[6..])),
         8 if b[4] == b'-' && b[5] == b'W' && digits(&b[..4]) && digits(&b[6..]) => {
             valid_week(num(&b[..4]), num(&b[6..]), 1)
         }
-        7 if b[4] == b'W' && digits(&b[..4]) && digits(&b[5..]) => valid_week(num(&b[..4]), num(&b[5..]), 1),
+        7 if b[4] == b'W' && digits(&b[..4]) && digits(&b[5..]) => {
+            valid_week(num(&b[..4]), num(&b[5..]), 1)
+        }
         8 if b[4] == b'W' && digits(&b[..4]) && digits(&b[5..]) => {
             valid_week(num(&b[..4]), num(&b[5..7]), num(&b[7..]))
         }
@@ -293,10 +326,25 @@ mod tests {
 
     #[test]
     fn iso_dates() {
-        for ok in ["2026-10-01", "20261001", "2026-W40", "2026-W40-3", "2026W40", "2026W403"] {
+        for ok in [
+            "2026-10-01",
+            "20261001",
+            "2026-W40",
+            "2026-W40-3",
+            "2026W40",
+            "2026W403",
+        ] {
             assert!(is_iso_date(ok), "{ok}");
         }
-        for bad in ["2026-13-01", "2026-02-30", "26-10-01", "2026/10/01", "", "0000-01-01", "2026-W54"] {
+        for bad in [
+            "2026-13-01",
+            "2026-02-30",
+            "26-10-01",
+            "2026/10/01",
+            "",
+            "0000-01-01",
+            "2026-W54",
+        ] {
             assert!(!is_iso_date(bad), "{bad}");
         }
     }

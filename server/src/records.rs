@@ -26,13 +26,22 @@ pub const FILE_TYPES: [(&str, &[u8]); 8] = [
     ("text/csv", b""),
     ("text/plain", b""),
     ("application/zip", b"PK"),
-    ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", b"PK"),
-    ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", b"PK"),
+    (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        b"PK",
+    ),
+    (
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        b"PK",
+    ),
 ];
 
 /// `^[a-f0-9]{16,24}$`: record and file ids.
 pub fn is_id(text: &str) -> bool {
-    (16..=24).contains(&text.len()) && text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    (16..=24).contains(&text.len())
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn is_email(text: &str) -> bool {
@@ -61,7 +70,11 @@ pub fn lock_name(entity: &str) -> String {
 /// Stores a record document in the Python format.
 pub fn write_record(entity: &str, record: &Record) -> AppResult<()> {
     let id = record.get("id").and_then(Value::as_str).unwrap_or("");
-    docstore::write_text(&doc_name(entity, id)?, &pyjson::compact(&Value::Object(record.clone())), false)?;
+    docstore::write_text(
+        &doc_name(entity, id)?,
+        &pyjson::compact(&Value::Object(record.clone())),
+        false,
+    )?;
     Ok(())
 }
 
@@ -81,7 +94,9 @@ pub fn get_record(entity: &str, record_id: &str) -> AppResult<Record> {
     let text = docstore::read_text(&doc_name(entity, record_id)?)?.ok_or(AppError::NotFound)?;
     match serde_json::from_str(&text)? {
         Value::Object(record) => Ok(record),
-        _ => Err(AppError::Internal(format!("record {entity}/{record_id} is not an object"))),
+        _ => Err(AppError::Internal(format!(
+            "record {entity}/{record_id} is not an object"
+        ))),
     }
 }
 
@@ -100,7 +115,9 @@ fn finite(value: &Value, f: &F, place: &str) -> AppResult<Value> {
         Value::Null => return Ok(Value::Null),
         Value::String(s) if py::strip(s).is_empty() => return Ok(Value::Null),
         Value::Bool(_) => return Err(not_number()),
-        Value::String(s) => crate::calcbase::parse_py_float(&s.replace(',', ".")).ok_or_else(not_number)?,
+        Value::String(s) => {
+            crate::calcbase::parse_py_float(&s.replace(',', ".")).ok_or_else(not_number)?
+        }
         Value::Number(n) => n.as_f64().ok_or_else(not_number)?,
         _ => return Err(not_number()),
     };
@@ -117,7 +134,11 @@ fn finite(value: &Value, f: &F, place: &str) -> AppResult<Value> {
             return Err(invalid(format!("{place} must be at most {}", fmt_g(max))));
         }
     }
-    let number = if f.kind == "int" { number.trunc() } else { number };
+    let number = if f.kind == "int" {
+        number.trunc()
+    } else {
+        number
+    };
     Ok(json!(py_round(number, 6)))
 }
 
@@ -130,7 +151,9 @@ fn text(value: &Value, limit: usize, place: &str) -> AppResult<String> {
     };
     let cleaned = py::strip(&raw.replace('\0', "")).to_string();
     if py::len(&cleaned) > limit {
-        return Err(invalid(format!("{place} must be at most {limit} characters")));
+        return Err(invalid(format!(
+            "{place} must be at most {limit} characters"
+        )));
     }
     Ok(cleaned)
 }
@@ -141,14 +164,22 @@ fn none_or_empty(value: &Value) -> bool {
 
 /// Validates one value of a field (`_clean_value`). `record` holds the values cleaned so far
 /// (select filters and variants read the field they depend on from it).
-pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Refs) -> AppResult<Value> {
+pub fn clean_value(
+    f: &F,
+    value: &Value,
+    place: &str,
+    record: &Record,
+    refs: Refs,
+) -> AppResult<Value> {
     match f.kind.as_str() {
         "number" | "int" | "money" | "percent" => finite(value, f, place),
         "text" | "longtext" => Ok(json!(text(value, f.maxlen, place)?)),
         "email" => {
             let t = text(value, 254, place)?;
             if !t.is_empty() && !is_email(&t) {
-                return Err(invalid(format!("{place}: enter a valid email address (name@domain)")));
+                return Err(invalid(format!(
+                    "{place}: enter a valid email address (name@domain)"
+                )));
             }
             Ok(json!(t))
         }
@@ -164,15 +195,25 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
         "select" => {
             let t = text(value, 60, place)?;
             if !t.is_empty() && !f.option_values().contains(&t) {
-                return Err(invalid(format!("{place}: choose one of the listed options")));
+                return Err(invalid(format!(
+                    "{place}: choose one of the listed options"
+                )));
             }
             if let (false, Some(filter)) = (t.is_empty(), &f.options_filter) {
                 let group = record.get(filter).cloned().unwrap_or(Value::Null);
-                let allowed = f.options.iter().flatten().filter_map(Value::as_array).any(|o| {
-                    o.first().map(py::str_of).as_deref() == Some(t.as_str()) && (o.len() < 3 || o[2] == group)
-                });
+                let allowed = f
+                    .options
+                    .iter()
+                    .flatten()
+                    .filter_map(Value::as_array)
+                    .any(|o| {
+                        o.first().map(py::str_of).as_deref() == Some(t.as_str())
+                            && (o.len() < 3 || o[2] == group)
+                    });
                 if !allowed {
-                    return Err(invalid(format!("{place}: this option does not belong to the chosen {filter}")));
+                    return Err(invalid(format!(
+                        "{place}: this option does not belong to the chosen {filter}"
+                    )));
                 }
             }
             Ok(json!(t))
@@ -181,13 +222,17 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
             if none_or_empty(value) {
                 return Ok(json!([]));
             }
-            let Value::Array(items) = value else { return Err(invalid(format!("{place}: choose from the list"))) };
+            let Value::Array(items) = value else {
+                return Err(invalid(format!("{place}: choose from the list")));
+            };
             let allowed = f.option_values();
             let mut out: Vec<String> = Vec::new();
             for item in items {
                 let s = py::str_of(item);
                 if !allowed.contains(&s) {
-                    return Err(invalid(format!("{place}: choose one of the listed options")));
+                    return Err(invalid(format!(
+                        "{place}: choose one of the listed options"
+                    )));
                 }
                 if !out.contains(&s) {
                     out.push(s);
@@ -198,7 +243,9 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
         "ref" => {
             let t = text(value, 40, place)?;
             if !t.is_empty() && (!is_id(&t) || !refs(f.ref_entity.as_deref().unwrap_or(""), &t)?) {
-                return Err(invalid(format!("{place}: the chosen record no longer exists")));
+                return Err(invalid(format!(
+                    "{place}: the chosen record no longer exists"
+                )));
             }
             Ok(json!(t))
         }
@@ -206,17 +253,27 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
             if none_or_empty(value) {
                 return Ok(json!([]));
             }
-            let Value::Array(items) = value else { return Err(invalid(format!("{place} must be a list"))) };
+            let Value::Array(items) = value else {
+                return Err(invalid(format!("{place} must be a list")));
+            };
             if items.len() > f.max_items {
                 return Err(invalid(format!("{place}: at most {} rows", f.max_items)));
             }
             let mut rows = Vec::with_capacity(items.len());
             for (i, row) in items.iter().enumerate() {
-                let Value::Object(row) = row else { return Err(invalid(format!("{place} row {} is not valid", i + 1))) };
+                let Value::Object(row) = row else {
+                    return Err(invalid(format!("{place} row {} is not valid", i + 1)));
+                };
                 let mut clean = Record::new();
                 for sub in f.fields.iter().flatten() {
                     let sub_place = format!("{place} row {}, {}", i + 1, sub.label);
-                    let v = clean_value(sub, row.get(&sub.name).unwrap_or(&Value::Null), &sub_place, &clean, refs)?;
+                    let v = clean_value(
+                        sub,
+                        row.get(&sub.name).unwrap_or(&Value::Null),
+                        &sub_place,
+                        &clean,
+                        refs,
+                    )?;
                     if sub.required && py::is_blank(&v) {
                         return Err(invalid(format!("{sub_place} is required")));
                     }
@@ -240,7 +297,9 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
                     Value::Object(m) => m.get("id").map(py::str_of).unwrap_or_default(),
                     _ => String::new(),
                 };
-                let meta = file_meta(&file_id)?.ok_or_else(|| invalid(format!("{place}: a file was not found; upload it again")))?;
+                let meta = file_meta(&file_id)?.ok_or_else(|| {
+                    invalid(format!("{place}: a file was not found; upload it again"))
+                })?;
                 files.push(meta);
             }
             Ok(Value::Array(files))
@@ -252,7 +311,9 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
             if none_or_empty(value) {
                 return Ok(json!({}));
             }
-            let Value::Object(obj) = value else { return Err(invalid(format!("{place} is not valid"))) };
+            let Value::Object(obj) = value else {
+                return Err(invalid(format!("{place} is not valid")));
+            };
             if let (Some(by), Some(variants)) = (&f.variants_by, &f.variants) {
                 let selector = match record.get(by) {
                     Some(v) if py::truthy(v) => py::str_of(v),
@@ -261,7 +322,13 @@ pub fn clean_value(f: &F, value: &Value, place: &str, record: &Record, refs: Ref
                 let mut clean = Record::new();
                 for sub in variants.get(&selector).into_iter().flatten() {
                     let sub_place = format!("{place}, {}", sub.label);
-                    let v = clean_value(sub, obj.get(&sub.name).unwrap_or(&Value::Null), &sub_place, &clean, refs)?;
+                    let v = clean_value(
+                        sub,
+                        obj.get(&sub.name).unwrap_or(&Value::Null),
+                        &sub_place,
+                        &clean,
+                        refs,
+                    )?;
                     clean.insert(sub.name.clone(), v);
                 }
                 return Ok(Value::Object(clean));
@@ -330,7 +397,10 @@ fn rows<'a>(record: &'a Record, key: &str) -> Vec<&'a Record> {
 }
 
 fn totals(record: &mut Record, discount: bool) {
-    let mut subtotal: f64 = rows(record, "items").iter().map(|r| n0(r.get("qty")) * n0(r.get("unit_price"))).sum();
+    let mut subtotal: f64 = rows(record, "items")
+        .iter()
+        .map(|r| n0(r.get("qty")) * n0(r.get("unit_price")))
+        .sum();
     if discount {
         subtotal *= 1.0 - n0(record.get("discount_pct")) / 100.0;
     }
@@ -353,7 +423,12 @@ fn round_up(value: f64, step: f64) -> f64 {
 fn rate_buildup(record: &mut Record) -> AppResult<()> {
     let lines = rows(record, "buildup");
     if !py::truthy_opt(record.get("buildup")) {
-        for key in ["cost_unit", "suggested_internal", "suggested_client", "variance_pct"] {
+        for key in [
+            "cost_unit",
+            "suggested_internal",
+            "suggested_client",
+            "variance_pct",
+        ] {
             record.insert(key.into(), Value::Null);
         }
         return Ok(());
@@ -361,7 +436,9 @@ fn rate_buildup(record: &mut Record) -> AppResult<()> {
     let mut hpj = 0.0;
     for line in &lines {
         let hours = n0(line.get("life_hours"));
-        let Some(coef) = num_opt(line.get("coef")) else { continue };
+        let Some(coef) = num_opt(line.get("coef")) else {
+            continue;
+        };
         if hours == 0.0 {
             continue;
         }
@@ -372,22 +449,38 @@ fn rate_buildup(record: &mut Record) -> AppResult<()> {
         cost *= alloc / 100.0;
         hpj += cost / hours * coef;
     }
-    let base = hpj * (1.0 + n0(record.get("contingency_pct")) / 100.0) * (1.0 + n0(record.get("risk_pct")) / 100.0);
+    let base = hpj
+        * (1.0 + n0(record.get("contingency_pct")) / 100.0)
+        * (1.0 + n0(record.get("risk_pct")) / 100.0);
     let step = match record.get("rounding") {
         Some(v) if py::truthy(v) => match v {
             Value::Number(n) => n.as_f64().unwrap_or(1000.0),
-            other => crate::calcbase::parse_py_float(&py::str_of(other))
-                .ok_or_else(|| AppError::Internal(format!("could not convert string to float: {}", py::repr_of(other))))?,
+            other => crate::calcbase::parse_py_float(&py::str_of(other)).ok_or_else(|| {
+                AppError::Internal(format!(
+                    "could not convert string to float: {}",
+                    py::repr_of(other)
+                ))
+            })?,
         },
         _ => 1000.0,
     };
-    let internal = round_up(base * (1.0 + n0(record.get("margin_internal_pct")) / 100.0), step);
-    let client = round_up(base * (1.0 + n0(record.get("margin_client_pct")) / 100.0), step);
+    let internal = round_up(
+        base * (1.0 + n0(record.get("margin_internal_pct")) / 100.0),
+        step,
+    );
+    let client = round_up(
+        base * (1.0 + n0(record.get("margin_client_pct")) / 100.0),
+        step,
+    );
     record.insert("cost_unit".into(), json!(money(hpj)));
     record.insert("suggested_internal".into(), json!(internal));
     record.insert("suggested_client".into(), json!(client));
     let price = n0(record.get("price"));
-    let variance = if client != 0.0 { json!(py_round((price - client) / client * 100.0, 1)) } else { Value::Null };
+    let variance = if client != 0.0 {
+        json!(py_round((price - client) / client * 100.0, 1))
+    } else {
+        Value::Null
+    };
     record.insert("variance_pct".into(), variance);
     Ok(())
 }
@@ -403,17 +496,31 @@ fn price_check(record: &mut Record) -> AppResult<()> {
             Some(v) if py::truthy(v) => v.clone(),
             _ => json!(""),
         };
-        let Some(rate) = rates.iter().rev().find(|r| r.get("id") == Some(&rate_id)) else { continue };
+        let Some(rate) = rates.iter().rev().find(|r| r.get("id") == Some(&rate_id)) else {
+            continue;
+        };
         let net = n0(row.get("unit_price")) * (1.0 - discount);
-        let code = rate.get("code").map(py::str_of).unwrap_or_else(|| "None".into());
+        let code = rate
+            .get("code")
+            .map(py::str_of)
+            .unwrap_or_else(|| "None".into());
         if py::truthy_opt(rate.get("min_price")) && net < n0(rate.get("min_price")) {
-            return Err(invalid(format!("{code}: the price is below the minimum selling price")));
+            return Err(invalid(format!(
+                "{code}: the price is below the minimum selling price"
+            )));
         }
         if py::truthy_opt(rate.get("internal_price")) && net < n0(rate.get("internal_price")) {
             below.push(code);
         }
     }
-    let note = if below.is_empty() { String::new() } else { format!("Below the internal price, needs approval: {}", below.join(", ")) };
+    let note = if below.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "Below the internal price, needs approval: {}",
+            below.join(", ")
+        )
+    };
     record.insert("price_check".into(), json!(note));
     Ok(())
 }
@@ -467,7 +574,7 @@ fn str_key(record: &Record, key: &str) -> String {
 
 fn add_utm(record: &mut Record) {
     let utm = geo::describe(record.get("latitude"), record.get("longitude"));
-    record.insert("utm".into(), utm.map(Value::Object).unwrap_or(Value::Null));
+    record.insert("utm".into(), utm.unwrap_or(Value::Null));
 }
 
 /// Computed fields of a record, run on every save inside the entity lock (`compute`).
@@ -492,14 +599,23 @@ pub fn compute(entity_name: &str, record: &mut Record, today: Option<&str>) -> A
             let subtotal = n0(record.get("subtotal"));
             let pph = money(subtotal * n0(record.get("pph_pct")) / 100.0);
             record.insert("pph".into(), json!(pph));
-            let paid: f64 = rows(record, "payments").iter().map(|p| n0(p.get("amount"))).sum();
+            let paid: f64 = rows(record, "payments")
+                .iter()
+                .map(|p| n0(p.get("amount")))
+                .sum();
             record.insert("paid".into(), json!(money(paid)));
             // The client pays the total less the withholding tax it keeps (PPh 23).
             let due = n0(record.get("total")) - pph;
             let outstanding = money((due - paid).max(0.0));
             record.insert("outstanding".into(), json!(outstanding));
-            let today = today.map(str::to_string).unwrap_or_else(|| Local::now().date_naive().format("%Y-%m-%d").to_string());
-            let status = record.get("status").and_then(Value::as_str).unwrap_or("").to_string();
+            let today = today
+                .map(str::to_string)
+                .unwrap_or_else(|| Local::now().date_naive().format("%Y-%m-%d").to_string());
+            let status = record
+                .get("status")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             let due_date = str_key(record, "due_date");
             let payment_status = if status == "cancelled" {
                 record.insert("outstanding".into(), json!(0.0));
@@ -551,12 +667,21 @@ pub fn compute(entity_name: &str, record: &mut Record, today: Option<&str>) -> A
             Some(Value::Object(m)) if !m.is_empty() => m.clone(),
             _ => Map::new(),
         };
-        let present = |res: &Map<String, Value>, k: &str| !matches!(res.get(k), None | Some(Value::Null));
-        if test_type == "atterberg" && !present(&res, "pi") && present(&res, "ll") && present(&res, "pl") {
+        let present =
+            |res: &Map<String, Value>, k: &str| !matches!(res.get(k), None | Some(Value::Null));
+        if test_type == "atterberg"
+            && !present(&res, "pi")
+            && present(&res, "ll")
+            && present(&res, "pl")
+        {
             let pi = py_round(n0(res.get("ll")) - n0(res.get("pl")), 2);
             res.insert("pi".into(), json!(pi));
         }
-        if test_type == "grain_size" && !present(&res, "fines") && present(&res, "silt") && present(&res, "clay") {
+        if test_type == "grain_size"
+            && !present(&res, "fines")
+            && present(&res, "silt")
+            && present(&res, "clay")
+        {
             let fines = py_round(n0(res.get("silt")) + n0(res.get("clay")), 2);
             res.insert("fines".into(), json!(fines));
         }
@@ -577,11 +702,17 @@ fn next_number(entity: &Entity, when: &str) -> AppResult<String> {
         let mut current: i64 = if stored.is_empty() {
             0
         } else {
-            stored.parse().map_err(|_| AppError::Internal(format!("invalid counter {counter_doc}")))?
+            stored
+                .parse()
+                .map_err(|_| AppError::Internal(format!("invalid counter {counter_doc}")))?
         };
         let taken: std::collections::HashSet<String> = list_records(&entity.name)?
             .iter()
-            .map(|r| r.get(&entity.number_field).map(py::str_of).unwrap_or_else(|| "None".into()))
+            .map(|r| {
+                r.get(&entity.number_field)
+                    .map(py::str_of)
+                    .unwrap_or_else(|| "None".into())
+            })
             .collect();
         let number = loop {
             current += 1;
@@ -612,7 +743,9 @@ fn unique_check(entity: &Entity, record: &Record, record_id: Option<&str>) -> Ap
         "rates" => "code",
         _ => return Ok(()), // project_reports: number + version, see client_reports
     };
-    let Some(value) = record.get(key).filter(|v| py::truthy(v)) else { return Ok(()) };
+    let Some(value) = record.get(key).filter(|v| py::truthy(v)) else {
+        return Ok(());
+    };
     let wanted = py::strip(&py::str_of(value)).to_lowercase();
     for other in list_records(&entity.name)? {
         let same_id = match (other.get("id"), record_id) {
@@ -621,70 +754,106 @@ fn unique_check(entity: &Entity, record: &Record, record_id: Option<&str>) -> Ap
             _ => false,
         };
         if !same_id && py::strip(&str_key(&other, key)).to_lowercase() == wanted {
-            let label = entity.field(key).map(|f| f.label.clone()).unwrap_or_else(|| key.to_string());
-            return Err(AppError::Conflict(format!("{label} '{}' is already used", py::str_of(value))));
+            let label = entity
+                .field(key)
+                .map(|f| f.label.clone())
+                .unwrap_or_else(|| key.to_string());
+            return Err(AppError::Conflict(format!(
+                "{label} '{}' is already used",
+                py::str_of(value)
+            )));
         }
     }
     Ok(())
 }
 
 fn file_fields(entity: &Entity) -> Vec<&str> {
-    entity.fields.iter().filter(|f| f.kind == "files").map(|f| f.name.as_str()).collect()
+    entity
+        .fields
+        .iter()
+        .filter(|f| f.kind == "files")
+        .map(|f| f.name.as_str())
+        .collect()
 }
 
 fn file_ids(record: &Record, field: &str) -> Vec<String> {
-    rows(record, field).iter().map(|m| m.get("id").map(py::str_of).unwrap_or_default()).collect()
+    rows(record, field)
+        .iter()
+        .map(|m| m.get("id").map(py::str_of).unwrap_or_default())
+        .collect()
 }
 
 /// Validates and stores a record (new when `record_id` is `None`, except for singletons).
 /// `expected_updated_at` refuses a save over someone else's newer change.
-pub fn save(entity_name: &str, data: &Record, user: &str, record_id: Option<&str>, expected_updated_at: Option<&Value>) -> AppResult<Record> {
+pub fn save(
+    entity_name: &str,
+    data: &Record,
+    user: &str,
+    record_id: Option<&str>,
+    expected_updated_at: Option<&Value>,
+) -> AppResult<Record> {
     let entity = entities::get(entity_name).ok_or(AppError::NotFound)?;
     let mut cleaned = clean(entity, data, &exists)?;
-    let (record, before) = docstore::with_lock(&lock_name(entity_name), || -> AppResult<(Record, Record)> {
-        let mut record_id = record_id.map(str::to_string);
-        let mut before = Record::new();
-        if entity.singleton && record_id.is_none() {
-            if let Some(existing) = get_singleton(entity_name)? {
-                record_id = existing.get("id").and_then(Value::as_str).map(str::to_string);
-            }
-        }
-        if let Some(id) = &record_id {
-            before = get_record(entity_name, id)?;
-            if let Some(expected) = expected_updated_at {
-                if before.get("updated_at") != Some(expected) {
-                    let who = str_key(&before, "updated_by");
-                    let who = if who.is_empty() { "Someone".to_string() } else { who };
-                    return Err(AppError::Conflict(format!("{who} changed this record in the meantime; reload before saving")));
+    let (record, before) = docstore::with_lock(
+        &lock_name(entity_name),
+        || -> AppResult<(Record, Record)> {
+            let mut record_id = record_id.map(str::to_string);
+            let mut before = Record::new();
+            if entity.singleton && record_id.is_none() {
+                if let Some(existing) = get_singleton(entity_name)? {
+                    record_id = existing
+                        .get("id")
+                        .and_then(Value::as_str)
+                        .map(str::to_string);
                 }
             }
-        }
-        if !entity.number_field.is_empty() && !py::truthy_opt(cleaned.get(&entity.number_field)) {
-            let number = match before.get(&entity.number_field) {
-                Some(v) if py::truthy(v) => v.clone(),
-                _ => json!(next_number(entity, &str_key(&cleaned, "date"))?),
-            };
-            cleaned.insert(entity.number_field.clone(), number);
-        }
-        unique_check(entity, &cleaned, record_id.as_deref())?;
-        let mut record = before.clone();
-        for (k, v) in &cleaned {
-            record.insert(k.clone(), v.clone());
-        }
-        let id = record_id.clone().unwrap_or_else(|| secrets::token_hex(8));
-        record.insert("id".into(), json!(id));
-        if before.is_empty() {
-            record.insert("created_at".into(), json!(py::utc_now_iso()));
-            record.insert("created_by".into(), json!(user));
-        }
-        record.insert("updated_at".into(), json!(py::utc_now_iso()));
-        record.insert("updated_by".into(), json!(user));
-        compute(entity_name, &mut record, None)?;
-        write_record(entity_name, &record)?;
-        Ok((record, before))
-    })?;
+            if let Some(id) = &record_id {
+                before = get_record(entity_name, id)?;
+                if let Some(expected) = expected_updated_at {
+                    if before.get("updated_at") != Some(expected) {
+                        let who = str_key(&before, "updated_by");
+                        let who = if who.is_empty() {
+                            "Someone".to_string()
+                        } else {
+                            who
+                        };
+                        return Err(AppError::Conflict(format!(
+                            "{who} changed this record in the meantime; reload before saving"
+                        )));
+                    }
+                }
+            }
+            if !entity.number_field.is_empty() && !py::truthy_opt(cleaned.get(&entity.number_field))
+            {
+                let number = match before.get(&entity.number_field) {
+                    Some(v) if py::truthy(v) => v.clone(),
+                    _ => json!(next_number(entity, &str_key(&cleaned, "date"))?),
+                };
+                cleaned.insert(entity.number_field.clone(), number);
+            }
+            unique_check(entity, &cleaned, record_id.as_deref())?;
+            let mut record = before.clone();
+            for (k, v) in &cleaned {
+                record.insert(k.clone(), v.clone());
+            }
+            let id = record_id.clone().unwrap_or_else(|| secrets::token_hex(8));
+            record.insert("id".into(), json!(id));
+            if before.is_empty() {
+                record.insert("created_at".into(), json!(py::utc_now_iso()));
+                record.insert("created_by".into(), json!(user));
+            }
+            record.insert("updated_at".into(), json!(py::utc_now_iso()));
+            record.insert("updated_by".into(), json!(user));
+            compute(entity_name, &mut record, None)?;
+            write_record(entity_name, &record)?;
+            Ok((record, before))
+        },
+    )?;
     // Files removed from the record are deleted.
-    let kept: Vec<String> = file_fields(entity).iter().flat_map(|name| file_ids(&record, name)).collect();
+    let kept: Vec<String> = file_fields(entity)
+        .iter()
+        .flat_map(|name| file_ids(&record, name))
+        .collect();
     for name in file_fields(entity) {
         for id in file_ids(&before, name) {
             if !kept.contains(&id) {
@@ -737,12 +906,21 @@ pub fn references_to(entity_name: &str, record_id: &str) -> AppResult<Vec<String
             continue;
         }
         for record in list_records(&other.name)? {
-            let hit = ref_fields.iter().any(|name| record.get(*name) == Some(&target))
-                || item_refs.iter().any(|(name, sub)| rows(&record, name).iter().any(|row| row.get(*sub) == Some(&target)));
+            let hit = ref_fields
+                .iter()
+                .any(|name| record.get(*name) == Some(&target))
+                || item_refs.iter().any(|(name, sub)| {
+                    rows(&record, name)
+                        .iter()
+                        .any(|row| row.get(*sub) == Some(&target))
+                });
             if hit {
                 let title = match record.get(&other.title) {
                     Some(v) if py::truthy(v) => py::str_of(v),
-                    _ => record.get("id").map(py::str_of).unwrap_or_else(|| "None".into()),
+                    _ => record
+                        .get("id")
+                        .map(py::str_of)
+                        .unwrap_or_else(|| "None".into()),
                 };
                 found.push(format!("{} {title}", other.label_one));
             }
@@ -764,7 +942,10 @@ pub fn remove(entity_name: &str, record_id: &str) -> AppResult<Record> {
         let users = references_to(entity_name, record_id)?;
         if !users.is_empty() {
             let shown: Vec<&str> = users.iter().take(5).map(String::as_str).collect();
-            return Err(AppError::Conflict(format!("Still used by: {}", shown.join(", "))));
+            return Err(AppError::Conflict(format!(
+                "Still used by: {}",
+                shown.join(", ")
+            )));
         }
         docstore::delete(&doc_name(entity_name, record_id)?)?;
         Ok(record)
@@ -798,9 +979,13 @@ fn strict_base64() -> base64::engine::GeneralPurpose {
 /// Stores an uploaded attachment; returns its metadata.
 pub fn add_file(name: &str, content_type: &str, data_base64: &str, user: &str) -> AppResult<Value> {
     let Some((_, magic)) = FILE_TYPES.iter().find(|(t, _)| *t == content_type) else {
-        return Err(invalid("This file type is not accepted (PDF, JPEG, PNG, CSV, TXT, ZIP, XLSX, DOCX)"));
+        return Err(invalid(
+            "This file type is not accepted (PDF, JPEG, PNG, CSV, TXT, ZIP, XLSX, DOCX)",
+        ));
     };
-    let raw = strict_base64().decode(data_base64.as_bytes()).map_err(|_| invalid("The file could not be read; upload it again"))?;
+    let raw = strict_base64()
+        .decode(data_base64.as_bytes())
+        .map_err(|_| invalid("The file could not be read; upload it again"))?;
     if raw.len() > MAX_FILE_BYTES {
         return Err(invalid("A file can be at most 5 MB"));
     }
@@ -809,20 +994,40 @@ pub fn add_file(name: &str, content_type: &str, data_base64: &str, user: &str) -
     }
     let file_id = secrets::token_hex(12);
     let base = py::strip(if name.is_empty() { "file" } else { name }).to_string();
-    let cleaned: String = base.chars().map(|c| if (c as u32) < 0x20 || c == '/' || c == '\\' { '_' } else { c }).collect();
+    let cleaned: String = base
+        .chars()
+        .map(|c| {
+            if (c as u32) < 0x20 || c == '/' || c == '\\' {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
     let cleaned = py::truncate(&cleaned, 120);
-    let cleaned = if cleaned.is_empty() { "file".to_string() } else { cleaned };
+    let cleaned = if cleaned.is_empty() {
+        "file".to_string()
+    } else {
+        cleaned
+    };
     let meta = json!({
         "id": file_id, "name": cleaned, "type": content_type, "size": raw.len(),
         "added_at": py::utc_now_iso(), "added_by": user,
     });
-    let payload = json!({"meta": meta, "data": base64::engine::general_purpose::STANDARD.encode(&raw)});
-    docstore::write_text(&file_doc(&file_id)?, &pyjson::dumps(&payload, Style::DEFAULT), false)?;
+    let payload =
+        json!({"meta": meta, "data": base64::engine::general_purpose::STANDARD.encode(&raw)});
+    docstore::write_text(
+        &file_doc(&file_id)?,
+        &pyjson::dumps(&payload, Style::DEFAULT),
+        false,
+    )?;
     Ok(meta)
 }
 
 fn load_file(file_id: &str) -> AppResult<Option<Value>> {
-    let Ok(doc) = file_doc(file_id) else { return Ok(None) };
+    let Ok(doc) = file_doc(file_id) else {
+        return Ok(None);
+    };
     match docstore::read_text(&doc)? {
         Some(text) if !text.is_empty() => Ok(Some(serde_json::from_str(&text)?)),
         _ => Ok(None),
@@ -836,12 +1041,17 @@ pub fn file_meta(file_id: &str) -> AppResult<Option<Value>> {
 
 /// Metadata and content of a stored attachment.
 pub fn read_file(file_id: &str) -> AppResult<Option<(Value, Vec<u8>)>> {
-    let Some(payload) = load_file(file_id)? else { return Ok(None) };
+    let Some(payload) = load_file(file_id)? else {
+        return Ok(None);
+    };
     let data = payload.get("data").and_then(Value::as_str).unwrap_or("");
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(data.as_bytes())
         .map_err(|e| AppError::Internal(format!("stored file {file_id}: {e}")))?;
-    Ok(Some((payload.get("meta").cloned().unwrap_or(Value::Null), bytes)))
+    Ok(Some((
+        payload.get("meta").cloned().unwrap_or(Value::Null),
+        bytes,
+    )))
 }
 
 pub fn delete_file(file_id: &str) -> AppResult<()> {
@@ -875,13 +1085,19 @@ pub fn can_see(entity: &Entity, role: &str, record: &Record, user_email: &str) -
 
 /// Why a record cannot be changed now (lock hook, approval flow), or `None`. The reviewer may
 /// correct a submitted record and the approver a reviewed one.
-pub fn locked_by_workflow(entity: &Entity, record: Option<&Record>, role: &str) -> AppResult<Option<String>> {
+pub fn locked_by_workflow(
+    entity: &Entity,
+    record: Option<&Record>,
+    role: &str,
+) -> AppResult<Option<String>> {
     if let (Some(guard), Some(record)) = (hooks::lock_hook(&entity.name), record) {
         if let Some(reason) = guard(record, role, "edit")?.filter(|r| !r.is_empty()) {
             return Ok(Some(reason));
         }
     }
-    let Some(record) = record.filter(|_| entity.workflow) else { return Ok(None) };
+    let Some(record) = record.filter(|_| entity.workflow) else {
+        return Ok(None);
+    };
     let state = wf_state(record);
     Ok(match state.as_str() {
         "draft" | "returned" => None,
@@ -907,7 +1123,8 @@ pub fn can_write(entity: &Entity, role: &str, record: Option<&Record>, user_emai
         return true;
     }
     if entity.own_write.iter().any(|r| r == role) {
-        return record.is_none_or(|r| str_key(r, "created_by").to_lowercase() == user_email.to_lowercase());
+        return record
+            .is_none_or(|r| str_key(r, "created_by").to_lowercase() == user_email.to_lowercase());
     }
     false
 }
@@ -917,8 +1134,17 @@ pub fn for_viewer(entity: &Entity, record: &Record, role: &str) -> Record {
     if ["admin", "manager", "finance"].contains(&role) {
         return record.clone();
     }
-    let private: Vec<&str> = entity.fields.iter().filter(|f| f.private).map(|f| f.name.as_str()).collect();
-    record.iter().filter(|(k, _)| !private.contains(&k.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect()
+    let private: Vec<&str> = entity
+        .fields
+        .iter()
+        .filter(|f| f.private)
+        .map(|f| f.name.as_str())
+        .collect();
+    record
+        .iter()
+        .filter(|(k, _)| !private.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
 }
 
 #[cfg(test)]
@@ -939,12 +1165,34 @@ mod tests {
     #[test]
     fn cleaning_matches_python_messages() {
         let projects = entities::get("projects").unwrap();
-        let bad = clean(projects, &rec(json!({"code": "P", "name": "N", "client_id": "", "status": "tender"})), &no_refs);
+        let bad = clean(
+            projects,
+            &rec(json!({"code": "P", "name": "N", "client_id": "", "status": "tender"})),
+            &no_refs,
+        );
         assert_eq!(bad.unwrap_err().detail_text(), "Client is required");
-        let bad = clean(projects, &rec(json!({"code": "P", "name": "N", "client_id": "0123456789abcdef", "status": "zzz"})), &no_refs);
-        assert_eq!(bad.unwrap_err().detail_text(), "Status: choose one of the listed options");
-        let bad = clean(projects, &rec(json!({"code": "P", "name": "N", "client_id": "0123456789abcdef", "contract_value": -1})), &no_refs);
-        assert_eq!(bad.unwrap_err().detail_text(), "Contract value (IDR) must be at least 0");
+        let bad = clean(
+            projects,
+            &rec(
+                json!({"code": "P", "name": "N", "client_id": "0123456789abcdef", "status": "zzz"}),
+            ),
+            &no_refs,
+        );
+        assert_eq!(
+            bad.unwrap_err().detail_text(),
+            "Status: choose one of the listed options"
+        );
+        let bad = clean(
+            projects,
+            &rec(
+                json!({"code": "P", "name": "N", "client_id": "0123456789abcdef", "contract_value": -1}),
+            ),
+            &no_refs,
+        );
+        assert_eq!(
+            bad.unwrap_err().detail_text(),
+            "Contract value (IDR) must be at least 0"
+        );
         let ok = clean(
             projects,
             &rec(json!({"code": " P ", "name": "N", "client_id": "0123456789abcdef", "contract_value": "1,5", "zone": "x"})),
@@ -959,27 +1207,35 @@ mod tests {
 
     #[test]
     fn totals_and_invoices() {
-        let mut q = rec(json!({"items": [{"qty": 30.0, "unit_price": 450000.0}, {"qty": 15.0, "unit_price": 150000.0}],
-                              "discount_pct": 10.0, "tax_pct": 11.0}));
+        let mut q = rec(
+            json!({"items": [{"qty": 30.0, "unit_price": 450000.0}, {"qty": 15.0, "unit_price": 150000.0}],
+                              "discount_pct": 10.0, "tax_pct": 11.0}),
+        );
         totals(&mut q, true);
         assert_eq!(q["subtotal"], json!(14175000.0));
         assert_eq!(q["tax"], json!(1559250.0));
-        let mut inv = rec(json!({"items": [{"qty": 1.0, "unit_price": 10000000.0}], "tax_pct": 11.0, "pph_pct": 2.0,
-                                "payments": [{"amount": 5000000.0}], "status": "sent", "due_date": "2026-10-20"}));
+        let mut inv = rec(
+            json!({"items": [{"qty": 1.0, "unit_price": 10000000.0}], "tax_pct": 11.0, "pph_pct": 2.0,
+                                "payments": [{"amount": 5000000.0}], "status": "sent", "due_date": "2026-10-20"}),
+        );
         compute("invoices", &mut inv, Some("2026-11-01")).unwrap();
         assert_eq!(inv["total"], json!(11100000.0));
         assert_eq!(inv["outstanding"], json!(5900000.0));
         assert_eq!(inv["payment_status"], json!("partial"));
-        let mut unpaid = rec(json!({"status": "sent", "due_date": "2026-10-20", "items": [{"qty": 1.0, "unit_price": 5.0}]}));
+        let mut unpaid = rec(
+            json!({"status": "sent", "due_date": "2026-10-20", "items": [{"qty": 1.0, "unit_price": 5.0}]}),
+        );
         compute("invoices", &mut unpaid, Some("2026-11-01")).unwrap();
         assert_eq!(unpaid["payment_status"], json!("overdue"));
     }
 
     #[test]
     fn rate_buildup_prices() {
-        let mut r = rec(json!({"buildup": [{"qty": 1.0, "unit_cost": 1600000000.0, "life_hours": 46720.0, "residual_pct": 10.0, "coef": 0.667}],
+        let mut r = rec(
+            json!({"buildup": [{"qty": 1.0, "unit_cost": 1600000000.0, "life_hours": 46720.0, "residual_pct": 10.0, "coef": 0.667}],
                               "contingency_pct": 5.0, "risk_pct": 3.0, "margin_internal_pct": 30.0, "margin_client_pct": 60.0,
-                              "rounding": "1000", "price": 50000.0}));
+                              "rounding": "1000", "price": 50000.0}),
+        );
         rate_buildup(&mut r).unwrap();
         // Python: records._rate_buildup on the same record.
         assert_eq!(r["cost_unit"], json!(20558.0));
@@ -995,6 +1251,8 @@ mod tests {
         let record = rec(json!({"contract_value": 5, "name": "x", "created_by": "a@b"}));
         assert!(!for_viewer(projects, &record, "general").contains_key("contract_value"));
         assert!(for_viewer(projects, &record, "finance").contains_key("contract_value"));
-        assert!(can_write(projects, "manager", None, "x") && !can_write(projects, "general", None, "x"));
+        assert!(
+            can_write(projects, "manager", None, "x") && !can_write(projects, "general", None, "x")
+        );
     }
 }

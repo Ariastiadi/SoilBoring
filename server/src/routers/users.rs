@@ -25,23 +25,41 @@ pub fn router() -> Router<AppState> {
         .route(
             "/api/users/directory",
             get(directory)
-                .post(|h: HeaderMap, u: OriginalUri, b: JsonBody| by_path_post(h, u, "directory".into(), b))
-                .put(|h: HeaderMap, u: OriginalUri, b: JsonBody| by_path_put(h, u, "directory".into(), b))
+                .post(|h: HeaderMap, u: OriginalUri, b: JsonBody| {
+                    by_path_post(h, u, "directory".into(), b)
+                })
+                .put(|h: HeaderMap, u: OriginalUri, b: JsonBody| {
+                    by_path_put(h, u, "directory".into(), b)
+                })
                 .delete(|h: HeaderMap, u: OriginalUri| by_path_delete(h, u, "directory".into())),
         )
         .route(
             "/api/users/requests",
             get(account_requests)
-                .post(|h: HeaderMap, u: OriginalUri, b: JsonBody| by_path_post(h, u, "requests".into(), b))
-                .put(|h: HeaderMap, u: OriginalUri, b: JsonBody| by_path_put(h, u, "requests".into(), b))
+                .post(|h: HeaderMap, u: OriginalUri, b: JsonBody| {
+                    by_path_post(h, u, "requests".into(), b)
+                })
+                .put(|h: HeaderMap, u: OriginalUri, b: JsonBody| {
+                    by_path_put(h, u, "requests".into(), b)
+                })
                 .delete(|h: HeaderMap, u: OriginalUri| by_path_delete(h, u, "requests".into())),
         )
         .route(
             "/api/users/{*rest}",
             get(|| async { method_not_allowed() })
-                .post(|h: HeaderMap, u: OriginalUri, Path(rest): Path<String>, b: JsonBody| by_path_post(h, u, rest, b))
-                .put(|h: HeaderMap, u: OriginalUri, Path(rest): Path<String>, b: JsonBody| by_path_put(h, u, rest, b))
-                .delete(|h: HeaderMap, u: OriginalUri, Path(rest): Path<String>| by_path_delete(h, u, rest)),
+                .post(
+                    |h: HeaderMap, u: OriginalUri, Path(rest): Path<String>, b: JsonBody| {
+                        by_path_post(h, u, rest, b)
+                    },
+                )
+                .put(
+                    |h: HeaderMap, u: OriginalUri, Path(rest): Path<String>, b: JsonBody| {
+                        by_path_put(h, u, rest, b)
+                    },
+                )
+                .delete(|h: HeaderMap, u: OriginalUri, Path(rest): Path<String>| {
+                    by_path_delete(h, u, rest)
+                }),
         )
 }
 
@@ -50,7 +68,9 @@ fn check_clients(client_ids: &[String]) -> AppResult<Vec<String>> {
     for cid in client_ids {
         match records::get_record("clients", cid) {
             Ok(_) => {}
-            Err(AppError::NotFound) => return Err(AppError::http(422, "The chosen client no longer exists")),
+            Err(AppError::NotFound) => {
+                return Err(AppError::http(422, "The chosen client no longer exists"))
+            }
             Err(err) => return Err(err),
         }
     }
@@ -67,13 +87,20 @@ async fn directory(_user: CurrentUser) -> AppResult<Json<Value>> {
         let users = auth::list_users()?;
         // Client accounts are not staff: they are never chosen as engineer, reviewer and so on.
         Ok(Json(Value::Array(
-            users.into_iter().filter(|u| u["role"] != "client").map(|u| json!({"email": u["email"], "role": u["role"]})).collect(),
+            users
+                .into_iter()
+                .filter(|u| u["role"] != "client")
+                .map(|u| json!({"email": u["email"], "role": u["role"]}))
+                .collect(),
         )))
     })
     .await
 }
 
-async fn add_user(AdminUser(admin): AdminUser, body: JsonBody) -> AppResult<(StatusCode, Json<Value>)> {
+async fn add_user(
+    AdminUser(admin): AdminUser,
+    body: JsonBody,
+) -> AppResult<(StatusCode, Json<Value>)> {
     let mut v = Validator::body(body)?;
     let email = v.email("email");
     let password = v.str("password", auth::MIN_PASSWORD_LENGTH, 256);
@@ -81,13 +108,26 @@ async fn add_user(AdminUser(admin): AdminUser, body: JsonBody) -> AppResult<(Sta
     let client_ids = v.str_list("client_ids", 50, false);
     v.finish()?;
     blocking(move || {
-        let links = if role == "client" { check_clients(&client_ids)? } else { Vec::new() };
+        let links = if role == "client" {
+            check_clients(&client_ids)?
+        } else {
+            Vec::new()
+        };
         let (email, role) = auth::create_user(&email, &password, &role)?;
         if !links.is_empty() {
             auth::set_client_links(&email, &links)?;
         }
-        audit::record(&admin.email, "user.created", &email, Some(json!({"role": [null, role]})), false);
-        Ok((StatusCode::CREATED, Json(json!({"email": email, "role": role, "client_ids": links}))))
+        audit::record(
+            &admin.email,
+            "user.created",
+            &email,
+            Some(json!({"role": [null, role]})),
+            false,
+        );
+        Ok((
+            StatusCode::CREATED,
+            Json(json!({"email": email, "role": role, "client_ids": links})),
+        ))
     })
     .await
 }
@@ -97,9 +137,17 @@ async fn account_requests(_admin: AdminUser) -> AppResult<Json<Value>> {
     blocking(|| Ok(Json(Value::Array(signup::pending()?)))).await
 }
 
-async fn by_path_post(headers: HeaderMap, uri: OriginalUri, rest: String, body: JsonBody) -> Response {
+async fn by_path_post(
+    headers: HeaderMap,
+    uri: OriginalUri,
+    rest: String,
+    body: JsonBody,
+) -> Response {
     let result: AppResult<Response> = async {
-        let Some(email) = rest.strip_prefix("requests/").and_then(|r| r.strip_suffix("/approve")) else {
+        let Some(email) = rest
+            .strip_prefix("requests/")
+            .and_then(|r| r.strip_suffix("/approve"))
+        else {
             return Ok(method_not_allowed());
         };
         let admin = auth::admin_from_headers(&headers, uri.path()).await?;
@@ -109,13 +157,23 @@ async fn by_path_post(headers: HeaderMap, uri: OriginalUri, rest: String, body: 
         v.finish()?;
         let email = email.to_string();
         blocking(move || {
-            let links = if role == "client" { check_clients(&client_ids)? } else { Vec::new() };
+            let links = if role == "client" {
+                check_clients(&client_ids)?
+            } else {
+                Vec::new()
+            };
             let created = signup::approve(&email, &role)?;
             let created_email = created["email"].as_str().unwrap_or("").to_string();
             if !links.is_empty() {
                 auth::set_client_links(&created_email, &links)?;
             }
-            audit::record(&admin.email, "user.request_approved", &created_email, Some(json!({"role": [null, created["role"]]})), false);
+            audit::record(
+                &admin.email,
+                "user.request_approved",
+                &created_email,
+                Some(json!({"role": [null, created["role"]]})),
+                false,
+            );
             Ok((StatusCode::CREATED, Json(created)).into_response())
         })
         .await
@@ -124,7 +182,12 @@ async fn by_path_post(headers: HeaderMap, uri: OriginalUri, rest: String, body: 
     result.unwrap_or_else(IntoResponse::into_response)
 }
 
-async fn by_path_put(headers: HeaderMap, uri: OriginalUri, rest: String, body: JsonBody) -> Response {
+async fn by_path_put(
+    headers: HeaderMap,
+    uri: OriginalUri,
+    rest: String,
+    body: JsonBody,
+) -> Response {
     let result: AppResult<Response> = async {
         if let Some(email) = rest.strip_suffix("/clients") {
             let admin = auth::admin_from_headers(&headers, uri.path()).await?;
@@ -135,7 +198,13 @@ async fn by_path_put(headers: HeaderMap, uri: OriginalUri, rest: String, body: J
             return blocking(move || {
                 let out = auth::set_client_links(&email, &check_clients(&client_ids)?)?;
                 let target = out["email"].as_str().unwrap_or("").to_string();
-                audit::record(&admin.email, "user.clients_linked", &target, Some(json!({"client_ids": out["client_ids"]})), false);
+                audit::record(
+                    &admin.email,
+                    "user.clients_linked",
+                    &target,
+                    Some(json!({"client_ids": out["client_ids"]})),
+                    false,
+                );
                 Ok(Json(out).into_response())
             })
             .await;

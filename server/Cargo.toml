@@ -48,6 +48,8 @@ indexmap = { version = "2", features = ["serde"] }
 rpassword = "7"
 
 [dev-dependencies]
+# Correctly rounded float parsing, so test fixtures written by Python read back bit for bit.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [lints.rust]
 unsafe_code = "forbid"

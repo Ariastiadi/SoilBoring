@@ -30,16 +30,28 @@ pub const THROTTLE_DOC: &str = "login_throttle.json";
 /// invoices; client = read-only account of a customer, limited to the client portal.
 pub const VALID_ROLES: [&str; 6] = ["admin", "manager", "general", "lab", "finance", "client"];
 /// The only signed-in endpoints a client account may call (default deny).
-pub const CLIENT_PATHS: [&str; 5] =
-    ["/api/auth/me", "/api/auth/change-password", "/api/auth/2fa/", "/api/auth/recovery-codes", "/api/client/"];
+pub const CLIENT_PATHS: [&str; 5] = [
+    "/api/auth/me",
+    "/api/auth/change-password",
+    "/api/auth/2fa/",
+    "/api/auth/recovery-codes",
+    "/api/client/",
+];
 pub const MIN_PASSWORD_LENGTH: usize = 8;
 pub const PBKDF2_ITERATIONS: u32 = 600_000;
 const HASH_PREFIX: &str = "pbkdf2_sha256";
 const LEGACY_PREFIX: &str = "sha256";
 const WEAK_SECRETS: [&str; 5] = ["", "change-me-please", "changeme", "secret", "password"];
 /// Two-step verification and recovery codes, kept with the account in users.json.
-const EXTRA_FIELDS: [&str; 7] =
-    ["name", "totp_secret", "totp_enabled", "totp_pending", "totp_last", "recovery_codes", "client_ids"];
+const EXTRA_FIELDS: [&str; 7] = [
+    "name",
+    "totp_secret",
+    "totp_enabled",
+    "totp_pending",
+    "totp_last",
+    "recovery_codes",
+    "client_ids",
+];
 
 pub const MAX_FAILED_LOGINS: usize = 5;
 pub const LOCKOUT_WINDOW_SECONDS: f64 = 15.0 * 60.0;
@@ -73,7 +85,10 @@ fn str_field<'a>(user: &'a User, key: &str) -> &'a str {
 
 /// The role of a loaded account.
 pub fn role_of(user: &User) -> String {
-    user.get("role").and_then(Value::as_str).unwrap_or("general").to_string()
+    user.get("role")
+        .and_then(Value::as_str)
+        .unwrap_or("general")
+        .to_string()
 }
 
 // --------------------------------------------------------------------------- email
@@ -86,7 +101,8 @@ pub fn normalize_email(value: &str) -> Result<String, String> {
     let text = py::strip(value);
     let valid = !text.is_empty() && py::len(text) <= EMAIL_MAX_LENGTH && {
         let mut parts = text.split('@');
-        let ok_part = |p: Option<&str>| p.is_some_and(|p| !p.is_empty() && !p.chars().any(py::is_space));
+        let ok_part =
+            |p: Option<&str>| p.is_some_and(|p| !p.is_empty() && !p.chars().any(py::is_space));
         ok_part(parts.next()) && ok_part(parts.next()) && parts.next().is_none()
     };
     if valid {
@@ -113,24 +129,32 @@ pub fn init_token_secret() -> Result<(), String> {
 }
 
 pub fn resolve_token_secret() -> Result<String, String> {
-    if let Some(configured) = std::env::var("AUTH_TOKEN_SECRET").ok().filter(|v| !py::strip(v).is_empty()) {
-        if WEAK_SECRETS.contains(&py::strip(&configured).to_lowercase().as_str()) || py::len(&configured) < 16 {
+    if let Some(configured) = std::env::var("AUTH_TOKEN_SECRET")
+        .ok()
+        .filter(|v| !py::strip(v).is_empty())
+    {
+        if WEAK_SECRETS.contains(&py::strip(&configured).to_lowercase().as_str())
+            || py::len(&configured) < 16
+        {
             return Err("AUTH_TOKEN_SECRET is a known weak value or shorter than 16 characters. \
                         Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
                 .into());
         }
         return Ok(configured);
     }
-    let generated = docstore::with_lock(SECRET_DOC, || -> Result<Result<String, String>, docstore::StoreError> {
-        let stored = docstore::read_text(SECRET_DOC)?.unwrap_or_default();
-        let stored = py::strip(&stored);
-        if py::len(stored) >= 32 {
-            return Ok(Ok(stored.to_string()));
-        }
-        let generated = secrets::token_urlsafe(48);
-        docstore::write_text(SECRET_DOC, &format!("{generated}\n"), true)?;
-        Ok(Err(generated))
-    })
+    let generated = docstore::with_lock(
+        SECRET_DOC,
+        || -> Result<Result<String, String>, docstore::StoreError> {
+            let stored = docstore::read_text(SECRET_DOC)?.unwrap_or_default();
+            let stored = py::strip(&stored);
+            if py::len(stored) >= 32 {
+                return Ok(Ok(stored.to_string()));
+            }
+            let generated = secrets::token_urlsafe(48);
+            docstore::write_text(SECRET_DOC, &format!("{generated}\n"), true)?;
+            Ok(Err(generated))
+        },
+    )
     .map_err(|e| e.to_string())?;
     match generated {
         Ok(stored) => Ok(stored),
@@ -147,7 +171,10 @@ fn token_secret() -> &'static str {
 
 /// `AUTH_TOKEN_TTL` (default 8 hours).
 pub fn token_ttl() -> i64 {
-    std::env::var("AUTH_TOKEN_TTL").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(28_800)
+    std::env::var("AUTH_TOKEN_TTL")
+        .ok()
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(28_800)
 }
 
 // --------------------------------------------------------------------------- hashing
@@ -165,7 +192,11 @@ pub fn compare_digest(a: &[u8], b: &[u8]) -> bool {
 
 pub fn hash_password(password: &str) -> String {
     let salt = secrets::token_hex(16);
-    let digest = pbkdf2_hex(password.as_bytes(), &secrets::from_hex(&salt).unwrap_or_default(), PBKDF2_ITERATIONS);
+    let digest = pbkdf2_hex(
+        password.as_bytes(),
+        &secrets::from_hex(&salt).unwrap_or_default(),
+        PBKDF2_ITERATIONS,
+    );
     format!("{HASH_PREFIX}${PBKDF2_ITERATIONS}${salt}${digest}")
 }
 
@@ -195,7 +226,8 @@ pub fn verify_password(password: &str, stored: &str) -> bool {
         if parts.len() != 4 {
             return false;
         }
-        let (Some(iterations), Some(salt)) = (py_int_text(parts[1]), secrets::from_hex(parts[2])) else {
+        let (Some(iterations), Some(salt)) = (py_int_text(parts[1]), secrets::from_hex(parts[2]))
+        else {
             return false;
         };
         // Python rejects iteration counts below 1; huge counts are refused here too (a hand-edited
@@ -211,7 +243,9 @@ pub fn verify_password(password: &str, stored: &str) -> bool {
         if parts.len() != 3 {
             return false;
         }
-        let calc = secrets::hex(&Sha256::digest(format!("{}{}", parts[1], password).as_bytes()));
+        let calc = secrets::hex(&Sha256::digest(
+            format!("{}{}", parts[1], password).as_bytes(),
+        ));
         return compare_digest(calc.as_bytes(), parts[2].as_bytes());
     }
     // Plain-text value from a hand-edited users.json: accepted once, then upgraded.
@@ -249,17 +283,21 @@ fn normalize_role(entry: &Map<String, Value>, email: &str) -> String {
 /// an administrator) and the list format are read.
 pub fn load_users() -> AppResult<Users> {
     let mut users = Users::new();
-    let Some(text) = docstore::read_text(USERS_DOC)? else { return Ok(users) };
+    let Some(text) = docstore::read_text(USERS_DOC)? else {
+        return Ok(users);
+    };
     if py::strip(&text).is_empty() {
         return Ok(users);
     }
-    let payload: Value =
-        serde_json::from_str(&text).map_err(|e| AppError::Internal(format!("Invalid users.json: {e}")))?;
+    let payload: Value = serde_json::from_str(&text)
+        .map_err(|e| AppError::Internal(format!("Invalid users.json: {e}")))?;
     match payload {
         Value::Object(map) => {
             for (email, password) in map {
                 let email = py::strip(&email).to_string();
-                let Some(password) = password.as_str().filter(|p| !p.is_empty()) else { continue };
+                let Some(password) = password.as_str().filter(|p| !p.is_empty()) else {
+                    continue;
+                };
                 if email.is_empty() {
                     continue;
                 }
@@ -272,15 +310,24 @@ pub fn load_users() -> AppResult<Users> {
         }
         Value::Array(entries) => {
             for entry in entries {
-                let Value::Object(entry) = entry else { continue };
-                let Some(email) = entry.get("email").and_then(Value::as_str).filter(|e| !py::strip(e).is_empty()) else {
+                let Value::Object(entry) = entry else {
+                    continue;
+                };
+                let Some(email) = entry
+                    .get("email")
+                    .and_then(Value::as_str)
+                    .filter(|e| !py::strip(e).is_empty())
+                else {
                     continue;
                 };
                 let password = match entry.get("password_hash") {
                     Some(v) if py::truthy(v) => Some(v),
                     _ => entry.get("password"),
                 };
-                let Some(password) = password.and_then(Value::as_str).filter(|p| !p.is_empty()) else { continue };
+                let Some(password) = password.and_then(Value::as_str).filter(|p| !p.is_empty())
+                else {
+                    continue;
+                };
                 let email = py::strip(email).to_string();
                 let mut user = User::new();
                 user.insert("email".into(), json!(email));
@@ -307,9 +354,20 @@ pub fn save_users(users: &Users) -> AppResult<()> {
     for key in keys {
         let user = &users[key];
         let mut entry = Map::new();
-        entry.insert("email".into(), user.get("email").cloned().unwrap_or(Value::Null));
-        entry.insert("password".into(), user.get("password").cloned().unwrap_or(Value::Null));
-        entry.insert("role".into(), user.get("role").cloned().unwrap_or_else(|| json!("general")));
+        entry.insert(
+            "email".into(),
+            user.get("email").cloned().unwrap_or(Value::Null),
+        );
+        entry.insert(
+            "password".into(),
+            user.get("password").cloned().unwrap_or(Value::Null),
+        );
+        entry.insert(
+            "role".into(),
+            user.get("role")
+                .cloned()
+                .unwrap_or_else(|| json!("general")),
+        );
         for field in EXTRA_FIELDS {
             if let Some(value) = user.get(field) {
                 if !py::is_blank_or_false(value) {
@@ -331,11 +389,15 @@ pub type Throttle = IndexMap<String, Vec<f64>>;
 
 pub fn load_throttle() -> AppResult<Throttle> {
     let mut out = Throttle::new();
-    let Some(text) = docstore::read_text(THROTTLE_DOC)? else { return Ok(out) };
+    let Some(text) = docstore::read_text(THROTTLE_DOC)? else {
+        return Ok(out);
+    };
     if text.is_empty() {
         return Ok(out);
     }
-    let Ok(Value::Object(data)) = serde_json::from_str::<Value>(&text) else { return Ok(out) };
+    let Ok(Value::Object(data)) = serde_json::from_str::<Value>(&text) else {
+        return Ok(out);
+    };
     for (key, times) in data {
         if let Value::Array(times) = times {
             let times = times
@@ -355,16 +417,29 @@ pub fn load_throttle() -> AppResult<Throttle> {
 fn save_throttle(data: &Throttle) -> AppResult<()> {
     let value = Value::Object(
         data.iter()
-            .map(|(k, v)| (k.clone(), Value::Array(v.iter().map(|t| crate::calcbase::float(*t)).collect())))
+            .map(|(k, v)| {
+                (
+                    k.clone(),
+                    Value::Array(v.iter().map(|t| crate::calcbase::float(*t)).collect()),
+                )
+            })
             .collect(),
     );
-    docstore::write_text(THROTTLE_DOC, &pyjson::dumps(&value, Style::COMPACT_ASCII), true)?;
+    docstore::write_text(
+        THROTTLE_DOC,
+        &pyjson::dumps(&value, Style::COMPACT_ASCII),
+        true,
+    )?;
     Ok(())
 }
 
 fn live(data: Throttle, now: f64) -> Throttle {
     let cutoff = |key: &str| {
-        now - if key.starts_with("reset:") || key.starts_with("signup:") { 3600.0 } else { LOCKOUT_WINDOW_SECONDS }
+        now - if key.starts_with("reset:") || key.starts_with("signup:") {
+            3600.0
+        } else {
+            LOCKOUT_WINDOW_SECONDS
+        }
     };
     let mut live: Throttle = data
         .into_iter()
@@ -376,9 +451,15 @@ fn live(data: Throttle, now: f64) -> Throttle {
         .collect();
     let overflow = live.len() as i64 - MAX_TRACKED_KEYS as i64;
     if overflow > 0 {
-        let mut keys: Vec<(String, f64)> = live.iter().map(|(k, v)| (k.clone(), v.last().copied().unwrap_or(0.0))).collect();
+        let mut keys: Vec<(String, f64)> = live
+            .iter()
+            .map(|(k, v)| (k.clone(), v.last().copied().unwrap_or(0.0)))
+            .collect();
         keys.sort_by(|a, b| a.1.total_cmp(&b.1));
-        for (key, _) in keys.into_iter().take(overflow as usize + MAX_TRACKED_KEYS / 2) {
+        for (key, _) in keys
+            .into_iter()
+            .take(overflow as usize + MAX_TRACKED_KEYS / 2)
+        {
             live.shift_remove(&key);
         }
     }
@@ -391,8 +472,10 @@ fn check_throttle(key: &str) -> AppResult<()> {
     let attempts = data.get(key).cloned().unwrap_or_default();
     if attempts.len() >= MAX_FAILED_LOGINS {
         let retry_after = (attempts[0] + LOCKOUT_WINDOW_SECONDS - now).trunc() as i64 + 1;
-        return Err(AppError::http(429, "Too many failed sign-in attempts. Try again later.")
-            .with_header("Retry-After", retry_after.max(1).to_string()));
+        return Err(
+            AppError::http(429, "Too many failed sign-in attempts. Try again later.")
+                .with_header("Retry-After", retry_after.max(1).to_string()),
+        );
     }
     Ok(())
 }
@@ -433,7 +516,12 @@ fn invalid_credentials() -> AppError {
 
 /// Checks a sign-in (password, and the authenticator or a recovery code when two-step
 /// verification is on). Unknown emails cost the same as wrong passwords.
-pub fn authenticate_user(email: &str, password: &str, otp: Option<&str>, check_otp: bool) -> AppResult<User> {
+pub fn authenticate_user(
+    email: &str,
+    password: &str,
+    otp: Option<&str>,
+    check_otp: bool,
+) -> AppResult<User> {
     let email_key = py::strip(email).to_lowercase();
     let otp = otp.unwrap_or("");
     let mut failure: Option<AppError> = None;
@@ -456,7 +544,10 @@ pub fn authenticate_user(email: &str, password: &str, otp: Option<&str>, check_o
         if needs_otp || rehash.is_some() {
             docstore::with_lock(USERS_DOC, || -> AppResult<()> {
                 let mut users = load_users()?;
-                let Some(current) = users.get_mut(&email_key).filter(|c| str_field(c, "password") == old_password) else {
+                let Some(current) = users
+                    .get_mut(&email_key)
+                    .filter(|c| str_field(c, "password") == old_password)
+                else {
                     failure = Some(invalid_credentials());
                     return Ok(());
                 };
@@ -489,7 +580,9 @@ pub fn authenticate_user(email: &str, password: &str, otp: Option<&str>, check_o
 // --------------------------------------------------------------------------- tokens
 
 pub fn sign(payload: &str) -> String {
-    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(token_secret().as_bytes()) else { return String::new() };
+    let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(token_secret().as_bytes()) else {
+        return String::new();
+    };
     mac.update(payload.as_bytes());
     secrets::hex(&mac.finalize().into_bytes())
 }
@@ -503,14 +596,20 @@ fn decode_payload(token: &str) -> AppResult<Map<String, Value>> {
     let invalid = || unauthorized("Invalid token payload");
     let engine = base64::engine::GeneralPurpose::new(
         &base64::alphabet::URL_SAFE,
-        base64::engine::GeneralPurposeConfig::new().with_decode_padding_mode(base64::engine::DecodePaddingMode::Indifferent),
+        base64::engine::GeneralPurposeConfig::new()
+            .with_decode_padding_mode(base64::engine::DecodePaddingMode::Indifferent),
     );
-    let normalised: String = token.chars().map(|c| match c {
-        '+' => '-',
-        '/' => '_',
-        c => c,
-    }).collect();
-    let raw = engine.decode(normalised.as_bytes()).map_err(|_| invalid())?;
+    let normalised: String = token
+        .chars()
+        .map(|c| match c {
+            '+' => '-',
+            '/' => '_',
+            c => c,
+        })
+        .collect();
+    let raw = engine
+        .decode(normalised.as_bytes())
+        .map_err(|_| invalid())?;
     let text = String::from_utf8(raw).map_err(|_| invalid())?;
     match serde_json::from_str::<Value>(&text) {
         Ok(Value::Object(map)) => Ok(map),
@@ -529,7 +628,9 @@ fn now_secs() -> i64 {
 
 pub fn generate_token(email: &str) -> AppResult<String> {
     let users = load_users()?;
-    let user = users.get(&py::strip(email).to_lowercase()).ok_or_else(|| unauthorized("User no longer exists"))?;
+    let user = users
+        .get(&py::strip(email).to_lowercase())
+        .ok_or_else(|| unauthorized("User no longer exists"))?;
     let payload = json!({"email": user["email"], "exp": now_secs() + token_ttl(), "fp": credential_fingerprint(user)});
     let encoded = encode_payload(&payload);
     let signature = sign(&encoded);
@@ -590,27 +691,47 @@ fn list_of(value: Option<&Value>) -> Vec<Value> {
 /// Checks the `Authorization` header of a request to `path`.
 pub fn current_user(authorization: Option<&str>, path: &str) -> AppResult<CurrentUser> {
     let missing = || unauthorized("Authorization header missing");
-    let header = authorization.filter(|h| !h.is_empty()).ok_or_else(missing)?;
+    let header = authorization
+        .filter(|h| !h.is_empty())
+        .ok_or_else(missing)?;
     let (scheme, token) = header.split_once(' ').unwrap_or((header, ""));
     if scheme.is_empty() || token.is_empty() || scheme.to_lowercase() != "bearer" {
         return Err(missing());
     }
     let payload = validate_token(token)?;
-    let email = payload.get("email").and_then(Value::as_str).filter(|e| !e.is_empty());
+    let email = payload
+        .get("email")
+        .and_then(Value::as_str)
+        .filter(|e| !e.is_empty());
     let email = email.ok_or_else(|| unauthorized("Token missing email"))?;
     let users = load_users()?;
-    let user = users.get(&email.to_lowercase()).ok_or_else(|| unauthorized("User no longer exists"))?;
+    let user = users
+        .get(&email.to_lowercase())
+        .ok_or_else(|| unauthorized("User no longer exists"))?;
     let fingerprint = payload.get("fp").and_then(Value::as_str);
-    if !fingerprint.is_some_and(|fp| compare_digest(fp.as_bytes(), credential_fingerprint(user).as_bytes())) {
+    if !fingerprint
+        .is_some_and(|fp| compare_digest(fp.as_bytes(), credential_fingerprint(user).as_bytes()))
+    {
         return Err(unauthorized("Session is no longer valid; sign in again"));
     }
     let role = role_of(user);
-    if role == "client" && !CLIENT_PATHS.iter().any(|p| path == *p || (p.ends_with('/') && path.starts_with(p))) {
-        return Err(AppError::http(403, "Client accounts can only open the client portal"));
+    if role == "client"
+        && !CLIENT_PATHS
+            .iter()
+            .any(|p| path == *p || (p.ends_with('/') && path.starts_with(p)))
+    {
+        return Err(AppError::http(
+            403,
+            "Client accounts can only open the client portal",
+        ));
     }
     Ok(CurrentUser {
         email: str_field(user, "email").to_string(),
-        client_ids: if role == "client" { list_of(user.get("client_ids")) } else { Vec::new() },
+        client_ids: if role == "client" {
+            list_of(user.get("client_ids"))
+        } else {
+            Vec::new()
+        },
         totp_enabled: py::truthy_opt(user.get("totp_enabled")),
         role,
     })
@@ -618,7 +739,10 @@ pub fn current_user(authorization: Option<&str>, path: &str) -> AppResult<Curren
 
 /// The `Authorization` header as text (bytes outside ASCII read as Latin-1, like Starlette).
 fn header_text(parts: &Parts) -> Option<String> {
-    parts.headers.get(axum::http::header::AUTHORIZATION).map(|v| v.as_bytes().iter().map(|b| *b as char).collect())
+    parts
+        .headers
+        .get(axum::http::header::AUTHORIZATION)
+        .map(|v| v.as_bytes().iter().map(|b| *b as char).collect())
 }
 
 impl<S: Send + Sync> FromRequestParts<S> for CurrentUser {
@@ -641,24 +765,38 @@ impl<S: Send + Sync> FromRequestParts<S> for AdminUser {
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let user = CurrentUser::from_request_parts(parts, state).await?;
         if !user.is_admin() {
-            return Err(AppError::http(403, "Admin privileges are required for this action"));
+            return Err(AppError::http(
+                403,
+                "Admin privileges are required for this action",
+            ));
         }
         Ok(AdminUser(user))
     }
 }
 
 /// `get_current_user` for handlers that check the session themselves (after matching a route).
-pub async fn user_from_headers(headers: &axum::http::HeaderMap, path: &str) -> AppResult<CurrentUser> {
-    let header = headers.get(axum::http::header::AUTHORIZATION).map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>());
+pub async fn user_from_headers(
+    headers: &axum::http::HeaderMap,
+    path: &str,
+) -> AppResult<CurrentUser> {
+    let header = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>());
     let path = path.to_string();
     blocking(move || current_user(header.as_deref(), &path)).await
 }
 
 /// `require_admin` for handlers that check the session themselves.
-pub async fn admin_from_headers(headers: &axum::http::HeaderMap, path: &str) -> AppResult<CurrentUser> {
+pub async fn admin_from_headers(
+    headers: &axum::http::HeaderMap,
+    path: &str,
+) -> AppResult<CurrentUser> {
     let user = user_from_headers(headers, path).await?;
     if !user.is_admin() {
-        return Err(AppError::http(403, "Admin privileges are required for this action"));
+        return Err(AppError::http(
+            403,
+            "Admin privileges are required for this action",
+        ));
     }
     Ok(user)
 }
@@ -686,7 +824,9 @@ pub fn set_client_links(email: &str, client_ids: &[String]) -> AppResult<Value> 
     let email_key = py::strip(email).to_lowercase();
     docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
-        let user = users.get_mut(&email_key).ok_or_else(|| AppError::http(404, "User not found"))?;
+        let user = users
+            .get_mut(&email_key)
+            .ok_or_else(|| AppError::http(404, "User not found"))?;
         if role_of(user) != "client" {
             return Err(bad_request("Only client accounts are linked to clients"));
         }
@@ -713,7 +853,9 @@ pub fn create_user(email: &str, password: &str, role: &str) -> AppResult<(String
     let email = normalize_email(email).map_err(|e| bad_request(&e))?;
     let email_key = email.to_lowercase();
     if py::len(password) < MIN_PASSWORD_LENGTH {
-        return Err(bad_request(&format!("Password must be at least {MIN_PASSWORD_LENGTH} characters")));
+        return Err(bad_request(&format!(
+            "Password must be at least {MIN_PASSWORD_LENGTH} characters"
+        )));
     }
     if !VALID_ROLES.contains(&role) {
         return Err(bad_request(&roles_text()));
@@ -735,7 +877,9 @@ pub fn create_user(email: &str, password: &str, role: &str) -> AppResult<(String
 
 fn check_new_password(password: &str) -> AppResult<()> {
     if password.is_empty() || py::len(password) < MIN_PASSWORD_LENGTH {
-        return Err(bad_request(&format!("Password must be at least {MIN_PASSWORD_LENGTH} characters")));
+        return Err(bad_request(&format!(
+            "Password must be at least {MIN_PASSWORD_LENGTH} characters"
+        )));
     }
     Ok(())
 }
@@ -747,7 +891,12 @@ pub fn hash_new_password(password: &str) -> AppResult<String> {
 }
 
 /// Account from an approved sign-up request: the applicant's own password, already hashed.
-pub fn create_user_with_hash(email: &str, password_hash: &str, role: &str, name: &str) -> AppResult<Value> {
+pub fn create_user_with_hash(
+    email: &str,
+    password_hash: &str,
+    role: &str,
+    name: &str,
+) -> AppResult<Value> {
     if !VALID_ROLES.contains(&role) {
         return Err(bad_request(&roles_text()));
     }
@@ -777,12 +926,19 @@ pub fn user_exists(email: &str) -> AppResult<bool> {
 }
 
 pub fn admin_emails() -> AppResult<Vec<String>> {
-    Ok(load_users()?.values().filter(|u| role_of(u) == "admin").map(|u| str_field(u, "email").to_string()).collect())
+    Ok(load_users()?
+        .values()
+        .filter(|u| role_of(u) == "admin")
+        .map(|u| str_field(u, "email").to_string())
+        .collect())
 }
 
 /// At most `per_hour` sign-up requests per source (client address) per hour, across instances.
 pub fn allow_signup(source: &str, per_hour: usize) -> AppResult<bool> {
-    let key = format!("signup:{}", if source.is_empty() { "unknown" } else { source });
+    let key = format!(
+        "signup:{}",
+        if source.is_empty() { "unknown" } else { source }
+    );
     allow_hourly(&key, per_hour)
 }
 
@@ -790,7 +946,10 @@ fn allow_hourly(key: &str, per_hour: usize) -> AppResult<bool> {
     let now = py::time_now();
     docstore::with_lock(THROTTLE_DOC, || {
         let mut data = load_throttle()?;
-        let mut recent: Vec<f64> = data.get(key).map(|v| v.iter().copied().filter(|t| *t > now - 3600.0).collect()).unwrap_or_default();
+        let mut recent: Vec<f64> = data
+            .get(key)
+            .map(|v| v.iter().copied().filter(|t| *t > now - 3600.0).collect())
+            .unwrap_or_default();
         if recent.len() >= per_hour {
             return Ok(false);
         }
@@ -807,7 +966,9 @@ pub fn set_password(email: &str, new_password: &str) -> AppResult<()> {
     let email_key = py::strip(email).to_lowercase();
     docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
-        let user = users.get_mut(&email_key).ok_or_else(|| AppError::http(404, "User not found"))?;
+        let user = users
+            .get_mut(&email_key)
+            .ok_or_else(|| AppError::http(404, "User not found"))?;
         user.insert("password".into(), json!(hash_password(new_password)));
         save_users(&users)
     })?;
@@ -816,14 +977,20 @@ pub fn set_password(email: &str, new_password: &str) -> AppResult<()> {
 }
 
 /// Self-service change; the current password is checked like a sign-in (same lockout).
-pub fn change_own_password(email: &str, current_password: &str, new_password: &str) -> AppResult<()> {
+pub fn change_own_password(
+    email: &str,
+    current_password: &str,
+    new_password: &str,
+) -> AppResult<()> {
     check_new_password(new_password)?;
     if current_password == new_password {
         return Err(bad_request("Choose a password you have not used just now"));
     }
     match authenticate_user(email, current_password, None, false) {
         Ok(_) => {}
-        Err(err) if err.status() == 401 => return Err(bad_request("Current password is incorrect")),
+        Err(err) if err.status() == 401 => {
+            return Err(bad_request("Current password is incorrect"))
+        }
         Err(err) => return Err(err),
     }
     set_password(email, new_password)
@@ -833,11 +1000,15 @@ pub fn delete_user(email: &str, acting_email: Option<&str>) -> AppResult<()> {
     let email_key = py::strip(email).to_lowercase();
     docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
-        let target = users.get(&email_key).ok_or_else(|| AppError::http(404, "User not found"))?;
+        let target = users
+            .get(&email_key)
+            .ok_or_else(|| AppError::http(404, "User not found"))?;
         if acting_email.is_some_and(|a| !a.is_empty() && py::strip(a).to_lowercase() == email_key) {
             return Err(bad_request("You cannot remove your own account"));
         }
-        if role_of(target) == "admin" && users.values().filter(|u| role_of(u) == "admin").count() <= 1 {
+        if role_of(target) == "admin"
+            && users.values().filter(|u| role_of(u) == "admin").count() <= 1
+        {
             return Err(bad_request("Cannot remove the last admin account"));
         }
         users.shift_remove(&email_key);
@@ -852,7 +1023,11 @@ pub fn setup_needed() -> AppResult<bool> {
 
 pub fn first_run_setup_enabled() -> bool {
     let value = config::env("ALLOW_FIRST_RUN_SETUP").unwrap_or_default();
-    let value = if value.is_empty() { "true".to_string() } else { value };
+    let value = if value.is_empty() {
+        "true".to_string()
+    } else {
+        value
+    };
     !["0", "false", "no", "off"].contains(&py::strip(&value).to_lowercase().as_str())
 }
 
@@ -867,11 +1042,17 @@ pub fn create_first_admin(email: &str, password: &str) -> AppResult<(String, Str
             return Err(AppError::http(409, "Setup is already done; please sign in"));
         }
         if !allowed.is_empty() && py::strip(email).to_lowercase() != allowed {
-            return Err(AppError::http(403, "Use the admin email configured on the server (ADMIN_EMAIL)"));
+            return Err(AppError::http(
+                403,
+                "Use the admin email configured on the server (ADMIN_EMAIL)",
+            ));
         }
         create_user(email, password, "admin")
     })?;
-    tracing::info!("Created initial admin account for {} via first-run setup", created.0);
+    tracing::info!(
+        "Created initial admin account for {} via first-run setup",
+        created.0
+    );
     Ok(created)
 }
 
@@ -915,8 +1096,17 @@ pub fn totp_at(secret_b32: &str, counter: i64) -> Option<String> {
     mac.update(&counter.to_be_bytes());
     let digest = mac.finalize().into_bytes();
     let offset = (digest[19] & 0x0f) as usize;
-    let value = u32::from_be_bytes([digest[offset], digest[offset + 1], digest[offset + 2], digest[offset + 3]]) & 0x7fff_ffff;
-    Some(format!("{:0width$}", value % 10u32.pow(TOTP_DIGITS as u32), width = TOTP_DIGITS))
+    let value = u32::from_be_bytes([
+        digest[offset],
+        digest[offset + 1],
+        digest[offset + 2],
+        digest[offset + 3],
+    ]) & 0x7fff_ffff;
+    Some(format!(
+        "{:0width$}",
+        value % 10u32.pow(TOTP_DIGITS as u32),
+        width = TOTP_DIGITS
+    ))
 }
 
 /// Step number of a valid code (±1 step of clock drift), or `None`. Used steps are refused.
@@ -927,17 +1117,26 @@ pub fn totp_match(secret_b32: &str, code: &str, last_step: i64, now: Option<f64>
     }
     let step = (now.unwrap_or_else(py::time_now) / TOTP_STEP as f64).floor() as i64;
     [step - 1, step, step + 1].into_iter().find(|candidate| {
-        *candidate > last_step && totp_at(secret_b32, *candidate).is_some_and(|c| compare_digest(c.as_bytes(), code.as_bytes()))
+        *candidate > last_step
+            && totp_at(secret_b32, *candidate)
+                .is_some_and(|c| compare_digest(c.as_bytes(), code.as_bytes()))
     })
 }
 
 fn clean_code(code: &str) -> String {
-    code.to_uppercase().chars().filter(|c| c.is_alphanumeric()).collect()
+    code.to_uppercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .collect()
 }
 
 fn hash_recovery(code: &str) -> String {
     let salt = secrets::token_hex(8);
-    let digest = pbkdf2_hex(clean_code(code).as_bytes(), &secrets::from_hex(&salt).unwrap_or_default(), RECOVERY_ITERATIONS);
+    let digest = pbkdf2_hex(
+        clean_code(code).as_bytes(),
+        &secrets::from_hex(&salt).unwrap_or_default(),
+        RECOVERY_ITERATIONS,
+    );
     format!("pbkdf2${salt}${digest}")
 }
 
@@ -945,14 +1144,19 @@ fn recovery_matches(code: &str, stored: &str) -> bool {
     let cleaned = clean_code(code);
     if stored.starts_with("pbkdf2$") {
         let parts: Vec<&str> = stored.splitn(3, '$').collect();
-        let (Some(salt), Some(digest)) = (parts.get(1).and_then(|s| secrets::from_hex(s)), parts.get(2)) else {
+        let (Some(salt), Some(digest)) = (
+            parts.get(1).and_then(|s| secrets::from_hex(s)),
+            parts.get(2),
+        ) else {
             return false;
         };
         let calc = pbkdf2_hex(cleaned.as_bytes(), &salt, RECOVERY_ITERATIONS);
         return compare_digest(calc.as_bytes(), digest.as_bytes());
     }
     // First version (unsalted SHA-256).
-    let calc = secrets::hex(&Sha256::digest(format!("soilboring-recovery:{cleaned}").as_bytes()));
+    let calc = secrets::hex(&Sha256::digest(
+        format!("soilboring-recovery:{cleaned}").as_bytes(),
+    ));
     compare_digest(calc.as_bytes(), stored.as_bytes())
 }
 
@@ -970,7 +1174,9 @@ fn use_recovery_code(user: &mut User, code: &str) -> bool {
         return false;
     }
     let mut stored = list_of(user.get("recovery_codes"));
-    let found = stored.iter().position(|v| recovery_matches(code, &py::str_of(v)));
+    let found = stored
+        .iter()
+        .position(|v| recovery_matches(code, &py::str_of(v)));
     match found {
         Some(index) => {
             stored.remove(index);
@@ -985,7 +1191,10 @@ fn use_recovery_code(user: &mut User, code: &str) -> bool {
 fn last_step(user: &User) -> i64 {
     match user.get("totp_last") {
         Some(v) if py::truthy(v) => match v {
-            Value::Number(n) => n.as_i64().or_else(|| n.as_f64().map(|f| f.trunc() as i64)).unwrap_or(-1),
+            Value::Number(n) => n
+                .as_i64()
+                .or_else(|| n.as_f64().map(|f| f.trunc() as i64))
+                .unwrap_or(-1),
             Value::Bool(true) => 1,
             Value::String(s) => py_int_text(s).unwrap_or(-1),
             _ => -1,
@@ -996,7 +1205,10 @@ fn last_step(user: &User) -> i64 {
 
 /// A current authenticator code, or one unused recovery code (then used up).
 fn accept_second_factor(user: &mut User, code: &str) -> bool {
-    let secret = user.get("totp_secret").filter(|v| py::truthy(v)).map(py::str_of);
+    let secret = user
+        .get("totp_secret")
+        .filter(|v| py::truthy(v))
+        .map(py::str_of);
     if let Some(secret) = secret {
         if let Some(step) = totp_match(&secret, code, last_step(user), None) {
             user.insert("totp_last".into(), json!(step));
@@ -1007,19 +1219,28 @@ fn accept_second_factor(user: &mut User, code: &str) -> bool {
 }
 
 fn user_or_404<'a>(users: &'a mut Users, email: &str) -> AppResult<&'a mut User> {
-    users.get_mut(&py::strip(email).to_lowercase()).ok_or_else(|| AppError::http(404, "User not found"))
+    users
+        .get_mut(&py::strip(email).to_lowercase())
+        .ok_or_else(|| AppError::http(404, "User not found"))
 }
 
 /// `urllib.parse.quote(text)` (safe characters: letters, digits, `_.-~` and `/`).
 pub fn url_quote(text: &str) -> String {
-    const SET: &percent_encoding::AsciiSet =
-        &percent_encoding::NON_ALPHANUMERIC.remove(b'_').remove(b'.').remove(b'-').remove(b'~').remove(b'/');
+    const SET: &percent_encoding::AsciiSet = &percent_encoding::NON_ALPHANUMERIC
+        .remove(b'_')
+        .remove(b'.')
+        .remove(b'-')
+        .remove(b'~')
+        .remove(b'/');
     percent_encoding::utf8_percent_encode(text, SET).to_string()
 }
 
 /// New secret waiting for its first code; the account keeps working as before until then.
 pub fn start_totp_setup(email: &str, issuer: &str) -> AppResult<Value> {
-    let secret = data_encoding::BASE32.encode(&secrets::random_bytes(20)).trim_end_matches('=').to_string();
+    let secret = data_encoding::BASE32
+        .encode(&secrets::random_bytes(20))
+        .trim_end_matches('=')
+        .to_string();
     let user_email = docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
         let user = user_or_404(&mut users, email)?;
@@ -1044,16 +1265,26 @@ pub fn confirm_totp_setup(email: &str, code: &str) -> AppResult<Vec<String>> {
     docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
         let user = user_or_404(&mut users, email)?;
-        let pending = user.get("totp_pending").filter(|v| py::truthy(v)).map(py::str_of);
-        let Some(pending) = pending else { return Err(bad_request("Start the setup first")) };
+        let pending = user
+            .get("totp_pending")
+            .filter(|v| py::truthy(v))
+            .map(py::str_of);
+        let Some(pending) = pending else {
+            return Err(bad_request("Start the setup first"));
+        };
         let Some(step) = totp_match(&pending, code, -1, None) else {
-            return Err(bad_request("The code is not correct; check the time on your phone"));
+            return Err(bad_request(
+                "The code is not correct; check the time on your phone",
+            ));
         };
         let codes = new_recovery_codes();
         user.insert("totp_secret".into(), json!(pending));
         user.insert("totp_enabled".into(), json!(true));
         user.insert("totp_last".into(), json!(step));
-        user.insert("recovery_codes".into(), json!(codes.iter().map(|c| hash_recovery(c)).collect::<Vec<_>>()));
+        user.insert(
+            "recovery_codes".into(),
+            json!(codes.iter().map(|c| hash_recovery(c)).collect::<Vec<_>>()),
+        );
         user.shift_remove("totp_pending");
         save_users(&users)?;
         Ok(codes)
@@ -1065,7 +1296,13 @@ pub fn disable_totp(email: &str) -> AppResult<()> {
         let mut users = load_users()?;
         let user = user_or_404(&mut users, email)?;
         // Recovery codes go too: a lost code sheet must not outlive the phone it backed up.
-        for field in ["totp_secret", "totp_enabled", "totp_pending", "totp_last", "recovery_codes"] {
+        for field in [
+            "totp_secret",
+            "totp_enabled",
+            "totp_pending",
+            "totp_last",
+            "recovery_codes",
+        ] {
             user.shift_remove(field);
         }
         save_users(&users)
@@ -1086,22 +1323,36 @@ pub fn regenerate_recovery_codes(email: &str) -> AppResult<Vec<String>> {
 
 pub fn recovery_codes_left(email: &str) -> AppResult<usize> {
     let users = load_users()?;
-    Ok(users.get(&py::strip(email).to_lowercase()).map(|u| list_of(u.get("recovery_codes")).len()).unwrap_or(0))
+    Ok(users
+        .get(&py::strip(email).to_lowercase())
+        .map(|u| list_of(u.get("recovery_codes")).len())
+        .unwrap_or(0))
 }
 
 /// Forgotten password: a recovery code proves the account owner (plus the current authenticator
 /// code when two-step verification is on).
-pub fn reset_with_recovery_code(email: &str, code: &str, new_password: &str, otp: Option<&str>) -> AppResult<()> {
+pub fn reset_with_recovery_code(
+    email: &str,
+    code: &str,
+    new_password: &str,
+    otp: Option<&str>,
+) -> AppResult<()> {
     check_new_password(new_password)?;
     let email_key = py::strip(email).to_lowercase();
     let ok = docstore::with_lock(&login_lock(&email_key), || -> AppResult<bool> {
         check_throttle(&email_key)?;
         let ok = docstore::with_lock(USERS_DOC, || -> AppResult<bool> {
             let mut users = load_users()?;
-            let Some(user) = users.get_mut(&email_key) else { return Ok(false) };
+            let Some(user) = users.get_mut(&email_key) else {
+                return Ok(false);
+            };
             let mut ok = false;
             if py::truthy_opt(user.get("totp_enabled")) {
-                let secret = user.get("totp_secret").filter(|v| py::truthy(v)).map(py::str_of).unwrap_or_default();
+                let secret = user
+                    .get("totp_secret")
+                    .filter(|v| py::truthy(v))
+                    .map(py::str_of)
+                    .unwrap_or_default();
                 if let Some(step) = totp_match(&secret, otp.unwrap_or(""), last_step(user), None) {
                     if use_recovery_code(user, code) {
                         user.insert("totp_last".into(), json!(step));
@@ -1123,14 +1374,18 @@ pub fn reset_with_recovery_code(email: &str, code: &str, new_password: &str, otp
         Ok(ok)
     })?;
     if !ok {
-        return Err(bad_request("Email, recovery code or authentication code is not correct"));
+        return Err(bad_request(
+            "Email, recovery code or authentication code is not correct",
+        ));
     }
     clear_failures(&email_key)
 }
 
 pub fn account_uses_totp(email: &str) -> AppResult<bool> {
     let users = load_users()?;
-    Ok(users.get(&py::strip(email).to_lowercase()).is_some_and(|u| py::truthy_opt(u.get("totp_enabled"))))
+    Ok(users
+        .get(&py::strip(email).to_lowercase())
+        .is_some_and(|u| py::truthy_opt(u.get("totp_enabled"))))
 }
 
 /// Re-checks the password of a signed-in user before a sensitive change (400, not 401).
@@ -1145,9 +1400,17 @@ pub fn confirm_password(email: &str, password: &str) -> AppResult<()> {
 pub fn verify_current_totp(email: &str, code: &str) -> AppResult<()> {
     let ok = docstore::with_lock(USERS_DOC, || -> AppResult<bool> {
         let mut users = load_users()?;
-        let Some(user) = users.get_mut(&py::strip(email).to_lowercase()) else { return Ok(false) };
-        let secret = user.get("totp_secret").filter(|v| py::truthy(v)).map(py::str_of).unwrap_or_default();
-        let Some(step) = totp_match(&secret, code, last_step(user), None) else { return Ok(false) };
+        let Some(user) = users.get_mut(&py::strip(email).to_lowercase()) else {
+            return Ok(false);
+        };
+        let secret = user
+            .get("totp_secret")
+            .filter(|v| py::truthy(v))
+            .map(py::str_of)
+            .unwrap_or_default();
+        let Some(step) = totp_match(&secret, code, last_step(user), None) else {
+            return Ok(false);
+        };
         user.insert("totp_last".into(), json!(step));
         save_users(&users)?;
         Ok(true)
@@ -1163,13 +1426,18 @@ pub fn verify_current_totp(email: &str, code: &str) -> AppResult<()> {
 
 /// At most `RESET_MAILS_PER_HOUR` reset mails per address (shared across instances).
 pub fn allow_reset_email(email: &str) -> AppResult<bool> {
-    allow_hourly(&format!("reset:{}", py::strip(email).to_lowercase()), RESET_MAILS_PER_HOUR)
+    allow_hourly(
+        &format!("reset:{}", py::strip(email).to_lowercase()),
+        RESET_MAILS_PER_HOUR,
+    )
 }
 
 /// Signed, 30-minute, single-use link token (it dies once the password changes).
 pub fn make_reset_token(email: &str) -> AppResult<Option<String>> {
     let users = load_users()?;
-    let Some(user) = users.get(&py::strip(email).to_lowercase()) else { return Ok(None) };
+    let Some(user) = users.get(&py::strip(email).to_lowercase()) else {
+        return Ok(None);
+    };
     let payload = json!({
         "email": user["email"], "exp": now_secs() + RESET_TTL, "fp": credential_fingerprint(user), "purpose": "reset",
     });
@@ -1193,7 +1461,10 @@ pub fn reset_with_token(token: &str, new_password: &str) -> AppResult<String> {
         Some(v) if py::truthy(v) => py::strip(&py::str_of(v)).to_lowercase(),
         _ => String::new(),
     };
-    let fp = payload.get("fp").map(py::str_of).unwrap_or_else(|| "None".into());
+    let fp = payload
+        .get("fp")
+        .map(py::str_of)
+        .unwrap_or_else(|| "None".into());
     let email = docstore::with_lock(USERS_DOC, || {
         let mut users = load_users()?;
         let user = users.get_mut(&email_key).ok_or_else(invalid)?;
@@ -1220,12 +1491,18 @@ mod tests {
         assert!(!verify_password("wrong", &h) && !needs_rehash(&h));
         // Python: hashlib.sha256(("c18ef9cb596f199c" + "old-password-1").encode()).hexdigest()
         let salt = "c18ef9cb596f199c";
-        let legacy = format!("sha256${salt}${}", secrets::hex(&Sha256::digest(format!("{salt}old-password-1").as_bytes())));
+        let legacy = format!(
+            "sha256${salt}${}",
+            secrets::hex(&Sha256::digest(format!("{salt}old-password-1").as_bytes()))
+        );
         assert!(verify_password("old-password-1", &legacy) && needs_rehash(&legacy));
         assert!(verify_password("plain", "plain") && needs_rehash("plain"));
         assert!(needs_rehash("pbkdf2_sha256$1000$00$00"));
         // A known PBKDF2 vector from Python: hashlib.pbkdf2_hmac("sha256", b"pw", bytes.fromhex("00ff"), 1000).hex()
-        assert_eq!(pbkdf2_hex(b"pw", &[0, 255], 1000), "501e483deb56a463a8a175c1f97f18673b8b362fbd8da251f517630cbc4c44f5");
+        assert_eq!(
+            pbkdf2_hex(b"pw", &[0, 255], 1000),
+            "501e483deb56a463a8a175c1f97f18673b8b362fbd8da251f517630cbc4c44f5"
+        );
     }
 
     #[test]
@@ -1240,8 +1517,15 @@ mod tests {
     #[test]
     fn emails_and_quotes() {
         assert_eq!(normalize_email(" a@b ").unwrap(), "a@b");
-        assert!(normalize_email("a@b@c").is_err() && normalize_email("a b@c").is_err() && normalize_email("x").is_err());
-        assert_eq!(url_quote("Soil Boring Ops:a@b.c"), "Soil%20Boring%20Ops%3Aa%40b.c");
+        assert!(
+            normalize_email("a@b@c").is_err()
+                && normalize_email("a b@c").is_err()
+                && normalize_email("x").is_err()
+        );
+        assert_eq!(
+            url_quote("Soil Boring Ops:a@b.c"),
+            "Soil%20Boring%20Ops%3Aa%40b.c"
+        );
         assert_eq!(clean_code("abcd-efgh-2345"), "ABCDEFGH2345");
         let stored = hash_recovery("ABCD-EFGH-2345");
         assert!(recovery_matches("abcd efgh 2345", &stored));

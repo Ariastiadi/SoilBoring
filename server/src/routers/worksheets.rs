@@ -40,7 +40,9 @@ fn no_calculation() -> AppError {
 /// Calculates a worksheet without saving it (preview in the form).
 async fn worksheet_calc(_user: CurrentUser, body: JsonBody) -> AppResult<Json<Value>> {
     let mut v = Validator::body(body)?;
-    let kind = v.str_pattern("kind", None, "^(field|lab|cpt)$", |k| matches!(k, "field" | "lab" | "cpt"));
+    let kind = v.str_pattern("kind", None, "^(field|lab|cpt)$", |k| {
+        matches!(k, "field" | "lab" | "cpt")
+    });
     let key = v.str_or("key", "", 0, 60);
     let data = v.dict_or_empty("data");
     v.finish()?;
@@ -53,15 +55,29 @@ async fn worksheet_calc(_user: CurrentUser, body: JsonBody) -> AppResult<Json<Va
             let entity = entities::get("cpt").ok_or_else(AppError::not_found)?;
             let clean = records::clean(entity, &data, &always).map_err(as_422)?;
             let interpret = calc::lookup("cpt_calc.interpret").ok_or_else(no_calculation)?;
-            return interpret(&clean).map(Json).map_err(|e| AppError::http(422, e.0));
+            return interpret(&clean)
+                .map(Json)
+                .map_err(|e| AppError::http(422, e.0));
         }
-        let (entity_name, field, selector) =
-            if kind == "field" { ("field_activities", "data", "method") } else { ("lab_tests", "raw", "test_type") };
+        let (entity_name, field, selector) = if kind == "field" {
+            ("field_activities", "data", "method")
+        } else {
+            ("lab_tests", "raw", "test_type")
+        };
         let entity = entities::get(entity_name).ok_or_else(AppError::not_found)?;
-        let variant_field = entity.field(field).ok_or_else(|| AppError::internal(format!("{entity_name}.{field} missing")))?;
+        let variant_field = entity
+            .field(field)
+            .ok_or_else(|| AppError::internal(format!("{entity_name}.{field} missing")))?;
         let mut context = Record::new();
         context.insert(selector.into(), json!(key));
-        let clean = records::clean_value(variant_field, &Value::Object(data), &variant_field.label, &context, &always).map_err(as_422)?;
+        let clean = records::clean_value(
+            variant_field,
+            &Value::Object(data),
+            &variant_field.label,
+            &context,
+            &always,
+        )
+        .map_err(as_422)?;
         let clean = match clean {
             Value::Object(m) => m,
             _ => Map::new(),
@@ -171,14 +187,26 @@ async fn convert_coordinates(_user: CurrentUser, body: JsonBody) -> AppResult<Js
     for (i, row) in rows.iter().enumerate() {
         let point = if let (Some(lat), Some(lon)) = (row.latitude, row.longitude) {
             Ok((lat, lon))
-        } else if let (Some(e), Some(n), Some(zone)) = (row.easting, row.northing, row.zone.filter(|z| *z != 0)) {
-            let hemisphere = if row.hemisphere.is_empty() { "S" } else { row.hemisphere.as_str() };
+        } else if let (Some(e), Some(n), Some(zone)) =
+            (row.easting, row.northing, row.zone.filter(|z| *z != 0))
+        {
+            let hemisphere = if row.hemisphere.is_empty() {
+                "S"
+            } else {
+                row.hemisphere.as_str()
+            };
             geo::from_utm(e, n, zone, hemisphere)
+                .map(|p| (p.latitude, p.longitude))
+                .map_err(|e| e.0)
         } else {
             out.push(json!({"name": row.name, "error": "Enter latitude and longitude, or easting, northing and zone"}));
             continue;
         };
-        let result = point.and_then(|(lat, lon)| geo::to_utm(lat, lon, None).map(|utm| (lat, lon, utm)));
+        let result = point.and_then(|(lat, lon)| {
+            geo::to_utm(lat, lon, None)
+                .map(|utm| (lat, lon, utm))
+                .map_err(|e| e.0)
+        });
         match result {
             Ok((lat, lon, utm)) => {
                 let dms = geo::describe(Some(&json!(lat)), Some(&json!(lon)))
@@ -190,22 +218,38 @@ async fn convert_coordinates(_user: CurrentUser, body: JsonBody) -> AppResult<Js
                 item.insert("longitude".into(), json!(py_round(lon, 8)));
                 item.insert("elevation".into(), crate::calcbase::opt(row.elevation));
                 item.insert("dms".into(), dms);
-                item.extend(utm);
+                if let Value::Object(utm) = utm.to_value() {
+                    item.extend(utm);
+                }
                 out.push(Value::Object(item));
             }
-            Err(message) => out.push(json!({"name": row.name, "error": format!("Row {}: {message}", i + 1)})),
+            Err(message) => {
+                out.push(json!({"name": row.name, "error": format!("Row {}: {message}", i + 1)}))
+            }
         }
     }
     Ok(Json(Value::Array(out)))
 }
 
 fn kml_response(name: &str, text: String) -> Response {
-    let safe: String = name.chars().map(|c| if c.is_alphanumeric() || "-_ ".contains(c) { c } else { '_' }).collect();
+    let safe: String = name
+        .chars()
+        .map(|c| {
+            if c.is_alphanumeric() || "-_ ".contains(c) {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
     let safe = py::strip(&safe);
     let safe = if safe.is_empty() { "points" } else { safe };
     let mut response = text.into_response();
     let headers = response.headers_mut();
-    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/vnd.google-earth.kml+xml"));
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/vnd.google-earth.kml+xml"),
+    );
     if let Ok(v) = HeaderValue::from_str(&format!("attachment; filename=\"{safe}.kml\"")) {
         headers.insert(header::CONTENT_DISPOSITION, v);
     }
@@ -216,15 +260,13 @@ fn kml_response(name: &str, text: String) -> Response {
 async fn points_kml(_user: CurrentUser, body: JsonBody) -> AppResult<Response> {
     let mut v = Validator::body(body)?;
     let name = v.str_or("name", "Points", 0, 120);
-    let points = v.objects("points", 5000, true, |p| {
-        (
-            p.str_or("name", "", 0, 80),
-            p.float_range("latitude", -90.0, 90.0),
-            p.float_range("longitude", -180.0, 180.0),
-            p.opt_float("elevation"),
-            p.str_or("folder", "Points", 0, 60),
-            p.str_or("description", "", 0, 500),
-        )
+    let points = v.objects("points", 5000, true, |p| geo::KmlPoint {
+        name: p.str_or("name", "", 0, 80),
+        lat: p.float_range("latitude", -90.0, 90.0),
+        lon: p.float_range("longitude", -180.0, 180.0),
+        elevation: p.opt_float("elevation"),
+        folder: p.str_or("folder", "Points", 0, 60),
+        description: p.str_or("description", "", 0, 500),
     });
     v.finish()?;
     Ok(kml_response(&name, geo::kml(&name, &points)))
@@ -242,6 +284,24 @@ fn f(value: Option<&Value>) -> Option<f64> {
     }
 }
 
+fn point(
+    name: String,
+    lat: f64,
+    lon: f64,
+    elevation: Option<f64>,
+    folder: &str,
+    description: String,
+) -> geo::KmlPoint {
+    geo::KmlPoint {
+        name,
+        lat,
+        lon,
+        elevation,
+        folder: folder.into(),
+        description,
+    }
+}
+
 /// Boreholes, CPT and field points of one project for Google Earth.
 async fn project_kml(_user: CurrentUser, query: QueryParams) -> AppResult<Response> {
     let mut q = Validator::query(&query);
@@ -253,32 +313,54 @@ async fn project_kml(_user: CurrentUser, query: QueryParams) -> AppResult<Respon
             other => other,
         })?;
         let name = py::str_or_empty(project.get("name"));
-        let mut points: Vec<geo::Point> = Vec::new();
+        let mut points: Vec<geo::KmlPoint> = Vec::new();
         if let Some(load_reports) = hooks::LOAD_REPORTS {
             for r in load_reports()? {
-                if py::strip(&py::str_or_empty(r.get("ProjectName"))).to_lowercase() != py::strip(&name).to_lowercase() {
+                if py::strip(&py::str_or_empty(r.get("ProjectName"))).to_lowercase()
+                    != py::strip(&name).to_lowercase()
+                {
                     continue;
                 }
                 if let (Some(lat), Some(lon)) = (f(r.get("Latitude")), f(r.get("Longitude"))) {
                     let depth = py::str_or_empty(r.get("FinalDepth_m"));
-                    let depth = if depth.is_empty() { "-".to_string() } else { depth };
+                    let depth = if depth.is_empty() {
+                        "-".to_string()
+                    } else {
+                        depth
+                    };
                     let id = r.get("BoreholeID").map(py::str_of).unwrap_or_default();
-                    points.push((id, lat, lon, f(r.get("GroundElevation_mRL")), "Boreholes".into(), format!("Depth {depth} m")));
+                    points.push(point(
+                        id,
+                        lat,
+                        lon,
+                        f(r.get("GroundElevation_mRL")),
+                        "Boreholes",
+                        format!("Depth {depth} m"),
+                    ));
                 }
             }
         }
         let present = |r: &Record, k: &str| !matches!(r.get(k), None | Some(Value::Null));
         let pid = json!(project_id);
         for c in records::list_records("cpt")? {
-            if c.get("project_id") == Some(&pid) && present(&c, "latitude") && present(&c, "longitude") {
+            if c.get("project_id") == Some(&pid)
+                && present(&c, "latitude")
+                && present(&c, "longitude")
+            {
                 let depth = py::str_or_empty(c.get("final_depth"));
-                let depth = if depth.is_empty() { "-".to_string() } else { depth };
-                points.push((
-                    c.get("test_id").map(py::str_of).unwrap_or_else(|| "None".into()),
+                let depth = if depth.is_empty() {
+                    "-".to_string()
+                } else {
+                    depth
+                };
+                points.push(point(
+                    c.get("test_id")
+                        .map(py::str_of)
+                        .unwrap_or_else(|| "None".into()),
                     float_of(c.get("latitude")),
                     float_of(c.get("longitude")),
                     c.get("elevation").and_then(Value::as_f64),
-                    "CPT / sondir".into(),
+                    "CPT / sondir",
                     format!("Depth {depth} m"),
                 ));
             }
@@ -286,25 +368,34 @@ async fn project_kml(_user: CurrentUser, query: QueryParams) -> AppResult<Respon
         for a in records::list_records("field_activities")? {
             let mine = a.get("project_id") == Some(&pid);
             if mine && present(&a, "latitude") && present(&a, "longitude") {
-                points.push((
-                    a.get("code").map(py::str_of).unwrap_or_else(|| "None".into()),
+                points.push(point(
+                    a.get("code")
+                        .map(py::str_of)
+                        .unwrap_or_else(|| "None".into()),
                     float_of(a.get("latitude")),
                     float_of(a.get("longitude")),
                     a.get("elevation").and_then(Value::as_f64),
-                    "Field work".into(),
+                    "Field work",
                     py::str_or_empty(a.get("method")),
                 ));
             }
             if mine && a.get("method").and_then(Value::as_str) == Some("coordinates") {
-                let rows = a.get("data").and_then(|d| d.get("points")).and_then(Value::as_array).cloned().unwrap_or_default();
+                let rows = a
+                    .get("data")
+                    .and_then(|d| d.get("points"))
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
                 for row in rows {
-                    if let (Some(lat), Some(lon)) = (f(row.get("latitude")), f(row.get("longitude"))) {
-                        points.push((
+                    if let (Some(lat), Some(lon)) =
+                        (f(row.get("latitude")), f(row.get("longitude")))
+                    {
+                        points.push(point(
                             py::str_or_empty(row.get("point")),
                             lat,
                             lon,
                             f(row.get("elevation")),
-                            "Field work".into(),
+                            "Field work",
                             py::str_or_empty(row.get("description")),
                         ));
                     }
@@ -315,9 +406,20 @@ async fn project_kml(_user: CurrentUser, query: QueryParams) -> AppResult<Respon
     })
     .await?;
     if points.is_empty() {
-        return Err(AppError::http(422, "No points with coordinates in this project"));
+        return Err(AppError::http(
+            422,
+            "No points with coordinates in this project",
+        ));
     }
-    let shown = if name.is_empty() { "Project" } else { name.as_str() };
-    let file = if name.is_empty() { "project" } else { name.as_str() };
+    let shown = if name.is_empty() {
+        "Project"
+    } else {
+        name.as_str()
+    };
+    let file = if name.is_empty() {
+        "project"
+    } else {
+        name.as_str()
+    };
     Ok(kml_response(file, geo::kml(shown, &points)))
 }

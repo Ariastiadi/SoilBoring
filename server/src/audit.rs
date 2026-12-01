@@ -24,7 +24,9 @@ pub fn is_account_event(event: &Value) -> bool {
 
 /// The events of one log document (empty when missing or unreadable).
 pub fn load(doc: &str) -> AppResult<Vec<Value>> {
-    let Some(text) = docstore::read_text(doc)? else { return Ok(Vec::new()) };
+    let Some(text) = docstore::read_text(doc)? else {
+        return Ok(Vec::new());
+    };
     match serde_json::from_str::<Value>(&text) {
         Ok(Value::Array(events)) => Ok(events),
         _ => Ok(Vec::new()),
@@ -34,7 +36,11 @@ pub fn load(doc: &str) -> AppResult<Vec<Value>> {
 /// Appends one event. Never fails: a failing activity log must not block the change itself.
 /// `public`: the event can be triggered without signing in.
 pub fn record(user: &str, action: &str, target: &str, changes: Option<Value>, public: bool) {
-    let (doc, limit) = if public { (PUBLIC_DOC, MAX_PUBLIC_EVENTS) } else { (DOC, MAX_EVENTS) };
+    let (doc, limit) = if public {
+        (PUBLIC_DOC, MAX_PUBLIC_EVENTS)
+    } else {
+        (DOC, MAX_EVENTS)
+    };
     let mut event = Map::new();
     event.insert("at".into(), json!(py::utc_now_iso_seconds()));
     event.insert("user".into(), json!(user));
@@ -58,7 +64,11 @@ pub fn record(user: &str, action: &str, target: &str, changes: Option<Value>, pu
 }
 
 /// `{field: [old, new]}` for the fields that changed.
-pub fn diff(before: &Map<String, Value>, after: &Map<String, Value>, keys: Option<&[&str]>) -> Map<String, Value> {
+pub fn diff(
+    before: &Map<String, Value>,
+    after: &Map<String, Value>,
+    keys: Option<&[&str]>,
+) -> Map<String, Value> {
     let mut all: Vec<String> = match keys {
         Some(keys) if !keys.is_empty() => keys.iter().map(|k| k.to_string()).collect(),
         _ => {
@@ -93,7 +103,12 @@ fn text_of(event: &Value, key: &str) -> String {
 }
 
 /// Newest first. `logs_only` leaves out account events (for non-admin users).
-pub fn list_events(target: Option<&str>, user: Option<&str>, limit: usize, logs_only: bool) -> AppResult<Vec<Value>> {
+pub fn list_events(
+    target: Option<&str>,
+    user: Option<&str>,
+    limit: usize,
+    logs_only: bool,
+) -> AppResult<Vec<Value>> {
     let mut events = load(DOC)?;
     if !logs_only {
         events.extend(load(PUBLIC_DOC)?);

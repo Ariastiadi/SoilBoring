@@ -53,15 +53,24 @@ pub const ACTION_HOOKS: &[(&str, ActionHook)] = &[
 
 /// The compute hooks of one entity, in run order.
 pub fn compute_hooks(entity: &str) -> impl Iterator<Item = ComputeHook> + '_ {
-    COMPUTE_HOOKS.iter().filter(move |(name, _)| *name == entity).map(|(_, hook)| *hook)
+    COMPUTE_HOOKS
+        .iter()
+        .filter(move |(name, _)| *name == entity)
+        .map(|(_, hook)| *hook)
 }
 
 pub fn lock_hook(entity: &str) -> Option<LockHook> {
-    LOCK_HOOKS.iter().find(|(name, _)| *name == entity).map(|(_, hook)| *hook)
+    LOCK_HOOKS
+        .iter()
+        .find(|(name, _)| *name == entity)
+        .map(|(_, hook)| *hook)
 }
 
 pub fn action_hook(entity: &str) -> Option<ActionHook> {
-    ACTION_HOOKS.iter().find(|(name, _)| *name == entity).map(|(_, hook)| *hook)
+    ACTION_HOOKS
+        .iter()
+        .find(|(name, _)| *name == entity)
+        .map(|(_, hook)| *hook)
 }
 
 // --------------------------------------------------------------------------- services

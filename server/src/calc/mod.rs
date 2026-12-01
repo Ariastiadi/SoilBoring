@@ -13,23 +13,24 @@ use std::sync::OnceLock;
 
 pub use crate::calcbase::CalcFn;
 
-// pub mod field;    // calc_field.py
-// pub mod qc;       // calc_qc.py
-// pub mod cpt;      // cpt_calc.py (registers "cpt_calc.interpret")
-// pub mod lab;      // calc_lab.py
-// pub mod lab_ext;  // calc_lab_ext.py
+pub mod cpt; // cpt_calc.py (also "cpt_calc.interpret" for CPT records)
+pub mod field; // calc_field.py
+pub mod lab; // calc_lab.py (bound_lab: sheets_lab._bounded)
+pub mod lab_ext; // calc_lab_ext.py
+pub mod py; // Python numeric helpers shared by the calculation modules
+pub mod qc; // calc_qc.py
 
-/// The registries of the calculation modules.
 /// A calculation module's `registry` function.
 pub type CalcSource = fn() -> Vec<(&'static str, CalcFn)>;
 
+/// The registries of the calculation modules.
 const SOURCES: &[CalcSource] = &[
-    // field::registry,
-    // qc::registry,
-    // cpt::registry,
-    // lab::registry,
-    // lab_ext::registry,
-    // crate::eng::registry,
+    field::registry,
+    qc::registry,
+    cpt::registry,
+    lab::registry,
+    lab_ext::registry,
+    crate::eng::registry,
 ];
 
 /// Every registered calculation by qualified name.

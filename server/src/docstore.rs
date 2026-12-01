@@ -99,12 +99,21 @@ impl StoreSettings {
             _ if on_vercel => PathBuf::from("/tmp/soilboring-data"),
             _ => PathBuf::from("data"),
         };
-        let pool_size = std::env::var("DB_POOL_SIZE").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(5);
-        StoreSettings { database_url: crate::py::strip(&url).to_string(), data_path, on_vercel, pool_size }
+        let pool_size = std::env::var("DB_POOL_SIZE")
+            .ok()
+            .and_then(|v| v.trim().parse().ok())
+            .unwrap_or(5);
+        StoreSettings {
+            database_url: crate::py::strip(&url).to_string(),
+            data_path,
+            on_vercel,
+            pool_size,
+        }
     }
 
     pub fn use_database(&self) -> bool {
-        self.database_url.starts_with("postgres://") || self.database_url.starts_with("postgresql://")
+        self.database_url.starts_with("postgres://")
+            || self.database_url.starts_with("postgresql://")
     }
 }
 
@@ -126,7 +135,11 @@ pub fn init(settings: &StoreSettings) -> StoreResult<()> {
         fs::create_dir_all(&settings.data_path)?;
         Backend::Files
     };
-    let _ = STORE.set(Store { data_path: settings.data_path.clone(), on_vercel: settings.on_vercel, backend });
+    let _ = STORE.set(Store {
+        data_path: settings.data_path.clone(),
+        on_vercel: settings.on_vercel,
+        backend,
+    });
     Ok(())
 }
 
@@ -146,25 +159,38 @@ pub fn on_vercel() -> bool {
 
 /// The data folder (file mode).
 pub fn data_path() -> PathBuf {
-    STORE.get().map(|s| s.data_path.clone()).unwrap_or_else(|| PathBuf::from("data"))
+    STORE
+        .get()
+        .map(|s| s.data_path.clone())
+        .unwrap_or_else(|| PathBuf::from("data"))
 }
 
 fn make_pool(url: &str, size: usize) -> StoreResult<Pool> {
-    let mut config: tokio_postgres::Config = url.parse().map_err(|e: tokio_postgres::Error| StoreError::Db(e.to_string()))?;
+    let mut config: tokio_postgres::Config = url
+        .parse()
+        .map_err(|e: tokio_postgres::Error| StoreError::Db(e.to_string()))?;
     if config.get_connect_timeout().is_none() {
         config.connect_timeout(Duration::from_secs(10));
     }
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let tls_config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-        .with_safe_default_protocol_versions()
-        .map_err(|e| StoreError::Db(e.to_string()))?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+    let tls_config = rustls::ClientConfig::builder_with_provider(Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .map_err(|e| StoreError::Db(e.to_string()))?
+    .with_root_certificates(roots)
+    .with_no_client_auth();
     let tls = tokio_postgres_rustls::MakeRustlsConnect::new(tls_config);
     // Hosted databases close idle connections (Neon suspends after a few minutes): each
     // connection is tested before use (Verified) and idle ones are dropped early (see `get`).
-    let manager = Manager::from_config(config, tls, ManagerConfig { recycling_method: RecyclingMethod::Verified });
+    let manager = Manager::from_config(
+        config,
+        tls,
+        ManagerConfig {
+            recycling_method: RecyclingMethod::Verified,
+        },
+    );
     Pool::builder(manager)
         .max_size(size.max(1))
         .runtime(Runtime::Tokio1)
@@ -196,13 +222,24 @@ pub fn path_for(name: &str) -> StoreResult<PathBuf> {
 pub fn atomic_write_file(path: &Path, content: &str, private: bool) -> StoreResult<()> {
     use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 
-    let parent = path.parent().ok_or_else(|| StoreError::BadName(path.display().to_string()))?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| StoreError::BadName(path.display().to_string()))?;
     fs::create_dir_all(parent)?;
-    let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
     let tmp = parent.join(format!(".{file_name}.{}.tmp", crate::secrets::token_hex(6)));
-    let existing_mode = fs::metadata(path).ok().map(|m| m.permissions().mode() & 0o777);
+    let existing_mode = fs::metadata(path)
+        .ok()
+        .map(|m| m.permissions().mode() & 0o777);
     let result = (|| -> StoreResult<()> {
-        let mut handle = fs::OpenOptions::new().write(true).create_new(true).mode(0o666).open(&tmp)?;
+        let mut handle = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o666)
+            .open(&tmp)?;
         handle.write_all(content.as_bytes())?;
         handle.flush()?;
         handle.sync_all()?;
@@ -230,7 +267,8 @@ fn match_owner(tmp: &Path, path: &Path) {
     if me.uid() != 0 {
         return;
     }
-    let owner = fs::metadata(path).or_else(|_| fs::metadata(path.parent().unwrap_or(Path::new("."))));
+    let owner =
+        fs::metadata(path).or_else(|_| fs::metadata(path.parent().unwrap_or(Path::new("."))));
     if let Ok(owner) = owner {
         let _ = std::os::unix::fs::chown(tmp, Some(owner.uid()), Some(owner.gid()));
     }
@@ -263,8 +301,11 @@ impl Pg {
 
     /// A pooled connection; the table is created on first use.
     fn get(&self) -> StoreResult<Object> {
-        self.pool.retain(|_, metrics| metrics.last_used() < Duration::from_secs(240));
-        let client = self.block(self.pool.get()).map_err(|e| StoreError::Db(e.to_string()))?;
+        self.pool
+            .retain(|_, metrics| metrics.last_used() < Duration::from_secs(240));
+        let client = self
+            .block(self.pool.get())
+            .map_err(|e| StoreError::Db(e.to_string()))?;
         self.ensure_schema(&client)?;
         Ok(client)
     }
@@ -285,7 +326,10 @@ impl Pg {
         let result = self.block(async {
             client.batch_execute("BEGIN").await?;
             client
-                .query_typed("SELECT pg_advisory_xact_lock(hashtext($1))", &[(&format!("{TABLE}:schema"), Type::TEXT)])
+                .query_typed(
+                    "SELECT pg_advisory_xact_lock(hashtext($1))",
+                    &[(&format!("{TABLE}:schema"), Type::TEXT)],
+                )
                 .await?;
             client.batch_execute(&sql).await?;
             client.batch_execute("COMMIT").await
@@ -300,7 +344,10 @@ impl Pg {
 
     /// Runs `f` with the locked transaction's connection if this thread holds one, else with a
     /// pooled connection in autocommit mode.
-    fn with_client<T>(&self, f: impl FnOnce(&Pg, &tokio_postgres::Client) -> StoreResult<T>) -> StoreResult<T> {
+    fn with_client<T>(
+        &self,
+        f: impl FnOnce(&Pg, &tokio_postgres::Client) -> StoreResult<T>,
+    ) -> StoreResult<T> {
         let in_tx = CURRENT.with(|c| c.borrow().is_some());
         if in_tx {
             return CURRENT.with(|c| {
@@ -318,7 +365,10 @@ impl Pg {
 
 fn advisory_lock(pg: &Pg, client: &tokio_postgres::Client, name: &str) -> StoreResult<()> {
     let key = format!("{TABLE}:{name}");
-    pg.block(client.query_typed("SELECT pg_advisory_xact_lock(hashtext($1))", &[(&key, Type::TEXT)]))?;
+    pg.block(client.query_typed(
+        "SELECT pg_advisory_xact_lock(hashtext($1))",
+        &[(&key, Type::TEXT)],
+    ))?;
     Ok(())
 }
 
@@ -398,21 +448,35 @@ pub fn list_prefix(prefix: &str) -> StoreResult<Map<String, Value>> {
                     None => return Ok(out),
                 }
             };
-            let Ok(entries) = fs::read_dir(&folder) else { return Ok(out) };
-            let mut paths: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
+            let Ok(entries) = fs::read_dir(&folder) else {
+                return Ok(out);
+            };
+            let mut paths: Vec<PathBuf> =
+                entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
             paths.sort();
             for path in paths {
-                let Ok(rel) = path.strip_prefix(&st.data_path) else { continue };
-                let name = rel.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/");
-                let hidden = path.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.'));
+                let Ok(rel) = path.strip_prefix(&st.data_path) else {
+                    continue;
+                };
+                let name = rel
+                    .to_string_lossy()
+                    .replace(std::path::MAIN_SEPARATOR, "/");
+                let hidden = path
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with('.'));
                 if path.is_file() && name.starts_with(prefix) && !hidden {
-                    let text = String::from_utf8(fs::read(&path)?).map_err(|e| StoreError::Io(e.to_string()))?;
+                    let text = String::from_utf8(fs::read(&path)?)
+                        .map_err(|e| StoreError::Io(e.to_string()))?;
                     out.insert(name, Value::String(text));
                 }
             }
         }
         Backend::Pg(pg) => {
-            let escaped = prefix.replace('\\', "\\\\").replace('%', "\\%").replace('_', "\\_") + "%";
+            let escaped = prefix
+                .replace('\\', "\\\\")
+                .replace('%', "\\%")
+                .replace('_', "\\_")
+                + "%";
             let rows = pg.with_client(|pg, client| {
                 Ok(pg.block(client.query_typed(
                     &format!("SELECT name, content FROM {TABLE} WHERE name LIKE $1 ORDER BY name"),
@@ -439,7 +503,10 @@ pub fn delete(name: &str) -> StoreResult<()> {
             Err(err) => Err(err.into()),
         },
         Backend::Pg(pg) => pg.with_client(|pg, client| {
-            pg.block(client.query_typed(&format!("DELETE FROM {TABLE} WHERE name = $1"), &[(&name, Type::TEXT)]))?;
+            pg.block(client.query_typed(
+                &format!("DELETE FROM {TABLE} WHERE name = $1"),
+                &[(&name, Type::TEXT)],
+            ))?;
             Ok(())
         }),
     }
@@ -460,7 +527,10 @@ where
         Backend::Files => {
             let lock = {
                 let mut locks = file_locks().lock();
-                locks.entry(name.to_string()).or_insert_with(|| Arc::new(ReentrantMutex::new(()))).clone()
+                locks
+                    .entry(name.to_string())
+                    .or_insert_with(|| Arc::new(ReentrantMutex::new(())))
+                    .clone()
             };
             let _held = lock.lock();
             f()
@@ -481,12 +551,19 @@ where
                 None => {}
             }
             let client = pg.get()?;
-            let begun = pg.block(client.batch_execute("BEGIN")).map_err(StoreError::from);
+            let begun = pg
+                .block(client.batch_execute("BEGIN"))
+                .map_err(StoreError::from);
             if let Err(err) = begun.and_then(|_| advisory_lock(pg, &client, name)) {
                 let _ = Object::take(client);
                 return Err(err.into());
             }
-            CURRENT.with(|c| *c.borrow_mut() = Some(Tx { client, locks: HashSet::from([name.to_string()]) }));
+            CURRENT.with(|c| {
+                *c.borrow_mut() = Some(Tx {
+                    client,
+                    locks: HashSet::from([name.to_string()]),
+                })
+            });
             let guard = TxGuard;
             let result = f();
             let tx = CURRENT.with(|c| c.borrow_mut().take());
@@ -512,12 +589,16 @@ where
 /// Removes every document (test helper; refuses to run outside the test suite).
 pub fn reset_all_for_tests() -> StoreResult<()> {
     if !crate::config::testing() {
-        return Err(StoreError::Io("reset_all_for_tests() is only allowed in the test suite".into()));
+        return Err(StoreError::Io(
+            "reset_all_for_tests() is only allowed in the test suite".into(),
+        ));
     }
     let st = store()?;
     match &st.backend {
         Backend::Files => {
-            let Ok(entries) = fs::read_dir(&st.data_path) else { return Ok(()) };
+            let Ok(entries) = fs::read_dir(&st.data_path) else {
+                return Ok(());
+            };
             for entry in entries.flatten() {
                 let path = entry.path();
                 if path.is_dir() {
@@ -540,8 +621,17 @@ pub fn reset_all_for_tests() -> StoreResult<()> {
 pub fn init_for_unit_tests() {
     static ONCE: OnceLock<()> = OnceLock::new();
     ONCE.get_or_init(|| {
-        let dir = std::env::temp_dir().join(format!("soilboring-unit-{}-{}", std::process::id(), crate::secrets::token_hex(4)));
-        let settings = StoreSettings { database_url: String::new(), data_path: dir, on_vercel: false, pool_size: 1 };
+        let dir = std::env::temp_dir().join(format!(
+            "soilboring-unit-{}-{}",
+            std::process::id(),
+            crate::secrets::token_hex(4)
+        ));
+        let settings = StoreSettings {
+            database_url: String::new(),
+            data_path: dir,
+            on_vercel: false,
+            pool_size: 1,
+        };
         init(&settings).expect("unit test store");
     });
 }
@@ -554,12 +644,19 @@ mod tests {
     fn files_round_trip_and_locks() {
         init_for_unit_tests();
         write_text("unit/a.json", "\u{feff}{\"a\":1}", false).unwrap();
-        assert_eq!(read_text("unit/a.json").unwrap().as_deref(), Some("{\"a\":1}"));
+        assert_eq!(
+            read_text("unit/a.json").unwrap().as_deref(),
+            Some("{\"a\":1}")
+        );
         write_text("unit/b.json", "2", true).unwrap();
         let listed = list_prefix("unit/").unwrap();
-        assert_eq!(listed.keys().collect::<Vec<_>>(), vec!["unit/a.json", "unit/b.json"]);
-        let nested: Result<u32, StoreError> =
-            with_lock("unit", || with_lock("unit", || with_lock("other", || Ok::<u32, StoreError>(7))));
+        assert_eq!(
+            listed.keys().collect::<Vec<_>>(),
+            vec!["unit/a.json", "unit/b.json"]
+        );
+        let nested: Result<u32, StoreError> = with_lock("unit", || {
+            with_lock("unit", || with_lock("other", || Ok::<u32, StoreError>(7)))
+        });
         assert_eq!(nested.unwrap(), 7);
         delete("unit/a.json").unwrap();
         delete("unit/a.json").unwrap();

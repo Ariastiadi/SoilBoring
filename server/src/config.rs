@@ -36,7 +36,9 @@ pub fn env(name: &str) -> Option<String> {
 
 /// `os.environ.get(name) or ""` stripped.
 pub fn env_str(name: &str) -> String {
-    env(name).map(|v| crate::py::strip(&v).to_string()).unwrap_or_default()
+    env(name)
+        .map(|v| crate::py::strip(&v).to_string())
+        .unwrap_or_default()
 }
 
 /// Sets (or with `None` unsets) an environment variable for this process in test mode only.
@@ -74,7 +76,11 @@ pub fn ai_server_configured() -> bool {
 /// The time zone name in use (`APP_TIMEZONE`, default Asia/Jakarta, unknown names → UTC).
 pub fn timezone_label() -> String {
     let name = env_str("APP_TIMEZONE");
-    let name = if name.is_empty() { "Asia/Jakarta".to_string() } else { name };
+    let name = if name.is_empty() {
+        "Asia/Jakarta".to_string()
+    } else {
+        name
+    };
     if name.parse::<Tz>().is_ok() {
         name
     } else {

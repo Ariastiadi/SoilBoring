@@ -37,9 +37,13 @@ fn session(email: &str) -> AppResult<Value> {
     let token = auth::generate_token(email)?;
     let users = auth::load_users()?;
     let user = users.get(&email.to_lowercase());
-    let stored_email = user.and_then(|u| u.get("email").cloned()).unwrap_or_else(|| json!(email));
+    let stored_email = user
+        .and_then(|u| u.get("email").cloned())
+        .unwrap_or_else(|| json!(email));
     let role = user.map(auth::role_of).unwrap_or_else(|| "general".into());
-    Ok(json!({"token": token, "email": stored_email, "role": role, "expires_in": auth::token_ttl()}))
+    Ok(
+        json!({"token": token, "email": stored_email, "role": role, "expires_in": auth::token_ttl()}),
+    )
 }
 
 async fn login(body: JsonBody) -> AppResult<Json<Value>> {
@@ -96,7 +100,11 @@ impl<S: Send + Sync> FromRequestParts<S> for ClientAddress {
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         let header = |name: &str| {
-            parts.headers.get(name).map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>()).unwrap_or_default()
+            parts
+                .headers
+                .get(name)
+                .map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>())
+                .unwrap_or_default()
         };
         let real = py::strip(&header("x-real-ip")).to_string();
         if !real.is_empty() {
@@ -107,13 +115,18 @@ impl<S: Send + Sync> FromRequestParts<S> for ClientAddress {
         if !first.is_empty() {
             return Ok(ClientAddress(first));
         }
-        let peer = parts.extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0.ip().to_string());
+        let peer = parts
+            .extensions
+            .get::<ConnectInfo<SocketAddr>>()
+            .map(|c| c.0.ip().to_string());
         Ok(ClientAddress(peer.unwrap_or_else(|| "unknown".into())))
     }
 }
 
 fn tell_admins(name: &str, email: &str) {
-    let Ok(admins) = auth::admin_emails() else { return };
+    let Ok(admins) = auth::admin_emails() else {
+        return;
+    };
     let base = mailer::base_url().unwrap_or_else(|| "None".into());
     for admin in admins {
         mailer::send(
@@ -125,7 +138,10 @@ fn tell_admins(name: &str, email: &str) {
 }
 
 /// Asks for an account. Nobody can sign in until an administrator approves the request.
-async fn request_account(address: ClientAddress, body: JsonBody) -> AppResult<(StatusCode, Json<Value>)> {
+async fn request_account(
+    address: ClientAddress,
+    body: JsonBody,
+) -> AppResult<(StatusCode, Json<Value>)> {
     let mut v = Validator::body(body)?;
     let email = v.email("email");
     let password = v.str("password", 1, 256);
@@ -156,7 +172,13 @@ async fn change_password(user: CurrentUser, body: JsonBody) -> AppResult<Json<Va
     v.finish()?;
     blocking(move || {
         auth::change_own_password(&user.email, &current, &new)?;
-        audit::record(&user.email, "account.password_changed", &user.email, None, false);
+        audit::record(
+            &user.email,
+            "account.password_changed",
+            &user.email,
+            None,
+            false,
+        );
         // Old tokens (this browser and any other device) are now invalid; hand out a fresh one.
         Ok(Json(session(&user.email)?))
     })
@@ -164,7 +186,13 @@ async fn change_password(user: CurrentUser, body: JsonBody) -> AppResult<Json<Va
 }
 
 async fn totp_setup(user: CurrentUser) -> AppResult<Json<Value>> {
-    blocking(move || Ok(Json(auth::start_totp_setup(&user.email, &config::producer_name())?))).await
+    blocking(move || {
+        Ok(Json(auth::start_totp_setup(
+            &user.email,
+            &config::producer_name(),
+        )?))
+    })
+    .await
 }
 
 async fn totp_enable(user: CurrentUser, body: JsonBody) -> AppResult<Json<Value>> {
@@ -189,7 +217,13 @@ async fn totp_disable(user: CurrentUser, body: JsonBody) -> AppResult<Json<Value
         auth::confirm_password(&user.email, &password)?;
         auth::verify_current_totp(&user.email, &code)?;
         auth::disable_totp(&user.email)?;
-        audit::record(&user.email, "account.2fa_disabled", &user.email, None, false);
+        audit::record(
+            &user.email,
+            "account.2fa_disabled",
+            &user.email,
+            None,
+            false,
+        );
         Ok(Json(json!({"status": "disabled"})))
     })
     .await
@@ -202,7 +236,13 @@ async fn new_recovery_codes(user: CurrentUser, body: JsonBody) -> AppResult<Json
     blocking(move || {
         auth::confirm_password(&user.email, &password)?;
         let codes = auth::regenerate_recovery_codes(&user.email)?;
-        audit::record(&user.email, "account.recovery_codes_created", &user.email, None, false);
+        audit::record(
+            &user.email,
+            "account.recovery_codes_created",
+            &user.email,
+            None,
+            false,
+        );
         Ok(Json(json!({"recovery_codes": codes})))
     })
     .await
@@ -217,14 +257,22 @@ async fn reset_by_code(body: JsonBody) -> AppResult<Json<Value>> {
     v.finish()?;
     blocking(move || {
         auth::reset_with_recovery_code(&email, &code, &new_password, otp.as_deref())?;
-        audit::record(&email, "account.password_reset_with_code", &email, None, false);
+        audit::record(
+            &email,
+            "account.password_reset_with_code",
+            &email,
+            None,
+            false,
+        );
         Ok(Json(json!({"status": "updated"})))
     })
     .await
 }
 
 fn send_reset_mail(email: &str) {
-    let Ok(Some(token)) = auth::make_reset_token(email) else { return };
+    let Ok(Some(token)) = auth::make_reset_token(email) else {
+        return;
+    };
     let base = mailer::base_url().unwrap_or_else(|| "None".into());
     let link = format!("{base}/#reset={token}");
     let sent = mailer::send(
@@ -234,7 +282,11 @@ fn send_reset_mail(email: &str) {
             "Someone asked to reset the password of your account.\n\nOpen this link within 30 minutes to choose a new password:\n{link}\n\nIf this was not you, ignore this email; your password stays the same.\n"
         ),
     );
-    let action = if sent { "account.reset_email_sent" } else { "account.reset_email_failed" };
+    let action = if sent {
+        "account.reset_email_sent"
+    } else {
+        "account.reset_email_failed"
+    };
     audit::record(email, action, email, None, true);
 }
 
@@ -254,7 +306,9 @@ async fn forgot(body: JsonBody) -> AppResult<Json<Value>> {
     if enabled && allowed {
         background(move || send_reset_mail(&email)).await;
     }
-    Ok(Json(json!({"status": "ok", "email_enabled": mailer::email_enabled()})))
+    Ok(Json(
+        json!({"status": "ok", "email_enabled": mailer::email_enabled()}),
+    ))
 }
 
 async fn reset_by_token(body: JsonBody) -> AppResult<Json<Value>> {
@@ -264,7 +318,13 @@ async fn reset_by_token(body: JsonBody) -> AppResult<Json<Value>> {
     v.finish()?;
     blocking(move || {
         let email = auth::reset_with_token(&token, &new_password)?;
-        audit::record(&email, "account.password_reset_by_email", &email, None, false);
+        audit::record(
+            &email,
+            "account.password_reset_by_email",
+            &email,
+            None,
+            false,
+        );
         Ok(Json(json!({"status": "updated"})))
     })
     .await

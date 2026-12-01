@@ -25,7 +25,8 @@ use crate::{config, mailer, routers, secrets, signup};
 pub const MAX_BODY_BYTES: usize = 16 * 1024 * 1024;
 
 /// Same policy as frontend/nginx.conf, used when this server also serves the built UI.
-pub const CSP: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; \
+pub const CSP: &str =
+    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; \
 style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; \
 connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co \
 https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'self'";
@@ -46,9 +47,15 @@ pub struct AppState {
 impl AppState {
     pub fn from_env() -> Self {
         let raw = std::env::var("CORS_ORIGINS").unwrap_or_else(|_| DEFAULT_CORS_ORIGINS.into());
-        let cors_origins =
-            raw.split(',').map(|o| crate::py::strip(o).to_string()).filter(|o| !o.is_empty() && o != "*").collect();
-        AppState { ui_dir: ui_dir_from_env().map(Arc::new), cors_origins: Arc::new(cors_origins) }
+        let cors_origins = raw
+            .split(',')
+            .map(|o| crate::py::strip(o).to_string())
+            .filter(|o| !o.is_empty() && o != "*")
+            .collect();
+        AppState {
+            ui_dir: ui_dir_from_env().map(Arc::new),
+            cors_origins: Arc::new(cors_origins),
+        }
     }
 }
 
@@ -61,7 +68,8 @@ pub fn ui_dir_from_env() -> Option<PathBuf> {
 
 /// The configured UI folder as an absolute path (whether or not it exists).
 pub fn ui_dir_configured() -> Option<PathBuf> {
-    let mut configured = crate::py::strip(&std::env::var("FRONTEND_DIST").unwrap_or_default()).to_string();
+    let mut configured =
+        crate::py::strip(&std::env::var("FRONTEND_DIST").unwrap_or_default()).to_string();
     if configured.is_empty() && std::env::var("VERCEL").is_ok_and(|v| !v.is_empty()) {
         configured = "frontend/dist".into();
     }
@@ -69,7 +77,10 @@ pub fn ui_dir_configured() -> Option<PathBuf> {
         return None;
     }
     let path = PathBuf::from(configured);
-    Some(std::fs::canonicalize(&path).unwrap_or_else(|_| std::env::current_dir().unwrap_or_default().join(path)))
+    Some(
+        std::fs::canonicalize(&path)
+            .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default().join(path)),
+    )
 }
 
 /// The whole application.
@@ -97,7 +108,11 @@ pub fn build(state: AppState) -> Router {
 
 /// `405 {"detail": "Method Not Allowed"}`.
 pub fn method_not_allowed() -> Response {
-    (StatusCode::METHOD_NOT_ALLOWED, Json(json!({"detail": "Method Not Allowed"}))).into_response()
+    (
+        StatusCode::METHOD_NOT_ALLOWED,
+        Json(json!({"detail": "Method Not Allowed"})),
+    )
+        .into_response()
 }
 
 /// Work done after the response in Python (`BackgroundTasks`), e.g. sending mail. In the test
@@ -164,26 +179,47 @@ async fn security_headers(req: Request, next: Next) -> Response {
         set_default(headers, header::CACHE_CONTROL, "no-store");
     } else if path.starts_with("/assets/") {
         // Hashed build files never change. A missing one must not be cached for a year.
-        set_default(headers, header::CACHE_CONTROL, if ok { "public, max-age=31536000, immutable" } else { "no-cache" });
+        set_default(
+            headers,
+            header::CACHE_CONTROL,
+            if ok {
+                "public, max-age=31536000, immutable"
+            } else {
+                "no-cache"
+            },
+        );
     } else if !API_DOC_PATHS.contains(&path.as_str()) {
         set_default(headers, header::CACHE_CONTROL, "no-cache");
         set_default(headers, header::X_FRAME_OPTIONS, "DENY");
         set_default(headers, header::CONTENT_SECURITY_POLICY, CSP);
         // Cross-origin isolation lets the on-device AI use several CPU threads.
-        set_default(headers, HeaderName::from_static("cross-origin-opener-policy"), "same-origin");
-        set_default(headers, HeaderName::from_static("cross-origin-embedder-policy"), "require-corp");
+        set_default(
+            headers,
+            HeaderName::from_static("cross-origin-opener-policy"),
+            "same-origin",
+        );
+        set_default(
+            headers,
+            HeaderName::from_static("cross-origin-embedder-policy"),
+            "require-corp",
+        );
     }
     response
 }
 
 const CORS_METHODS: [&str; 5] = ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
-const CORS_ALLOW_HEADERS: &str = "Accept, Accept-Language, Authorization, Content-Language, Content-Type";
+const CORS_ALLOW_HEADERS: &str =
+    "Accept, Accept-Language, Authorization, Content-Language, Content-Type";
 
 /// Starlette's `CORSMiddleware` with `allow_credentials=False`, the methods above and the
 /// `Authorization`/`Content-Type` headers.
 async fn cors(State(state): State<AppState>, req: Request, next: Next) -> Response {
     let (origin, request_method, request_headers, private_network) = {
-        let text = |name: &str| req.headers().get(name).map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>());
+        let text = |name: &str| {
+            req.headers()
+                .get(name)
+                .map(|v| v.as_bytes().iter().map(|b| *b as char).collect::<String>())
+        };
         (
             text("origin"),
             text("access-control-request-method"),
@@ -206,8 +242,18 @@ async fn cors(State(state): State<AppState>, req: Request, next: Next) -> Respon
             failures.push("method");
         }
         if let Some(requested) = request_headers {
-            let ok = ["accept", "accept-language", "authorization", "content-language", "content-type"];
-            if requested.to_lowercase().split(',').any(|h| !ok.contains(&h.trim())) {
+            let ok = [
+                "accept",
+                "accept-language",
+                "authorization",
+                "content-language",
+                "content-type",
+            ];
+            if requested
+                .to_lowercase()
+                .split(',')
+                .any(|h| !ok.contains(&h.trim()))
+            {
                 failures.push("headers");
             }
         }
@@ -217,17 +263,34 @@ async fn cors(State(state): State<AppState>, req: Request, next: Next) -> Respon
         let (status, body) = if failures.is_empty() {
             (StatusCode::OK, "OK".to_string())
         } else {
-            (StatusCode::BAD_REQUEST, format!("Disallowed CORS {}", failures.join(", ")))
+            (
+                StatusCode::BAD_REQUEST,
+                format!("Disallowed CORS {}", failures.join(", ")),
+            )
         };
-        let mut response = (status, [(header::CONTENT_TYPE, "text/plain; charset=utf-8")], body).into_response();
+        let mut response = (
+            status,
+            [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+            body,
+        )
+            .into_response();
         let headers = response.headers_mut();
         headers.insert(
             header::VARY,
             HeaderValue::from_static("Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network"),
         );
-        headers.insert(header::ACCESS_CONTROL_ALLOW_METHODS, HeaderValue::from_static("GET, POST, PUT, DELETE, OPTIONS"));
-        headers.insert(header::ACCESS_CONTROL_MAX_AGE, HeaderValue::from_static("600"));
-        headers.insert(header::ACCESS_CONTROL_ALLOW_HEADERS, HeaderValue::from_static(CORS_ALLOW_HEADERS));
+        headers.insert(
+            header::ACCESS_CONTROL_ALLOW_METHODS,
+            HeaderValue::from_static("GET, POST, PUT, DELETE, OPTIONS"),
+        );
+        headers.insert(
+            header::ACCESS_CONTROL_MAX_AGE,
+            HeaderValue::from_static("600"),
+        );
+        headers.insert(
+            header::ACCESS_CONTROL_ALLOW_HEADERS,
+            HeaderValue::from_static(CORS_ALLOW_HEADERS),
+        );
         if let Some(Ok(value)) = response_origin.map(|o| HeaderValue::from_str(&o)) {
             headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
         }
@@ -240,7 +303,11 @@ async fn cors(State(state): State<AppState>, req: Request, next: Next) -> Respon
             headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, value);
         }
     }
-    let vary: Vec<String> = headers.get_all(header::VARY).iter().filter_map(|v| v.to_str().ok().map(str::to_string)).collect();
+    let vary: Vec<String> = headers
+        .get_all(header::VARY)
+        .iter()
+        .filter_map(|v| v.to_str().ok().map(str::to_string))
+        .collect();
     let mut joined = vary;
     joined.push("Origin".into());
     if let Ok(value) = HeaderValue::from_str(&joined.join(", ")) {
@@ -264,22 +331,31 @@ async fn fallback(State(state): State<AppState>, method: Method, uri: axum::http
         return method_not_allowed();
     }
     let raw = uri.path().trim_start_matches('/');
-    let full_path = percent_encoding::percent_decode_str(raw).decode_utf8_lossy().into_owned();
+    let full_path = percent_encoding::percent_decode_str(raw)
+        .decode_utf8_lossy()
+        .into_owned();
     if full_path == "api" || full_path.starts_with("api/") {
         return not_found();
     }
     let ui_dir = ui.as_path().to_path_buf();
     let wanted = full_path.clone();
-    let found = tokio::task::spawn_blocking(move || locate(&ui_dir, &wanted)).await.ok().flatten();
+    let found = tokio::task::spawn_blocking(move || locate(&ui_dir, &wanted))
+        .await
+        .ok()
+        .flatten();
     if let Some(path) = found {
-        return file_response(&ui, &path).await.unwrap_or_else(|_| not_found());
+        return file_response(&ui, &path)
+            .await
+            .unwrap_or_else(|_| not_found());
     }
     if full_path.starts_with("assets/") {
         // A missing build file must not be answered with the app shell.
         return not_found();
     }
     // Client-side routes all load the app shell.
-    file_response(&ui, &ui.join("index.html")).await.unwrap_or_else(|_| not_found())
+    file_response(&ui, &ui.join("index.html"))
+        .await
+        .unwrap_or_else(|_| not_found())
 }
 
 /// The file for a UI path, only when it is a regular file strictly inside the UI folder.
@@ -293,7 +369,10 @@ fn locate(ui: &Path, full_path: &str) -> Option<PathBuf> {
 
 /// Python's `mimetypes.guess_type` for the files of a built UI.
 pub fn guess_type(path: &Path) -> String {
-    let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
     let known = match ext.as_str() {
         "html" | "htm" => "text/html",
         "js" | "mjs" => "text/javascript",
@@ -312,7 +391,10 @@ pub fn guess_type(path: &Path) -> String {
     if !known.is_empty() {
         return known.to_string();
     }
-    mime_guess::from_path(path).first().map(|m| m.essence_str().to_string()).unwrap_or_else(|| "application/octet-stream".into())
+    mime_guess::from_path(path)
+        .first()
+        .map(|m| m.essence_str().to_string())
+        .unwrap_or_else(|| "application/octet-stream".into())
 }
 
 /// A UI file. Hashed build files under `assets/` get an ETag from their size and modification
@@ -323,15 +405,24 @@ async fn file_response(ui: &Path, path: &Path) -> std::io::Result<Response> {
     let in_assets = path.starts_with(ui.join("assets"));
     let etag = if in_assets {
         let meta = tokio::fs::metadata(path).await?;
-        let modified = meta.modified().ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()).unwrap_or_default();
+        let modified = meta
+            .modified()
+            .ok()
+            .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
+            .unwrap_or_default();
         let base = format!("{}-{}", modified.as_secs_f64(), meta.len());
-        format!("\"{}\"", &secrets::hex(&Sha256::digest(base.as_bytes()))[..32])
+        format!(
+            "\"{}\"",
+            &secrets::hex(&Sha256::digest(base.as_bytes()))[..32]
+        )
     } else {
         format!("\"{}\"", &secrets::hex(&Sha256::digest(&data))[..32])
     };
     let mut response = Response::new(Body::from(data));
     let headers = response.headers_mut();
-    if let Ok(value) = HeaderValue::from_str(&crate::routers::records::media_type(&guess_type(path))) {
+    if let Ok(value) =
+        HeaderValue::from_str(&crate::routers::records::media_type(&guess_type(path)))
+    {
         headers.insert(header::CONTENT_TYPE, value);
     }
     if let Ok(value) = HeaderValue::from_str(&etag) {
@@ -353,8 +444,12 @@ pub async fn startup() -> anyhow::Result<()> {
             settings.data_path.display()
         );
     }
-    tokio::task::spawn_blocking(crate::auth::init_token_secret).await?.map_err(anyhow::Error::msg)?;
-    crate::error::blocking(crate::auth::bootstrap_admin_from_env).await.map_err(|e| anyhow::anyhow!(e.to_string()))?;
+    tokio::task::spawn_blocking(crate::auth::init_token_secret)
+        .await?
+        .map_err(anyhow::Error::msg)?;
+    crate::error::blocking(crate::auth::bootstrap_admin_from_env)
+        .await
+        .map_err(|e| anyhow::anyhow!(e.to_string()))?;
     Ok(())
 }
 
@@ -365,12 +460,20 @@ pub async fn serve() -> anyhow::Result<()> {
     if let Some(ui) = &state.ui_dir {
         tracing::info!("Serving the web UI from {}", ui.display());
     }
-    let host = std::env::var("HOST").ok().filter(|h| !h.is_empty()).unwrap_or_else(|| "0.0.0.0".into());
-    let port: u16 = std::env::var("PORT").ok().and_then(|p| p.trim().parse().ok()).unwrap_or(8000);
+    let host = std::env::var("HOST")
+        .ok()
+        .filter(|h| !h.is_empty())
+        .unwrap_or_else(|| "0.0.0.0".into());
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|p| p.trim().parse().ok())
+        .unwrap_or(8000);
     let listener = tokio::net::TcpListener::bind((host.as_str(), port)).await?;
     tracing::info!("Listening on http://{}", listener.local_addr()?);
     let app = build(state).into_make_service_with_connect_info::<std::net::SocketAddr>();
-    axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
     Ok(())
 }
 

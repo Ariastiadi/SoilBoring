@@ -37,7 +37,12 @@ fn last(history: &[Value], step: &str) -> String {
 }
 
 /// Actions this user may take on the record now.
-pub fn allowed(entity: &Entity, record: &Record, role: &str, email: &str) -> AppResult<Vec<&'static str>> {
+pub fn allowed(
+    entity: &Entity,
+    record: &Record,
+    role: &str,
+    email: &str,
+) -> AppResult<Vec<&'static str>> {
     if !entity.workflow {
         return Ok(Vec::new());
     }
@@ -46,7 +51,9 @@ pub fn allowed(entity: &Entity, record: &Record, role: &str, email: &str) -> App
     let me = email.to_lowercase();
     let sep = separation()?;
     let mut out = Vec::new();
-    if (state == "draft" || state == "returned") && records::can_write(entity, role, Some(record), email) {
+    if (state == "draft" || state == "returned")
+        && records::can_write(entity, role, Some(record), email)
+    {
         out.push("submit");
     }
     if state == "submitted" && entity.reviews(role) && !(sep && last(&history, "submit") == me) {
@@ -65,10 +72,19 @@ pub fn allowed(entity: &Entity, record: &Record, role: &str, email: &str) -> App
 }
 
 /// Takes one approval step; `Conflict` for a step that is not possible now.
-pub fn act(entity_name: &str, record_id: &str, action: &str, note: &str, role: &str, email: &str) -> AppResult<Record> {
+pub fn act(
+    entity_name: &str,
+    record_id: &str,
+    action: &str,
+    note: &str,
+    role: &str,
+    email: &str,
+) -> AppResult<Record> {
     let entity = entities::get(entity_name).ok_or(AppError::NotFound)?;
     if !entity.workflow {
-        return Err(AppError::Conflict("This record has no approval flow".into()));
+        return Err(AppError::Conflict(
+            "This record has no approval flow".into(),
+        ));
     }
     if !ACTIONS.contains(&action) {
         return Err(AppError::Conflict("Unknown approval step".into()));
@@ -80,7 +96,9 @@ pub fn act(entity_name: &str, record_id: &str, action: &str, note: &str, role: &
             return Err(AppError::NotFound);
         }
         if !allowed(entity, &record, role, email)?.contains(&action) {
-            return Err(AppError::Conflict("You cannot take this step on this record now".into()));
+            return Err(AppError::Conflict(
+                "You cannot take this step on this record now".into(),
+            ));
         }
         if (action == "return" || action == "reopen") && note.is_empty() {
             return Err(AppError::Conflict("Write the reason in the note".into()));
@@ -131,9 +149,14 @@ pub fn inbox(role: &str, email: &str) -> AppResult<Vec<Value>> {
                 _ => String::new(),
             };
             let mine = created_by == me;
-            if ((state == "submitted" || state == "reviewed") && !acts.is_empty()) || (state == "returned" && mine) {
+            if ((state == "submitted" || state == "reviewed") && !acts.is_empty())
+                || (state == "returned" && mine)
+            {
                 let history = history(&r);
-                let last = history.last().filter(|h| py::truthy(h)).and_then(Value::as_object);
+                let last = history
+                    .last()
+                    .filter(|h| py::truthy(h))
+                    .and_then(Value::as_object);
                 let pick = |key: &str, fallback: &str| -> Value {
                     match last.and_then(|h| h.get(key)) {
                         Some(v) if py::truthy(v) => v.clone(),

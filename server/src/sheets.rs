@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 use indexmap::IndexMap;
 use serde::Deserialize;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use crate::calc::{self, CalcFn};
 use crate::calcbase::{CalcError, Data};
@@ -55,13 +55,15 @@ impl Sheet {
 struct Catalog {
     field_groups: Vec<Value>,
     sheets: Vec<Sheet>,
-    lab_results: IndexMap<String, Vec<F>>,
+    lab_results: IndexMap<String, Vec<Value>>,
 }
 
 fn catalog_data() -> &'static Catalog {
     static DATA: OnceLock<Catalog> = OnceLock::new();
     // The file is part of the build; a broken file is a build error caught by the tests.
-    DATA.get_or_init(|| serde_json::from_str(SHEETS_JSON).expect("server/data/sheets.json is valid"))
+    DATA.get_or_init(|| {
+        serde_json::from_str(SHEETS_JSON).expect("server/data/sheets.json is valid")
+    })
 }
 
 /// `FIELD_GROUPS`: `[value, label, document group code]`.
@@ -69,66 +71,51 @@ pub fn field_groups() -> &'static [Value] {
     &catalog_data().field_groups
 }
 
-/// `LAB_RESULTS`: the result fields of each laboratory test type.
-pub fn lab_results() -> &'static IndexMap<String, Vec<F>> {
+/// `LAB_RESULTS`: the result fields of each laboratory test type (field definitions as JSON).
+pub fn lab_results() -> &'static IndexMap<String, Vec<Value>> {
     &catalog_data().lab_results
 }
 
 pub fn get(kind: &str, key: &str) -> Option<&'static Sheet> {
     // Later registrations of the same (kind, key) win, like the Python registry dict.
-    catalog_data().sheets.iter().rev().find(|s| s.kind == kind && s.key == key)
+    catalog_data()
+        .sheets
+        .iter()
+        .rev()
+        .find(|s| s.kind == kind && s.key == key)
 }
 
 pub fn all_sheets(kind: Option<&str>) -> Vec<&'static Sheet> {
-    catalog_data().sheets.iter().filter(|s| kind.is_none_or(|k| s.kind == k)).collect()
+    catalog_data()
+        .sheets
+        .iter()
+        .filter(|s| kind.is_none_or(|k| s.kind == k))
+        .collect()
 }
 
 /// Runs the worksheet calculation; `None` when the worksheet has none or there is no data.
 pub fn calculate(kind: &str, key: &str, data: &Data) -> Result<Option<Value>, CalcError> {
-    let Some(sheet) = get(kind, key) else { return Ok(None) };
-    let Some(run) = sheet.calc_fn() else { return Ok(None) };
+    let Some(sheet) = get(kind, key) else {
+        return Ok(None);
+    };
+    let Some(run) = sheet.calc_fn() else {
+        return Ok(None);
+    };
     if data.is_empty() {
         return Ok(None);
     }
-    let mut out = run(data).map_err(|e| if e.0.is_empty() { CalcError::new("The data cannot be calculated") } else { e })?;
+    let mut out = run(data).map_err(|e| {
+        if e.0.is_empty() {
+            CalcError::new("The data cannot be calculated")
+        } else {
+            e
+        }
+    })?;
     if sheet.bounded {
-        bound_lab_values(key, &mut out);
+        let specs = lab_results().get(key).map(Vec::as_slice).unwrap_or(&[]);
+        crate::calc::lab::bound_lab(&mut out, specs);
     }
     Ok(Some(out))
-}
-
-/// Keeps only calculated lab values the result fields accept (`sheets_lab._bounded`), so the
-/// record can be saved again.
-fn bound_lab_values(key: &str, out: &mut Value) {
-    let Some(Value::Object(lab)) = out.get("lab") else { return };
-    let spec: IndexMap<&str, &F> =
-        lab_results().get(key).map(|fs| fs.iter().map(|f| (f.name.as_str(), f)).collect()).unwrap_or_default();
-    let mut kept = Map::new();
-    for (name, value) in lab {
-        let Some(f) = spec.get(name.as_str()) else { continue };
-        if f.kind == "number" {
-            let number = match value {
-                Value::Number(n) => n.as_f64(),
-                Value::Bool(b) => Some(if *b { 1.0 } else { 0.0 }),
-                _ => None,
-            };
-            if let Some(x) = number {
-                if f.min.is_some_and(|m| x < m) || f.max.is_some_and(|m| x > m) {
-                    continue;
-                }
-            }
-        }
-        if f.kind == "select" {
-            let allowed = f.options.iter().flatten().any(|o| o.as_array().and_then(|a| a.first()) == Some(value));
-            if !allowed {
-                continue;
-            }
-        }
-        kept.insert(name.clone(), value.clone());
-    }
-    if let Value::Object(map) = out {
-        map.insert("lab".into(), Value::Object(kept));
-    }
 }
 
 /// Worksheet list for the browser: code, name, standards, example, whether it calculates.
@@ -153,7 +140,8 @@ mod tests {
     fn catalogue_loads() {
         let all = all_sheets(None);
         assert!(all.len() >= 50);
-        assert!(get("field", "coordinates").is_some_and(|s| s.calc.as_deref() == Some("calc_field.coordinates")));
+        assert!(get("field", "coordinates")
+            .is_some_and(|s| s.calc.as_deref() == Some("calc_field.coordinates")));
         assert!(get("lab", "atterberg").is_some_and(|s| s.bounded));
         assert!(lab_results().contains_key("atterberg"));
         // Without a registered calculation a worksheet calculates nothing (it still saves).
@@ -166,8 +154,10 @@ mod tests {
 
     #[test]
     fn lab_values_are_bounded() {
+        let data: Data = serde_json::from_value(json!({"wet_mass": 1})).unwrap();
+        let _ = calculate("lab", "atterberg", &data);
         let mut out = json!({"lab": {"ll": 55.0, "pl": -5.0, "unknown": 1}});
-        bound_lab_values("atterberg", &mut out);
+        crate::calc::lab::bound_lab(&mut out, &lab_results()["atterberg"]);
         assert_eq!(out["lab"].get("unknown"), None);
         assert_eq!(out["lab"]["ll"], json!(55.0));
     }

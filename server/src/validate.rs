@@ -56,7 +56,9 @@ impl<S: Send + Sync> FromRequest<S> for JsonBody {
             }
         };
         if !is_json {
-            return Ok(JsonBody(Some(Value::String(String::from_utf8_lossy(&bytes).into_owned()))));
+            return Ok(JsonBody(Some(Value::String(
+                String::from_utf8_lossy(&bytes).into_owned(),
+            ))));
         }
         match serde_json::from_slice::<Value>(&bytes) {
             Ok(value) => Ok(JsonBody(Some(value))),
@@ -80,7 +82,11 @@ pub struct QueryParams(pub Vec<(String, String)>);
 
 impl QueryParams {
     pub fn get(&self, name: &str) -> Option<&str> {
-        self.0.iter().rev().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+        self.0
+            .iter()
+            .rev()
+            .find(|(k, _)| k == name)
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -101,7 +107,11 @@ fn form_pairs(query: &str) -> Vec<(String, String)> {
         .filter(|p| !p.is_empty())
         .map(|pair| {
             let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
-            let decode = |s: &str| percent_encoding::percent_decode_str(&s.replace('+', " ")).decode_utf8_lossy().into_owned();
+            let decode = |s: &str| {
+                percent_encoding::percent_decode_str(&s.replace('+', " "))
+                    .decode_utf8_lossy()
+                    .into_owned()
+            };
             (decode(k), decode(v))
         })
         .collect()
@@ -127,8 +137,16 @@ impl Validator {
     /// A body model: 422 at once when the body is missing or not an object.
     pub fn body(body: JsonBody) -> Result<Self, AppError> {
         match body.0 {
-            None => Err(AppError::http_value(422, json!([{"type": "missing", "loc": ["body"], "msg": "Field required", "input": null}]))),
-            Some(Value::Object(obj)) => Ok(Validator { loc: vec![json!("body")], input: Value::Object(obj.clone()), obj, errors: Vec::new() }),
+            None => Err(AppError::http_value(
+                422,
+                json!([{"type": "missing", "loc": ["body"], "msg": "Field required", "input": null}]),
+            )),
+            Some(Value::Object(obj)) => Ok(Validator {
+                loc: vec![json!("body")],
+                input: Value::Object(obj.clone()),
+                obj,
+                errors: Vec::new(),
+            }),
             Some(other) => Err(AppError::http_value(
                 422,
                 json!([{"type": "model_attributes_type", "loc": ["body"],
@@ -140,7 +158,10 @@ impl Validator {
     /// A `Dict[str, Any] = Body(...)` parameter: the body itself must be an object.
     pub fn body_dict(body: JsonBody) -> Result<Map<String, Value>, AppError> {
         match body.0 {
-            None => Err(AppError::http_value(422, json!([{"type": "missing", "loc": ["body"], "msg": "Field required", "input": null}]))),
+            None => Err(AppError::http_value(
+                422,
+                json!([{"type": "missing", "loc": ["body"], "msg": "Field required", "input": null}]),
+            )),
             Some(Value::Object(obj)) => Ok(obj),
             Some(other) => Err(AppError::http_value(
                 422,
@@ -155,7 +176,12 @@ impl Validator {
         for (k, v) in &params.0 {
             obj.insert(k.clone(), Value::String(v.clone()));
         }
-        Validator { loc: vec![json!("query")], input: Value::Object(obj.clone()), obj, errors: Vec::new() }
+        Validator {
+            loc: vec![json!("query")],
+            input: Value::Object(obj.clone()),
+            obj,
+            errors: Vec::new(),
+        }
     }
 
     /// A nested object (e.g. one row of a list); errors are added to `self` with the longer `loc`.
@@ -163,12 +189,24 @@ impl Validator {
         let mut loc = self.loc.clone();
         loc.extend_from_slice(extra);
         match value {
-            Value::Object(obj) => Some(Validator { loc, input: value.clone(), obj: obj.clone(), errors: Vec::new() }),
+            Value::Object(obj) => Some(Validator {
+                loc,
+                input: value.clone(),
+                obj: obj.clone(),
+                errors: Vec::new(),
+            }),
             _ => None,
         }
     }
 
-    fn error(&mut self, field: &[Value], kind: &str, msg: String, input: &Value, ctx: Option<Value>) {
+    fn error(
+        &mut self,
+        field: &[Value],
+        kind: &str,
+        msg: String,
+        input: &Value,
+        ctx: Option<Value>,
+    ) {
         let mut loc = self.loc.clone();
         loc.extend_from_slice(field);
         let mut err = json!({"type": kind, "loc": loc, "msg": msg, "input": input});
@@ -180,7 +218,13 @@ impl Validator {
 
     fn missing(&mut self, name: &str) {
         let input = self.input.clone();
-        self.error(&[json!(name)], "missing", "Field required".into(), &input, None);
+        self.error(
+            &[json!(name)],
+            "missing",
+            "Field required".into(),
+            &input,
+            None,
+        );
     }
 
     /// The raw value of a field (`None` when absent).
@@ -188,18 +232,42 @@ impl Validator {
         self.obj.get(name)
     }
 
-    fn check_str(&mut self, field: &[Value], value: &Value, min: usize, max: usize) -> Option<String> {
+    fn check_str(
+        &mut self,
+        field: &[Value],
+        value: &Value,
+        min: usize,
+        max: usize,
+    ) -> Option<String> {
         let Value::String(s) = value else {
-            self.error(field, "string_type", "Input should be a valid string".into(), value, None);
+            self.error(
+                field,
+                "string_type",
+                "Input should be a valid string".into(),
+                value,
+                None,
+            );
             return None;
         };
         let n = py::len(s);
         if n < min {
-            self.error(field, "string_too_short", format!("String should have at least {min} character{}", plural(min)), value, Some(json!({"min_length": min})));
+            self.error(
+                field,
+                "string_too_short",
+                format!("String should have at least {min} character{}", plural(min)),
+                value,
+                Some(json!({"min_length": min})),
+            );
             return None;
         }
         if n > max {
-            self.error(field, "string_too_long", format!("String should have at most {max} character{}", plural(max)), value, Some(json!({"max_length": max})));
+            self.error(
+                field,
+                "string_too_long",
+                format!("String should have at most {max} character{}", plural(max)),
+                value,
+                Some(json!({"max_length": max})),
+            );
             return None;
         }
         Some(s.clone())
@@ -212,7 +280,9 @@ impl Validator {
                 self.missing(name);
                 String::new()
             }
-            Some(value) => self.check_str(&[json!(name)], &value, min, max).unwrap_or_default(),
+            Some(value) => self
+                .check_str(&[json!(name)], &value, min, max)
+                .unwrap_or_default(),
         }
     }
 
@@ -220,7 +290,9 @@ impl Validator {
     pub fn str_or(&mut self, name: &str, default: &str, min: usize, max: usize) -> String {
         match self.obj.get(name).cloned() {
             None => default.to_string(),
-            Some(value) => self.check_str(&[json!(name)], &value, min, max).unwrap_or_default(),
+            Some(value) => self
+                .check_str(&[json!(name)], &value, min, max)
+                .unwrap_or_default(),
         }
     }
 
@@ -233,7 +305,13 @@ impl Validator {
     }
 
     /// A string that must match a pattern (`pattern` is the text pydantic reports).
-    pub fn str_pattern(&mut self, name: &str, default: Option<&str>, pattern: &str, ok: impl Fn(&str) -> bool) -> String {
+    pub fn str_pattern(
+        &mut self,
+        name: &str,
+        default: Option<&str>,
+        pattern: &str,
+        ok: impl Fn(&str) -> bool,
+    ) -> String {
         let value = match (self.obj.get(name).cloned(), default) {
             (None, Some(d)) => return d.to_string(),
             (None, None) => {
@@ -242,7 +320,9 @@ impl Validator {
             }
             (Some(v), _) => v,
         };
-        let Some(s) = self.check_str(&[json!(name)], &value, 0, usize::MAX) else { return String::new() };
+        let Some(s) = self.check_str(&[json!(name)], &value, 0, usize::MAX) else {
+            return String::new();
+        };
         if !ok(&s) {
             self.error(
                 &[json!(name)],
@@ -261,11 +341,19 @@ impl Validator {
             self.missing(name);
             return String::new();
         };
-        let Some(s) = self.check_str(&[json!(name)], &value, 0, usize::MAX) else { return String::new() };
+        let Some(s) = self.check_str(&[json!(name)], &value, 0, usize::MAX) else {
+            return String::new();
+        };
         match crate::auth::normalize_email(&s) {
             Ok(email) => email,
             Err(message) => {
-                self.error(&[json!(name)], "value_error", format!("Value error, {message}"), &value, Some(json!({"error": {}})));
+                self.error(
+                    &[json!(name)],
+                    "value_error",
+                    format!("Value error, {message}"),
+                    &value,
+                    Some(json!({"error": {}})),
+                );
                 String::new()
             }
         }
@@ -282,10 +370,18 @@ impl Validator {
             _ => {
                 let quoted: Vec<String> = choices.iter().map(|c| format!("'{c}'")).collect();
                 let expected = match quoted.split_last() {
-                    Some((last, rest)) if !rest.is_empty() => format!("{} or {last}", rest.join(", ")),
+                    Some((last, rest)) if !rest.is_empty() => {
+                        format!("{} or {last}", rest.join(", "))
+                    }
                     _ => quoted.join(""),
                 };
-                self.error(&[json!(name)], "literal_error", format!("Input should be {expected}"), &value, Some(json!({"expected": expected})));
+                self.error(
+                    &[json!(name)],
+                    "literal_error",
+                    format!("Input should be {expected}"),
+                    &value,
+                    Some(json!({"expected": expected})),
+                );
                 String::new()
             }
         }
@@ -302,7 +398,13 @@ impl Validator {
             Some(v) => v,
         };
         let Value::Array(items) = &value else {
-            self.error(&[json!(name)], "list_type", "Input should be a valid list".into(), &value, None);
+            self.error(
+                &[json!(name)],
+                "list_type",
+                "Input should be a valid list".into(),
+                &value,
+                None,
+            );
             return Vec::new();
         };
         let mut out = Vec::new();
@@ -329,7 +431,13 @@ impl Validator {
             None => Map::new(),
             Some(Value::Object(m)) => m,
             Some(other) => {
-                self.error(&[json!(name)], "dict_type", "Input should be a valid dictionary".into(), &other, None);
+                self.error(
+                    &[json!(name)],
+                    "dict_type",
+                    "Input should be a valid dictionary".into(),
+                    &other,
+                    None,
+                );
                 Map::new()
             }
         }
@@ -342,12 +450,24 @@ impl Validator {
             Value::String(s) => match crate::calcbase::parse_py_float(s) {
                 Some(x) => Some(x),
                 None => {
-                    self.error(field, "float_parsing", "Input should be a valid number, unable to parse string as a number".into(), value, None);
+                    self.error(
+                        field,
+                        "float_parsing",
+                        "Input should be a valid number, unable to parse string as a number".into(),
+                        value,
+                        None,
+                    );
                     None
                 }
             },
             _ => {
-                self.error(field, "float_type", "Input should be a valid number".into(), value, None);
+                self.error(
+                    field,
+                    "float_type",
+                    "Input should be a valid number".into(),
+                    value,
+                    None,
+                );
                 None
             }
         }
@@ -367,33 +487,61 @@ impl Validator {
             self.missing(name);
             return 0.0;
         };
-        let Some(x) = self.check_float(&[json!(name)], &value) else { return 0.0 };
+        let Some(x) = self.check_float(&[json!(name)], &value) else {
+            return 0.0;
+        };
         if x < ge || x.is_nan() {
-            self.error(&[json!(name)], "greater_than_equal", format!("Input should be greater than or equal to {}", py::float_repr(ge).trim_end_matches(".0")), &value, Some(json!({"ge": ge})));
+            self.error(
+                &[json!(name)],
+                "greater_than_equal",
+                format!(
+                    "Input should be greater than or equal to {}",
+                    py::float_repr(ge).trim_end_matches(".0")
+                ),
+                &value,
+                Some(json!({"ge": ge})),
+            );
         } else if x > le {
-            self.error(&[json!(name)], "less_than_equal", format!("Input should be less than or equal to {}", py::float_repr(le).trim_end_matches(".0")), &value, Some(json!({"le": le})));
+            self.error(
+                &[json!(name)],
+                "less_than_equal",
+                format!(
+                    "Input should be less than or equal to {}",
+                    py::float_repr(le).trim_end_matches(".0")
+                ),
+                &value,
+                Some(json!({"le": le})),
+            );
         }
         x
     }
 
     fn check_int(&mut self, field: &[Value], value: &Value) -> Option<i64> {
         let parse_err = |v: &mut Validator| {
-            v.error(field, "int_parsing", "Input should be a valid integer, unable to parse string as an integer".into(), value, None);
+            v.error(
+                field,
+                "int_parsing",
+                "Input should be a valid integer, unable to parse string as an integer".into(),
+                value,
+                None,
+            );
             None
         };
         match value {
-            Value::Number(n) => match n.as_i64() {
-                Some(i) => Some(i),
-                None => {
-                    let x = n.as_f64().unwrap_or(f64::NAN);
-                    if x.fract() == 0.0 && x.is_finite() {
-                        Some(x as i64)
-                    } else {
-                        self.error(field, "int_from_float", "Input should be a valid integer, got a number with a fractional part".into(), value, None);
-                        None
+            Value::Number(n) => {
+                match n.as_i64() {
+                    Some(i) => Some(i),
+                    None => {
+                        let x = n.as_f64().unwrap_or(f64::NAN);
+                        if x.fract() == 0.0 && x.is_finite() {
+                            Some(x as i64)
+                        } else {
+                            self.error(field, "int_from_float", "Input should be a valid integer, got a number with a fractional part".into(), value, None);
+                            None
+                        }
                     }
                 }
-            },
+            }
             Value::Bool(b) => Some(i64::from(*b)),
             Value::String(s) => {
                 let t = py::strip(s);
@@ -406,7 +554,13 @@ impl Validator {
                 }
             }
             _ => {
-                self.error(field, "int_type", "Input should be a valid integer".into(), value, None);
+                self.error(
+                    field,
+                    "int_type",
+                    "Input should be a valid integer".into(),
+                    value,
+                    None,
+                );
                 None
             }
         }
@@ -422,18 +576,40 @@ impl Validator {
 
     /// An int with a default and `ge`/`le` limits.
     pub fn int_range(&mut self, name: &str, default: i64, ge: i64, le: i64) -> i64 {
-        let Some(value) = self.obj.get(name).cloned() else { return default };
-        let Some(i) = self.check_int(&[json!(name)], &value) else { return default };
+        let Some(value) = self.obj.get(name).cloned() else {
+            return default;
+        };
+        let Some(i) = self.check_int(&[json!(name)], &value) else {
+            return default;
+        };
         if i < ge {
-            self.error(&[json!(name)], "greater_than_equal", format!("Input should be greater than or equal to {ge}"), &value, Some(json!({"ge": ge})));
+            self.error(
+                &[json!(name)],
+                "greater_than_equal",
+                format!("Input should be greater than or equal to {ge}"),
+                &value,
+                Some(json!({"ge": ge})),
+            );
         } else if i > le {
-            self.error(&[json!(name)], "less_than_equal", format!("Input should be less than or equal to {le}"), &value, Some(json!({"le": le})));
+            self.error(
+                &[json!(name)],
+                "less_than_equal",
+                format!("Input should be less than or equal to {le}"),
+                &value,
+                Some(json!({"le": le})),
+            );
         }
         i
     }
 
     /// A `List[Model]` with at most `max_len` items; `each` reads one item's fields.
-    pub fn objects<T>(&mut self, name: &str, max_len: usize, required: bool, mut each: impl FnMut(&mut Validator) -> T) -> Vec<T> {
+    pub fn objects<T>(
+        &mut self,
+        name: &str,
+        max_len: usize,
+        required: bool,
+        mut each: impl FnMut(&mut Validator) -> T,
+    ) -> Vec<T> {
         let value = match self.obj.get(name).cloned() {
             None if required => {
                 self.missing(name);
@@ -443,7 +619,13 @@ impl Validator {
             Some(v) => v,
         };
         let Value::Array(items) = &value else {
-            self.error(&[json!(name)], "list_type", "Input should be a valid list".into(), &value, None);
+            self.error(
+                &[json!(name)],
+                "list_type",
+                "Input should be a valid list".into(),
+                &value,
+                None,
+            );
             return Vec::new();
         };
         let mut out = Vec::new();
@@ -500,15 +682,25 @@ mod tests {
 
     #[test]
     fn pydantic_messages() {
-        let mut v = Validator::body(JsonBody(Some(json!({"email": "x", "password": "", "role": "boss", "ids": ["a", "b"]})))).unwrap();
+        let mut v = Validator::body(JsonBody(Some(
+            json!({"email": "x", "password": "", "role": "boss", "ids": ["a", "b"]}),
+        )))
+        .unwrap();
         v.email("email");
         v.str("password", 1, 256);
         v.literal("role", &["admin", "manager", "client"]);
         v.str_list("ids", 1, false);
         v.str("missing", 1, 2);
         let err = v.finish().unwrap_err();
-        let AppError::Http { detail, .. } = err else { panic!() };
-        let msgs: Vec<&str> = detail.as_array().unwrap().iter().map(|e| e["msg"].as_str().unwrap()).collect();
+        let AppError::Http { detail, .. } = err else {
+            panic!()
+        };
+        let msgs: Vec<&str> = detail
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["msg"].as_str().unwrap())
+            .collect();
         assert_eq!(
             msgs,
             vec![
@@ -519,7 +711,17 @@ mod tests {
                 "Field required",
             ]
         );
-        assert!(Validator::body(JsonBody(None)).is_err() && Validator::body(JsonBody(Some(json!([1])))).is_err());
-        assert_eq!(form_pairs("a=1&b=x+y&a=%C3%A4"), vec![("a".into(), "1".into()), ("b".into(), "x y".into()), ("a".into(), "ä".into())]);
+        assert!(
+            Validator::body(JsonBody(None)).is_err()
+                && Validator::body(JsonBody(Some(json!([1])))).is_err()
+        );
+        assert_eq!(
+            form_pairs("a=1&b=x+y&a=%C3%A4"),
+            vec![
+                ("a".into(), "1".into()),
+                ("b".into(), "x y".into()),
+                ("a".into(), "ä".into())
+            ]
+        );
     }
 }

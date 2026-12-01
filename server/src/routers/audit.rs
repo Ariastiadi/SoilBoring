@@ -23,7 +23,10 @@ async fn activity(user: CurrentUser, query: QueryParams) -> AppResult<Json<Value
     blocking(move || {
         if !user.is_admin() {
             let Some(target) = target.filter(|t| !t.is_empty()) else {
-                return Err(AppError::http(403, "Admin privileges are required to see all activity"));
+                return Err(AppError::http(
+                    403,
+                    "Admin privileges are required to see all activity",
+                ));
             };
             let report = match hooks::GET_REPORT {
                 Some(get_report) => get_report(&target)?,
@@ -32,9 +35,19 @@ async fn activity(user: CurrentUser, query: QueryParams) -> AppResult<Json<Value
             let report = report.ok_or_else(|| AppError::http(404, "Report not found"))?;
             let borehole = report.get("BoreholeID").map(py::str_of).unwrap_or_default();
             // Only the history of that log; account events stay admin-only.
-            return Ok(Json(Value::Array(audit::list_events(Some(&borehole), None, limit, true)?)));
+            return Ok(Json(Value::Array(audit::list_events(
+                Some(&borehole),
+                None,
+                limit,
+                true,
+            )?)));
         }
-        Ok(Json(Value::Array(audit::list_events(target.as_deref(), None, limit, false)?)))
+        Ok(Json(Value::Array(audit::list_events(
+            target.as_deref(),
+            None,
+            limit,
+            false,
+        )?)))
     })
     .await
 }

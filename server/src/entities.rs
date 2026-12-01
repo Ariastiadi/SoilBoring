@@ -21,7 +21,8 @@ fn defs() -> &'static Defs {
     static DEFS: OnceLock<Defs> = OnceLock::new();
     DEFS.get_or_init(|| {
         // The file is part of the build; a broken file is a build error caught by the tests.
-        let schema: Map<String, Value> = serde_json::from_str(ENTITIES_JSON).expect("server/data/entities.json is valid JSON");
+        let schema: Map<String, Value> =
+            serde_json::from_str(ENTITIES_JSON).expect("server/data/entities.json is valid JSON");
         let entities = schema
             .iter()
             .map(|(name, def)| {
