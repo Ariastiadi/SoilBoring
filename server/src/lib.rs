@@ -12,6 +12,7 @@ pub mod config;
 pub mod docstore;
 pub mod eng;
 pub mod entities;
+pub mod erp_commercial;
 pub mod erp_lab;
 pub mod erp_ops;
 pub mod erp_work;

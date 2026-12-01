@@ -656,6 +656,84 @@ impl Validator {
         out
     }
 
+    /// A `List[Dict[str, Any]]` with a default of `[]` and at most `max_len` items. Like
+    /// pydantic, a list that is too long only gives the length error.
+    pub fn dict_list(&mut self, name: &str, max_len: usize) -> Vec<Map<String, Value>> {
+        let value = match self.obj.get(name).cloned() {
+            None => return Vec::new(),
+            Some(v) => v,
+        };
+        let Value::Array(items) = &value else {
+            self.error(
+                &[json!(name)],
+                "list_type",
+                "Input should be a valid list".into(),
+                &value,
+                None,
+            );
+            return Vec::new();
+        };
+        if items.len() > max_len {
+            self.error(
+                &[json!(name)],
+                "too_long",
+                format!("List should have at most {max_len} item{} after validation, not {}", plural(max_len), items.len()),
+                &value,
+                Some(json!({"field_type": "List", "max_length": max_len, "actual_length": items.len()})),
+            );
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for (i, item) in items.iter().enumerate() {
+            match item {
+                Value::Object(m) => out.push(m.clone()),
+                other => self.error(
+                    &[json!(name), json!(i)],
+                    "dict_type",
+                    "Input should be a valid dictionary".into(),
+                    other,
+                    None,
+                ),
+            }
+        }
+        out
+    }
+
+    /// An `Optional[float]` with `ge`/`le` limits (`None` when absent or null). As in pydantic,
+    /// the upper limit is checked first, so NaN fails it.
+    pub fn opt_float_limits(&mut self, name: &str, ge: f64, le: f64) -> Option<f64> {
+        let value = match self.obj.get(name).cloned() {
+            None | Some(Value::Null) => return None,
+            Some(v) => v,
+        };
+        let x = self.check_float(&[json!(name)], &value)?;
+        #[allow(clippy::neg_cmp_op_on_partial_ord)]
+        if !(x <= le) {
+            self.error(
+                &[json!(name)],
+                "less_than_equal",
+                format!(
+                    "Input should be less than or equal to {}",
+                    py::float_repr(le).trim_end_matches(".0")
+                ),
+                &value,
+                Some(json!({"le": le})),
+            );
+        } else if x < ge {
+            self.error(
+                &[json!(name)],
+                "greater_than_equal",
+                format!(
+                    "Input should be greater than or equal to {}",
+                    py::float_repr(ge).trim_end_matches(".0")
+                ),
+                &value,
+                Some(json!({"ge": ge})),
+            );
+        }
+        Some(x)
+    }
+
     /// Whether any error was found so far.
     pub fn has_errors(&self) -> bool {
         !self.errors.is_empty()
