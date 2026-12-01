@@ -9,6 +9,7 @@ pub mod erp_work;
 pub mod erp_commercial;
 pub mod dashboard;
 pub mod data_checks;
+pub mod client_reports;
 pub mod records;
 pub mod testing;
 pub mod users;
