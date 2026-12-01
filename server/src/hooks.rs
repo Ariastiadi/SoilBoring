@@ -83,11 +83,24 @@ pub type AnalysisRunner = fn(&str, &Value) -> Result<Value, String>;
 pub const ANALYSIS_RUNNER: Option<AnalysisRunner> = None;
 
 /// `storage.load_reports()`: every borehole log as a JSON object (CSV columns as keys).
-pub const LOAD_REPORTS: Option<fn() -> AppResult<Vec<Record>>> = None;
+pub const LOAD_REPORTS: Option<fn() -> AppResult<Vec<Record>>> = Some(crate::storage::load_reports);
 
 /// `storage.get_report(borehole_id)`: one log, matched like the Python server does.
 pub type ReportLookup = fn(&str) -> AppResult<Option<Record>>;
-pub const GET_REPORT: Option<ReportLookup> = None;
+pub const GET_REPORT: Option<ReportLookup> = Some(crate::storage::get_report);
 
 /// `details.all_details()`: borehole ID → public depth data (`layers`, `spt`, `samples`, ...).
-pub const ALL_DETAILS: Option<fn() -> AppResult<Record>> = None;
+pub const ALL_DETAILS: Option<fn() -> AppResult<Record>> = Some(crate::details::all_details);
+
+/// `analytics.build_summary_report(reports, period, start_date, end_date, month, year, lang)`
+/// (`GET /api/summaries`, routers/summaries.rs).
+pub type SummaryReport = fn(
+    &[Record],
+    &str,
+    Option<chrono::NaiveDate>,
+    Option<chrono::NaiveDate>,
+    Option<i64>,
+    Option<i64>,
+    &str,
+) -> AppResult<Value>;
+pub const SUMMARY_REPORT: Option<SummaryReport> = None;

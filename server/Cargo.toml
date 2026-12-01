@@ -45,6 +45,7 @@ mime_guess = "2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
 indexmap = { version = "2", features = ["serde"] }
+unicode-normalization = "0.1"
 rpassword = "7"
 
 [dev-dependencies]
