@@ -33,3 +33,4 @@ android/local.properties
 *.jks
 *.p12
 *.keystore
+target/
