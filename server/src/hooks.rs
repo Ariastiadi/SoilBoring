@@ -26,8 +26,12 @@ pub type ActionHook = fn(&mut Record, &str, &str, &str) -> AppResult<()>;
 /// Compute hooks. Several hooks of one entity run in list order (Python's `chain_hook`): keep the
 /// order of the comments below when adding them.
 pub const COMPUTE_HOOKS: &[(&str, ComputeHook)] = &[
-    // entities_commercial.py: ("pbd", ...), ("client_decisions", ...), ("work_plans", ...),
-    //   ("guarantees", ...), ("projects", <zone from province>)
+    // entities_commercial.py
+    ("pbd", crate::erp_commercial::compute_pbd),
+    ("client_decisions", crate::erp_commercial::compute_decision),
+    ("work_plans", crate::erp_commercial::compute_work_plan),
+    ("guarantees", crate::erp_commercial::compute_guarantee),
+    ("projects", crate::erp_commercial::compute_project_zone),
     // entities_ops.py: ("vendors", ...), ("vendor_evaluations", ...), ("equipment", ...), ("mobilisations", ...),
     //   ("work_orders", ...), ("procurements", ...), ("purchase_orders", ...), ("fixed_assets", ...),
     //   ("performance_cards", ...)
