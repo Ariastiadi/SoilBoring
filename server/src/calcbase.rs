@@ -33,6 +33,9 @@ impl CalcError {
 
 pub type CalcResult<T> = Result<T, CalcError>;
 
+/// A worksheet calculation, dispatched by its Python qualified name (e.g. "calc_field.coordinates").
+pub type CalcFn = fn(&Data) -> CalcResult<Value>;
+
 /// Input data of a calculation: the JSON object posted by the form.
 pub type Data = Map<String, Value>;
 

@@ -10,18 +10,12 @@
 //! - `eng_wall.analyse` -> [`wall::analyse`]
 //! - `eng_slope.analyse` -> [`slope::analyse`]
 
-use serde_json::Value;
-
-use crate::calcbase::{CalcResult, Data};
-
 pub mod engineering;
 pub mod slope;
 mod util;
 pub mod wall;
 
-/// A calculation over form inputs (the same shape as `calcbase::CalcFn` in the calculation
-/// modules; kept here so this module does not depend on when that alias lands).
-pub type CalcFn = fn(&Data) -> CalcResult<Value>;
+pub use crate::calcbase::CalcFn;
 
 /// The analyses that take the form inputs as they are, by their Python qualified names.
 pub fn registry() -> Vec<(&'static str, CalcFn)> {

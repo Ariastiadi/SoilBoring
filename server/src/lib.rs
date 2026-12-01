@@ -4,3 +4,5 @@
 pub mod calc;
 pub mod calcbase;
 pub mod eng;
+pub mod geo;
+pub mod seismic;

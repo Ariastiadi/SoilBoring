@@ -1,10 +1,11 @@
-//! Worksheet calculations, one module per Python calculation module.
+//! Worksheet calculations, one module per Python calculation module. Each module exposes
+//! `registry()` with its calculations under their Python qualified names.
 
+pub mod cpt;
+pub mod field;
 pub mod lab;
 pub mod lab_ext;
+pub mod py;
+pub mod qc;
 
-use crate::calcbase::{CalcResult, Data};
-use serde_json::Value;
-
-/// A worksheet calculation: cleaned form data in, result object out.
-pub type CalcFn = fn(&Data) -> CalcResult<Value>;
+pub use crate::calcbase::CalcFn;
