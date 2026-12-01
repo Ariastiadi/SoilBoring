@@ -1,8 +1,10 @@
 """Single-service deployment: the API also serves the built UI (root Dockerfile)."""
 import importlib
+import json
 import os
+import subprocess
 
-from fastapi.testclient import TestClient
+from .conftest import RUST, rust_binary, ui_client
 
 
 def test_public_config_exposes_only_org_name(client, monkeypatch):
@@ -17,49 +19,33 @@ def test_serves_built_ui_with_spa_fallback(tmp_path, monkeypatch):
     (tmp_path / "index.html").write_text("<!doctype html><title>ui</title>")
     (tmp_path / "assets" / "app.js").write_text("console.log(1)")
     (tmp_path.parent / "secret.txt").write_text("nope")
-    monkeypatch.setenv("FRONTEND_DIST", str(tmp_path))
-    from backend.app import main
-
-    module = importlib.reload(main)
-    try:
-        with TestClient(module.app) as c:
-            page = c.get("/")
-            assert page.status_code == 200 and "<title>ui</title>" in page.text
-            csp = page.headers["content-security-policy"]
-            assert "frame-ancestors 'none'" in csp
-            # On-device AI: WebAssembly, blob workers, model from Hugging Face, engine from jsDelivr.
-            assert "'wasm-unsafe-eval'" in csp and "worker-src 'self' blob:" in csp
-            assert "https://huggingface.co" in csp and "https://cdn.jsdelivr.net" in csp
-            assert page.headers["cross-origin-opener-policy"] == "same-origin"
-            assert page.headers["cross-origin-embedder-policy"] == "require-corp"
-            asset = c.get("/assets/app.js")
-            assert asset.status_code == 200 and "immutable" in asset.headers["cache-control"]
-            assert c.get("/some/client/route").text == page.text
-            assert c.get("/../secret.txt").text == page.text  # no escape from the UI folder
-            assert c.get("/api/health").json() == {"status": "ok"}
-            assert c.get("/api/unknown").status_code == 404
-            assert c.get("/api/reports").status_code == 401
-            assert c.get("/assets/missing.js").status_code == 404
-            assert c.get("/%00").status_code == 200
-            assert c.get("/" + "a" * 300).status_code == 200
-            assert "content-security-policy" not in c.get("/docs").headers
-    finally:
-        monkeypatch.delenv("FRONTEND_DIST")
-        importlib.reload(main)
+    with ui_client(tmp_path, monkeypatch) as c:
+        page = c.get("/")
+        assert page.status_code == 200 and "<title>ui</title>" in page.text
+        csp = page.headers["content-security-policy"]
+        assert "frame-ancestors 'none'" in csp
+        # On-device AI: WebAssembly, blob workers, model from Hugging Face, engine from jsDelivr.
+        assert "'wasm-unsafe-eval'" in csp and "worker-src 'self' blob:" in csp
+        assert "https://huggingface.co" in csp and "https://cdn.jsdelivr.net" in csp
+        assert page.headers["cross-origin-opener-policy"] == "same-origin"
+        assert page.headers["cross-origin-embedder-policy"] == "require-corp"
+        asset = c.get("/assets/app.js")
+        assert asset.status_code == 200 and "immutable" in asset.headers["cache-control"]
+        assert c.get("/some/client/route").text == page.text
+        assert c.get("/../secret.txt").text == page.text  # no escape from the UI folder
+        assert c.get("/api/health").json() == {"status": "ok"}
+        assert c.get("/api/unknown").status_code == 404
+        assert c.get("/api/reports").status_code == 401
+        assert c.get("/assets/missing.js").status_code == 404
+        assert c.get("/%00").status_code == 200
+        assert c.get("/" + "a" * 300).status_code == 200
+        assert "content-security-policy" not in c.get("/docs").headers
 
 
 def test_head_request_on_ui(tmp_path, monkeypatch):
     (tmp_path / "index.html").write_text("<!doctype html>")
-    monkeypatch.setenv("FRONTEND_DIST", str(tmp_path))
-    from backend.app import main
-
-    module = importlib.reload(main)
-    try:
-        with TestClient(module.app) as c:
-            assert c.head("/").status_code == 200
-    finally:
-        monkeypatch.delenv("FRONTEND_DIST")
-        importlib.reload(main)
+    with ui_client(tmp_path, monkeypatch) as c:
+        assert c.head("/").status_code == 200
 
 
 def test_vercel_dependency_list_matches_requirements():
@@ -88,6 +74,15 @@ def test_vercel_defaults(tmp_path, monkeypatch):
     config = json.loads((root / "vercel.json").read_text())
     assert "backend/app/main.py" in config["functions"]
     assert "frontend/dist" not in config["functions"]["backend/app/main.py"]["excludeFiles"]
+
+    if RUST:
+        env = {k: v for k, v in os.environ.items() if k not in ("DATA_DIR", "FRONTEND_DIST", "DATABASE_URL", "POSTGRES_URL")}
+        env["VERCEL"] = "1"
+        out = subprocess.run([rust_binary(), "print-config"], env=env, cwd=root, capture_output=True, text=True, check=True)
+        settings = json.loads(out.stdout)
+        assert settings["on_vercel"] and settings["data_dir"] == "/tmp/soilboring-data"
+        assert settings["frontend_dist"] == str((root / "frontend" / "dist").resolve())
+        return
 
     original_data_dir = os.environ.get("DATA_DIR")
     monkeypatch.setenv("VERCEL", "1")
@@ -119,19 +114,11 @@ def test_app_shell_etag_follows_content(tmp_path, monkeypatch):
     index = tmp_path / "index.html"
     index.write_text("<script src=/assets/index-AAAA.js></script>")
     os.utime(index, (315532800, 315532800))
-    monkeypatch.setenv("FRONTEND_DIST", str(tmp_path))
-    from backend.app import main
-
-    module = importlib.reload(main)
-    try:
-        with TestClient(module.app) as c:
-            first = c.get("/").headers["etag"]
-            index.write_text("<script src=/assets/index-BBBB.js></script>")
-            os.utime(index, (315532800, 315532800))
-            second = c.get("/")
-            assert second.headers["etag"] != first and "BBBB" in second.text
-            assert second.headers["cache-control"] == "no-cache"
-            assert c.get("/sw.js").headers["etag"] == second.headers["etag"]  # SPA fallback
-    finally:
-        monkeypatch.delenv("FRONTEND_DIST")
-        importlib.reload(main)
+    with ui_client(tmp_path, monkeypatch) as c:
+        first = c.get("/").headers["etag"]
+        index.write_text("<script src=/assets/index-BBBB.js></script>")
+        os.utime(index, (315532800, 315532800))
+        second = c.get("/")
+        assert second.headers["etag"] != first and "BBBB" in second.text
+        assert second.headers["cache-control"] == "no-cache"
+        assert c.get("/sw.js").headers["etag"] == second.headers["etag"]  # SPA fallback
