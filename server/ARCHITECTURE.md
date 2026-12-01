@@ -23,6 +23,10 @@ HTTP API, the stored documents or the behaviour. **The Python code is the specif
 | `src/calc/*`, `src/eng/*`, `src/seismic.rs` | `calc_*.py`, `cpt_calc.py`, `engineering.py`, `eng_*.py`, `seismic.py` | calculations (see `calcbase.rs`) |
 | `src/geo.rs` | `geo.py` | UTM, DMS, KML (shared by records, tools and calculations) |
 | `src/routers/*.rs` | `routers/*.py` | one module per Python router, `pub fn router() -> Router<AppState>` |
+| `src/storage.rs`, `src/pycsv.rs` | `storage.py`, `csv` | `reports.csv` read and written exactly like Python's `csv` module; unknown columns / ambiguous IDs are 409 |
+| `src/models.rs` | `models.py` | `Report`/`ReportUpdate` checks, `PydErrors` (pydantic error lists for hand-written models), `strptime` |
+| `src/details.rs` | `details.py` | depth data (`details.json`, sorted keys) and photos (`photo-<id>.b64`) |
+| `src/ags.rs`, `src/ags_import.rs` | `ags.py`, `ags_import.py` | AGS4 export and import (differential test: `tools/diff_ags.py` → `tests/ags_diff.rs`) |
 
 Declarative definitions are data: `server/tools/export_defs.py` writes `data/entities.json`
 (`entities.public_schema()`), `data/sheets.json` (worksheets; `calc` = Python qualified name)
@@ -79,9 +83,11 @@ cutover the JSON files are the source.
 * **Record hooks** (`src/hooks.rs`): one line per hook in `COMPUTE_HOOKS`, `LOCK_HOOKS`,
   `ACTION_HOOKS` (`(entity, function)`). Several compute hooks of one entity run in list order;
   the comments there give the Python order.
-* **Services** (`src/hooks.rs`): `ANALYSIS_RUNNER`, `LOAD_REPORTS`, `GET_REPORT`,
-  `ALL_DETAILS` are `None` until the module that owns them is ported; set them to
-  `Some(module::function)`.
+* **Services** (`src/hooks.rs`): `ANALYSIS_RUNNER` and `SUMMARY_REPORT`
+  (`analytics.build_summary_report`, used by `GET /api/summaries`) are `None` until the module
+  that owns them is ported; set them to `Some(module::function)`. `LOAD_REPORTS`, `GET_REPORT`
+  and `ALL_DETAILS` are `storage::load_reports`, `storage::get_report` and
+  `details::all_details`.
 * **Routes**: add `pub mod x;` in `src/routers/mod.rs` and `.merge(routers::x::router())` in
   `app::build`. `/api/audit` is served by `routers/audit.rs` (core), not by the boreholes router.
 * `config::ai_server_configured()` and `auth::normalize_email()` are the shared versions of

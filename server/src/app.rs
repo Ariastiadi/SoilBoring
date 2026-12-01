@@ -99,6 +99,11 @@ pub fn build(state: AppState) -> Router {
         .merge(routers::data_checks::router())
         .merge(routers::ai::router())
         .merge(routers::client_reports::router())
+        .merge(routers::reports::router())
+        .merge(routers::summaries::router())
+        .merge(routers::export::router())
+        .merge(routers::boreholes::router())
+        .merge(routers::ags_import::router())
         .route("/api/health", get(health))
         .route("/api/config", get(public_config));
     if config::testing() {
