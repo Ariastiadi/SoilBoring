@@ -10,3 +10,4 @@ scripts/**
 server/tests/**
 server/tools/**
 frontend/node_modules/**
+pyproject.toml
