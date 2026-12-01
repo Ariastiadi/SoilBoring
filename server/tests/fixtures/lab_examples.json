@@ -1,0 +1,1901 @@
+{
+ "moisture": {
+  "specimens": [
+   {
+    "ring_no": "F21",
+    "m_wet": 100.27,
+    "m_dry": 82.18,
+    "m_tare": 34.15,
+    "volume": 36.89
+   }
+  ]
+ },
+ "specific_gravity": {
+  "determinations": [
+   {
+    "pycnometer_no": "43",
+    "temp": 26.0,
+    "m_ps": 69.327,
+    "m_p": 58.886,
+    "m_pw": 108.963,
+    "m_pws": 115.448
+   },
+   {
+    "pycnometer_no": "44",
+    "temp": 26.0,
+    "m_ps": 53.369,
+    "m_p": 42.592,
+    "m_pw": 97.831,
+    "m_pws": 104.524
+   }
+  ],
+  "calibration": [
+   {
+    "pycnometer_no": "1",
+    "temp": 25.0,
+    "m_p": 45.68,
+    "m_pw": 103.1
+   },
+   {
+    "pycnometer_no": "1",
+    "temp": 25.0,
+    "m_p": 45.68,
+    "m_pw": 103.1
+   },
+   {
+    "pycnometer_no": "1",
+    "temp": 25.0,
+    "m_p": 45.68,
+    "m_pw": 103.0
+   },
+   {
+    "pycnometer_no": "1",
+    "temp": 25.0,
+    "m_p": 45.68,
+    "m_pw": 103.0
+   },
+   {
+    "pycnometer_no": "1",
+    "temp": 25.0,
+    "m_p": 45.68,
+    "m_pw": 103.0
+   }
+  ]
+ },
+ "grain_size": {
+  "m_dry_total": 50.0,
+  "m_hydro": 50.0,
+  "split_sieve": "2.00",
+  "gs": 2.63,
+  "sieves": [
+   {
+    "sieve": "2\"",
+    "opening": 50.8,
+    "retained": 0.0
+   },
+   {
+    "sieve": "1.5\"",
+    "opening": 38.1,
+    "retained": 0.0
+   },
+   {
+    "sieve": "1\"",
+    "opening": 25.4,
+    "retained": 0.0
+   },
+   {
+    "sieve": "3/4\"",
+    "opening": 19.0,
+    "retained": 0.0
+   },
+   {
+    "sieve": "3/8\"",
+    "opening": 9.51,
+    "retained": 0.0
+   },
+   {
+    "sieve": "#4",
+    "opening": 4.76,
+    "retained": 0.0
+   },
+   {
+    "sieve": "#10",
+    "opening": 2.0,
+    "retained": 0.0
+   },
+   {
+    "sieve": "#16",
+    "opening": 1.19,
+    "retained": 0.0
+   },
+   {
+    "sieve": "#30",
+    "opening": 0.595,
+    "retained": 0.0
+   },
+   {
+    "sieve": "#50",
+    "opening": 0.297,
+    "retained": 0.08
+   },
+   {
+    "sieve": "#100",
+    "opening": 0.149,
+    "retained": 0.53
+   },
+   {
+    "sieve": "#200",
+    "opening": 0.074,
+    "retained": 1.26
+   }
+  ],
+  "hydrometer_type": "151H",
+  "hydro_method": "astm",
+  "zero_corr": 0.003,
+  "meniscus": 0.0005,
+  "hydrometer": [
+   {
+    "t_min": 0.5,
+    "temp": 26.0,
+    "reading": 1.029,
+    "k": 0.0009
+   },
+   {
+    "t_min": 1.0,
+    "temp": 26.0,
+    "reading": 1.0265,
+    "k": 0.0009
+   },
+   {
+    "t_min": 2.0,
+    "temp": 26.0,
+    "reading": 1.024,
+    "k": 0.0009
+   },
+   {
+    "t_min": 5.0,
+    "temp": 26.0,
+    "reading": 1.021,
+    "k": 0.0009
+   },
+   {
+    "t_min": 15.0,
+    "temp": 26.0,
+    "reading": 1.018,
+    "k": 0.0009
+   },
+   {
+    "t_min": 30.0,
+    "temp": 26.0,
+    "reading": 1.016,
+    "k": 0.0009
+   },
+   {
+    "t_min": 60.0,
+    "temp": 26.0,
+    "reading": 1.014,
+    "k": 0.0009
+   },
+   {
+    "t_min": 120.0,
+    "temp": 26.0,
+    "reading": 1.012,
+    "k": 0.0009
+   },
+   {
+    "t_min": 250.0,
+    "temp": 26.0,
+    "reading": 1.0105,
+    "k": 0.0009
+   },
+   {
+    "t_min": 1440.0,
+    "temp": 25.0,
+    "reading": 1.008,
+    "k": 0.0007
+   }
+  ]
+ },
+ "atterberg": {
+  "ll_trials": [
+   {
+    "blows": 8.0,
+    "m_wet": 33.67,
+    "m_dry": 28.59,
+    "m_tare": 11.19
+   },
+   {
+    "blows": 19.0,
+    "m_wet": 38.71,
+    "m_dry": 32.2,
+    "m_tare": 8.57
+   },
+   {
+    "blows": 34.0,
+    "m_wet": 36.66,
+    "m_dry": 31.34,
+    "m_tare": 11.14
+   },
+   {
+    "blows": 43.0,
+    "m_wet": 34.21,
+    "m_dry": 28.85,
+    "m_tare": 8.24
+   }
+  ],
+  "pl_trials": [
+   {
+    "m_wet": 16.45,
+    "m_dry": 15.41,
+    "m_tare": 8.8
+   },
+   {
+    "m_wet": 16.28,
+    "m_dry": 15.59,
+    "m_tare": 11.24
+   }
+  ],
+  "w_natural": 28.6
+ },
+ "compaction": {
+  "method": "standard",
+  "mold_volume": 943.0,
+  "layers": 3.0,
+  "blows_per_layer": 25.0,
+  "gs": 2.63,
+  "w_natural": 28.6,
+  "curve_fit": "poly",
+  "points": [
+   {
+    "m_mold_soil": 3437.0,
+    "m_mold": 1678.0,
+    "m_wet": 389.56,
+    "m_dry": 356.07,
+    "m_tare": 35.44
+   },
+   {
+    "m_mold_soil": 3593.0,
+    "m_mold": 1704.0,
+    "m_wet": 363.5,
+    "m_dry": 325.46,
+    "m_tare": 35.76
+   },
+   {
+    "m_mold_soil": 3665.0,
+    "m_mold": 1706.0,
+    "m_wet": 310.18,
+    "m_dry": 272.12,
+    "m_tare": 30.09
+   },
+   {
+    "m_mold_soil": 3642.0,
+    "m_mold": 1716.0,
+    "m_wet": 453.92,
+    "m_dry": 390.66,
+    "m_tare": 45.29
+   },
+   {
+    "m_mold_soil": 3523.0,
+    "m_mold": 1696.0,
+    "m_wet": 459.12,
+    "m_dry": 386.58,
+    "m_tare": 35.92
+   }
+  ]
+ },
+ "cbr_lab": {
+  "soaked": "soaked",
+  "cbr_rule": "astm",
+  "pen_unit": "in",
+  "piston_area": 19.3548,
+  "height": 114.3,
+  "swell_factor": 0.0254,
+  "ring_no": "4156",
+  "ring_factor": 3.38,
+  "ring_unit": "lbf",
+  "specimens": [
+   {
+    "blows": 10.0,
+    "m_mold_soil": 6307.0,
+    "m_mold": 2600.0,
+    "volume": 2123.0,
+    "m_wet": 569.32,
+    "m_dry": 471.65,
+    "m_tare": 36.04
+   },
+   {
+    "blows": 25.0,
+    "m_mold_soil": 6899.0,
+    "m_mold": 2720.0,
+    "volume": 2112.0,
+    "m_wet": 526.58,
+    "m_dry": 439.44,
+    "m_tare": 36.74
+   },
+   {
+    "blows": 56.0,
+    "m_mold_soil": 6976.0,
+    "m_mold": 2589.0,
+    "volume": 2120.0,
+    "m_wet": 437.14,
+    "m_dry": 371.94,
+    "m_tare": 36.63
+   }
+  ],
+  "penetration": [
+   {
+    "pen": 0,
+    "load_1": 0,
+    "load_2": 0,
+    "load_3": 0
+   },
+   {
+    "pen": 0.025,
+    "load_1": 3,
+    "load_2": 13.824,
+    "load_3": 19
+   },
+   {
+    "pen": 0.05,
+    "load_1": 4,
+    "load_2": 20.736,
+    "load_3": 39
+   },
+   {
+    "pen": 0.075,
+    "load_1": 5,
+    "load_2": 25.92,
+    "load_3": 57
+   },
+   {
+    "pen": 0.1,
+    "load_1": 6,
+    "load_2": 31.104,
+    "load_3": 73
+   },
+   {
+    "pen": 0.125,
+    "load_1": 6.5,
+    "load_2": 34.56,
+    "load_3": 90
+   },
+   {
+    "pen": 0.15,
+    "load_1": 7,
+    "load_2": 38.016,
+    "load_3": 105
+   },
+   {
+    "pen": 0.175,
+    "load_1": 7.5,
+    "load_2": 41.472,
+    "load_3": 120
+   },
+   {
+    "pen": 0.2,
+    "load_1": 8,
+    "load_2": 44.928,
+    "load_3": 135
+   },
+   {
+    "pen": 0.25,
+    "load_1": 10,
+    "load_2": 50.112,
+    "load_3": 161
+   },
+   {
+    "pen": 0.3,
+    "load_1": 11,
+    "load_2": 55.296,
+    "load_3": 184
+   },
+   {
+    "pen": 0.35,
+    "load_1": 12,
+    "load_2": 62.208,
+    "load_3": 205
+   },
+   {
+    "pen": 0.4,
+    "load_1": 14,
+    "load_2": 67.392,
+    "load_3": 225
+   },
+   {
+    "pen": 0.45,
+    "load_1": 15,
+    "load_2": 72.576,
+    "load_3": 244
+   },
+   {
+    "pen": 0.5,
+    "load_1": 16,
+    "load_2": 77.76,
+    "load_3": 260
+   }
+  ],
+  "swell": [
+   {
+    "day": 1.0,
+    "swell_1": 168,
+    "swell_2": 245,
+    "swell_3": 52
+   },
+   {
+    "day": 2.0,
+    "swell_1": 175,
+    "swell_2": 260,
+    "swell_3": 60
+   },
+   {
+    "day": 3.0,
+    "swell_1": 180,
+    "swell_2": 271,
+    "swell_3": 63
+   },
+   {
+    "day": 4.0,
+    "swell_1": 180,
+    "swell_2": 271,
+    "swell_3": 63
+   },
+   {
+    "day": 5.0,
+    "swell_1": 180,
+    "swell_2": 271,
+    "swell_3": 63
+   }
+  ],
+  "design_pct": "95",
+  "compaction_volume": 945.0,
+  "gs": 2.68,
+  "compaction": [
+   {
+    "m_mold_soil": 3467.0,
+    "m_mold": 1698.0,
+    "m_wet": 378.95,
+    "m_dry": 342.35,
+    "m_tare": 36.54
+   },
+   {
+    "m_mold_soil": 3585.0,
+    "m_mold": 1696.0,
+    "m_wet": 265.3,
+    "m_dry": 236.29,
+    "m_tare": 35.63
+   },
+   {
+    "m_mold_soil": 3660.0,
+    "m_mold": 1687.0,
+    "m_wet": 184.4,
+    "m_dry": 162.83,
+    "m_tare": 35.85
+   },
+   {
+    "m_mold_soil": 3654.0,
+    "m_mold": 1706.0,
+    "m_wet": 247.7,
+    "m_dry": 212.12,
+    "m_tare": 29.37
+   },
+   {
+    "m_mold_soil": 3530.0,
+    "m_mold": 1662.0,
+    "m_wet": 320.61,
+    "m_dry": 269.16,
+    "m_tare": 36.08
+   }
+  ]
+ },
+ "ucs": {
+  "diameter": 5.0,
+  "height": 10.0,
+  "mass": 290.01,
+  "m_wet": 290.01,
+  "m_dry": 152.48,
+  "m_tare": 0.0,
+  "ring_no": "5022",
+  "ring_factor": 0.35,
+  "ring_unit": "kgf",
+  "axial_unit": "mm",
+  "readings": [
+   {
+    "deformation": 0.0,
+    "dial_undisturbed": 0,
+    "dial_remolded": 0
+   },
+   {
+    "deformation": 0.2,
+    "dial_undisturbed": 8,
+    "dial_remolded": 5
+   },
+   {
+    "deformation": 0.4,
+    "dial_undisturbed": 19,
+    "dial_remolded": 10
+   },
+   {
+    "deformation": 0.6,
+    "dial_undisturbed": 26,
+    "dial_remolded": 14
+   },
+   {
+    "deformation": 0.8,
+    "dial_undisturbed": 31,
+    "dial_remolded": 17
+   },
+   {
+    "deformation": 1.0,
+    "dial_undisturbed": 36,
+    "dial_remolded": 20
+   },
+   {
+    "deformation": 1.2,
+    "dial_undisturbed": 39,
+    "dial_remolded": 22
+   },
+   {
+    "deformation": 1.4,
+    "dial_undisturbed": 43,
+    "dial_remolded": 23
+   },
+   {
+    "deformation": 1.6,
+    "dial_undisturbed": 47,
+    "dial_remolded": 25
+   },
+   {
+    "deformation": 1.8,
+    "dial_undisturbed": 50,
+    "dial_remolded": 27
+   },
+   {
+    "deformation": 2.0,
+    "dial_undisturbed": 53,
+    "dial_remolded": 29
+   },
+   {
+    "deformation": 2.5,
+    "dial_undisturbed": 58,
+    "dial_remolded": 32
+   },
+   {
+    "deformation": 3.0,
+    "dial_undisturbed": 62,
+    "dial_remolded": 34
+   },
+   {
+    "deformation": 3.5,
+    "dial_undisturbed": 63,
+    "dial_remolded": 35
+   },
+   {
+    "deformation": 4.0,
+    "dial_undisturbed": 63,
+    "dial_remolded": 36
+   },
+   {
+    "deformation": 4.5,
+    "dial_undisturbed": 54,
+    "dial_remolded": 37
+   },
+   {
+    "deformation": 5.0,
+    "dial_undisturbed": 46,
+    "dial_remolded": 37
+   },
+   {
+    "deformation": 5.5,
+    "dial_undisturbed": 40,
+    "dial_remolded": 30
+   },
+   {
+    "deformation": 6.0,
+    "dial_undisturbed": null,
+    "dial_remolded": 25
+   },
+   {
+    "deformation": 6.5,
+    "dial_undisturbed": null,
+    "dial_remolded": 21
+   }
+  ]
+ },
+ "triaxial": {
+  "specimens": [
+   {
+    "cell_pressure": 0.8,
+    "height": 10.0,
+    "diameter": 5.0,
+    "m_wet": 333.78,
+    "m_dry": 225.52
+   },
+   {
+    "cell_pressure": 1.6,
+    "height": 10.0,
+    "diameter": 5.0,
+    "m_wet": 334.02,
+    "m_dry": 224.65
+   },
+   {
+    "cell_pressure": 3.2,
+    "height": 10.0,
+    "diameter": 5.0,
+    "m_wet": 335.13,
+    "m_dry": 221.14
+   }
+  ],
+  "stress_unit": "kgcm2",
+  "ring_no": "5022",
+  "ring_factor": 0.35,
+  "ring_unit": "kgf",
+  "axial_unit": "0.01mm",
+  "readings": [
+   {
+    "axial": 0,
+    "load_1": 0,
+    "load_2": 0,
+    "load_3": 0
+   },
+   {
+    "axial": 20,
+    "load_1": 26,
+    "load_2": 32,
+    "load_3": 40
+   },
+   {
+    "axial": 40,
+    "load_1": 43,
+    "load_2": 50,
+    "load_3": 58
+   },
+   {
+    "axial": 60,
+    "load_1": 56,
+    "load_2": 63,
+    "load_3": 72
+   },
+   {
+    "axial": 80,
+    "load_1": 63,
+    "load_2": 72,
+    "load_3": 86
+   },
+   {
+    "axial": 100,
+    "load_1": 69,
+    "load_2": 80,
+    "load_3": 96
+   },
+   {
+    "axial": 120,
+    "load_1": 75,
+    "load_2": 87,
+    "load_3": 104
+   },
+   {
+    "axial": 140,
+    "load_1": 79,
+    "load_2": 92,
+    "load_3": 111
+   },
+   {
+    "axial": 160,
+    "load_1": 83,
+    "load_2": 97,
+    "load_3": 118
+   },
+   {
+    "axial": 180,
+    "load_1": 87,
+    "load_2": 102,
+    "load_3": 123
+   },
+   {
+    "axial": 200,
+    "load_1": 90,
+    "load_2": 105,
+    "load_3": 128
+   },
+   {
+    "axial": 250,
+    "load_1": 96,
+    "load_2": 113,
+    "load_3": 138
+   },
+   {
+    "axial": 300,
+    "load_1": 102,
+    "load_2": 120,
+    "load_3": 147
+   },
+   {
+    "axial": 350,
+    "load_1": 107,
+    "load_2": 127,
+    "load_3": 155
+   },
+   {
+    "axial": 400,
+    "load_1": 112,
+    "load_2": 132,
+    "load_3": 163
+   },
+   {
+    "axial": 450,
+    "load_1": 116,
+    "load_2": 137,
+    "load_3": 169
+   },
+   {
+    "axial": 500,
+    "load_1": 120,
+    "load_2": 142,
+    "load_3": 175
+   },
+   {
+    "axial": 550,
+    "load_1": 124,
+    "load_2": 146,
+    "load_3": 182
+   },
+   {
+    "axial": 600,
+    "load_1": 128,
+    "load_2": 151,
+    "load_3": 188
+   },
+   {
+    "axial": 650,
+    "load_1": 132,
+    "load_2": 156,
+    "load_3": 192
+   },
+   {
+    "axial": 700,
+    "load_1": 136,
+    "load_2": 160,
+    "load_3": 197
+   },
+   {
+    "axial": 750,
+    "load_1": 139,
+    "load_2": 164,
+    "load_3": 201
+   },
+   {
+    "axial": 800,
+    "load_1": 142,
+    "load_2": 167,
+    "load_3": 204
+   },
+   {
+    "axial": 850,
+    "load_1": 144,
+    "load_2": 170,
+    "load_3": 207
+   },
+   {
+    "axial": 900,
+    "load_1": 144,
+    "load_2": 172,
+    "load_3": 209
+   },
+   {
+    "axial": 950,
+    "load_1": 145,
+    "load_2": 174,
+    "load_3": 211
+   },
+   {
+    "axial": 1000,
+    "load_1": 147,
+    "load_2": 175,
+    "load_3": 213
+   },
+   {
+    "axial": 1100,
+    "load_1": 149,
+    "load_2": 177,
+    "load_3": 213
+   },
+   {
+    "axial": 1200,
+    "load_1": 150,
+    "load_2": 179,
+    "load_3": 211
+   },
+   {
+    "axial": 1300,
+    "load_1": 151,
+    "load_2": 179,
+    "load_3": 209
+   },
+   {
+    "axial": 1400,
+    "load_1": 152,
+    "load_2": 180,
+    "load_3": 203
+   },
+   {
+    "axial": 1500,
+    "load_1": 153,
+    "load_2": 181,
+    "load_3": 199
+   }
+  ]
+ },
+ "triaxial_cu": {
+  "specimens": [
+   {
+    "cell_pressure": 2.4,
+    "back_pressure": 1.9,
+    "b_value": 0.985,
+    "height": 10.0,
+    "diameter": 5.0,
+    "dv_consolidation": 8.0,
+    "m_wet_before": 288.78,
+    "m_wet_after": 263.71,
+    "m_dry": 160.71
+   },
+   {
+    "cell_pressure": 2.9,
+    "back_pressure": 1.9,
+    "b_value": 0.98,
+    "height": 10.0,
+    "diameter": 5.0,
+    "dv_consolidation": 14.0,
+    "m_wet_before": 288.99,
+    "m_wet_after": 261.23,
+    "m_dry": 160.37
+   },
+   {
+    "cell_pressure": 3.9,
+    "back_pressure": 1.9,
+    "b_value": 0.98,
+    "height": 10.0,
+    "diameter": 5.0,
+    "dv_consolidation": 19.7,
+    "m_wet_before": 289.77,
+    "m_wet_after": 259.17,
+    "m_dry": 161.83
+   }
+  ],
+  "stress_unit": "kgcm2",
+  "failure": "max_dev",
+  "ring_unit": "kgf",
+  "axial_unit": "0.01mm",
+  "readings": [
+   {
+    "axial": 0,
+    "load_1": 0,
+    "u_1": 2,
+    "load_2": 0,
+    "u_2": 2.25,
+    "load_3": 0,
+    "u_3": 2.5
+   },
+   {
+    "axial": 20,
+    "load_1": 25,
+    "u_1": 2.08,
+    "load_2": 40,
+    "u_2": 2.4,
+    "load_3": 45,
+    "u_3": 2.78
+   },
+   {
+    "axial": 40,
+    "load_1": 37,
+    "u_1": 2.11,
+    "load_2": 51,
+    "u_2": 2.5,
+    "load_3": 61,
+    "u_3": 2.99
+   },
+   {
+    "axial": 60,
+    "load_1": 38,
+    "u_1": 2.14,
+    "load_2": 58,
+    "u_2": 2.55,
+    "load_3": 72,
+    "u_3": 3.05
+   },
+   {
+    "axial": 80,
+    "load_1": 42,
+    "u_1": 2.15,
+    "load_2": 63,
+    "u_2": 2.58,
+    "load_3": 85,
+    "u_3": 3.11
+   },
+   {
+    "axial": 100,
+    "load_1": 45,
+    "u_1": 2.16,
+    "load_2": 67,
+    "u_2": 2.6,
+    "load_3": 88,
+    "u_3": 3.18
+   },
+   {
+    "axial": 120,
+    "load_1": 48,
+    "u_1": 2.18,
+    "load_2": 70,
+    "u_2": 2.62,
+    "load_3": 94,
+    "u_3": 3.23
+   },
+   {
+    "axial": 140,
+    "load_1": 51,
+    "u_1": 2.19,
+    "load_2": 72,
+    "u_2": 2.64,
+    "load_3": 99,
+    "u_3": 3.27
+   },
+   {
+    "axial": 160,
+    "load_1": 53,
+    "u_1": 2.19,
+    "load_2": 74,
+    "u_2": 2.65,
+    "load_3": 105,
+    "u_3": 3.31
+   },
+   {
+    "axial": 180,
+    "load_1": 55,
+    "u_1": 2.2,
+    "load_2": 76,
+    "u_2": 2.66,
+    "load_3": 111,
+    "u_3": 3.35
+   },
+   {
+    "axial": 200,
+    "load_1": 57,
+    "u_1": 2.21,
+    "load_2": 78,
+    "u_2": 2.67,
+    "load_3": 116,
+    "u_3": 3.39
+   },
+   {
+    "axial": 250,
+    "load_1": 59,
+    "u_1": 2.22,
+    "load_2": 81,
+    "u_2": 2.68,
+    "load_3": 121,
+    "u_3": 3.42
+   },
+   {
+    "axial": 300,
+    "load_1": 64,
+    "u_1": 2.23,
+    "load_2": 84,
+    "u_2": 2.7,
+    "load_3": 125,
+    "u_3": 3.44
+   },
+   {
+    "axial": 350,
+    "load_1": 66,
+    "u_1": 2.23,
+    "load_2": 87,
+    "u_2": 2.71,
+    "load_3": 132,
+    "u_3": 3.47
+   },
+   {
+    "axial": 400,
+    "load_1": 68,
+    "u_1": 2.23,
+    "load_2": 90,
+    "u_2": 2.72,
+    "load_3": 136,
+    "u_3": 3.5
+   },
+   {
+    "axial": 450,
+    "load_1": 70,
+    "u_1": 2.23,
+    "load_2": 93,
+    "u_2": 2.73,
+    "load_3": 140,
+    "u_3": 3.52
+   },
+   {
+    "axial": 500,
+    "load_1": 71,
+    "u_1": 2.23,
+    "load_2": 96,
+    "u_2": 2.73,
+    "load_3": 144,
+    "u_3": 3.53
+   },
+   {
+    "axial": 550,
+    "load_1": 72,
+    "u_1": 2.23,
+    "load_2": 98,
+    "u_2": 2.73,
+    "load_3": 148,
+    "u_3": 3.54
+   },
+   {
+    "axial": 600,
+    "load_1": 73,
+    "u_1": 2.23,
+    "load_2": 100,
+    "u_2": 2.74,
+    "load_3": 151,
+    "u_3": 3.55
+   },
+   {
+    "axial": 650,
+    "load_1": 74,
+    "u_1": 2.23,
+    "load_2": 102,
+    "u_2": 2.74,
+    "load_3": 154,
+    "u_3": 3.55
+   },
+   {
+    "axial": 700,
+    "load_1": 74.5,
+    "u_1": 2.23,
+    "load_2": 104,
+    "u_2": 2.74,
+    "load_3": 157,
+    "u_3": 3.55
+   },
+   {
+    "axial": 750,
+    "load_1": 75,
+    "u_1": 2.23,
+    "load_2": 106,
+    "u_2": 2.74,
+    "load_3": 160,
+    "u_3": 3.55
+   },
+   {
+    "axial": 800,
+    "load_1": 75,
+    "u_1": 2.23,
+    "load_2": 108,
+    "u_2": 2.74,
+    "load_3": 162,
+    "u_3": 3.55
+   },
+   {
+    "axial": 850,
+    "load_1": 75,
+    "u_1": 2.23,
+    "load_2": 109,
+    "u_2": 2.74,
+    "load_3": 164,
+    "u_3": 3.55
+   },
+   {
+    "axial": 900,
+    "load_1": 75,
+    "u_1": 2.23,
+    "load_2": 110,
+    "u_2": 2.74,
+    "load_3": 165,
+    "u_3": 3.55
+   },
+   {
+    "axial": 950,
+    "load_1": 75,
+    "u_1": 2.23,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 166,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1000,
+    "load_1": 74.5,
+    "u_1": 2.23,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 167,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1100,
+    "load_1": 74,
+    "u_1": 2.23,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 168,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1200,
+    "load_1": 74,
+    "u_1": 2.23,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 169,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1300,
+    "load_1": null,
+    "u_1": null,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 169,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1400,
+    "load_1": null,
+    "u_1": null,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 169,
+    "u_3": 3.55
+   },
+   {
+    "axial": 1500,
+    "load_1": null,
+    "u_1": null,
+    "load_2": 111,
+    "u_2": 2.74,
+    "load_3": 169,
+    "u_3": 3.55
+   }
+  ]
+ },
+ "direct_shear": {
+  "specimens": [
+   {
+    "normal_stress": 0.5,
+    "area": 28.27,
+    "volume": 56.548,
+    "m_wet": 95.11,
+    "m_dry": 62.86,
+    "m_tare": 0.0
+   },
+   {
+    "normal_stress": 1.0,
+    "area": 28.27,
+    "volume": 56.548,
+    "m_wet": 97.37,
+    "m_dry": 63.79,
+    "m_tare": 0.0
+   }
+  ],
+  "gs": 2.62,
+  "stress_unit": "kgcm2",
+  "conversion": "standard",
+  "ring_no": "7711",
+  "ring_factor": 0.12,
+  "ring_unit": "kgf",
+  "readings": [
+   {
+    "displacement": 0,
+    "dial_1": 0,
+    "dial_2": 0
+   },
+   {
+    "displacement": 0.3,
+    "dial_1": 41,
+    "dial_2": 47
+   },
+   {
+    "displacement": 0.6,
+    "dial_1": 50,
+    "dial_2": 53
+   },
+   {
+    "displacement": 0.9,
+    "dial_1": 55,
+    "dial_2": 60
+   },
+   {
+    "displacement": 1.2,
+    "dial_1": 61,
+    "dial_2": 68
+   },
+   {
+    "displacement": 1.5,
+    "dial_1": 67,
+    "dial_2": 72
+   },
+   {
+    "displacement": 1.8,
+    "dial_1": 71,
+    "dial_2": 77
+   },
+   {
+    "displacement": 2.1,
+    "dial_1": 72,
+    "dial_2": 82
+   },
+   {
+    "displacement": 2.4,
+    "dial_1": 73,
+    "dial_2": 85
+   },
+   {
+    "displacement": 2.7,
+    "dial_1": 77,
+    "dial_2": 89
+   },
+   {
+    "displacement": 3,
+    "dial_1": 78,
+    "dial_2": 93
+   },
+   {
+    "displacement": 3.3,
+    "dial_1": 79,
+    "dial_2": 99
+   },
+   {
+    "displacement": 3.3,
+    "dial_1": 81,
+    "dial_2": 104
+   },
+   {
+    "displacement": 3.6,
+    "dial_1": 83,
+    "dial_2": 109
+   },
+   {
+    "displacement": 3.9,
+    "dial_1": 85,
+    "dial_2": 114
+   },
+   {
+    "displacement": 4.2,
+    "dial_1": 86,
+    "dial_2": 118
+   },
+   {
+    "displacement": 4.5,
+    "dial_1": 86.5,
+    "dial_2": 121
+   },
+   {
+    "displacement": 4.8,
+    "dial_1": 87,
+    "dial_2": 123
+   },
+   {
+    "displacement": 5.1,
+    "dial_1": 87,
+    "dial_2": 125
+   },
+   {
+    "displacement": 5.4,
+    "dial_1": 87,
+    "dial_2": 125
+   },
+   {
+    "displacement": 5.7,
+    "dial_1": 85,
+    "dial_2": 127
+   },
+   {
+    "displacement": 6,
+    "dial_1": 83,
+    "dial_2": 125
+   },
+   {
+    "displacement": 6.3,
+    "dial_1": 81,
+    "dial_2": 123
+   },
+   {
+    "displacement": 6.6,
+    "dial_1": null,
+    "dial_2": 119
+   }
+  ]
+ },
+ "consolidation": {
+  "ring_no": "00",
+  "h0": 19.81,
+  "diameter": 60.11,
+  "m_ring": 72.82,
+  "m_ring_soil": 164.55,
+  "gs": 2.68,
+  "dial_zero": 0.0,
+  "m_tare": 17.61,
+  "m_wet_after": 110.22,
+  "m_dry_after": 73.48,
+  "stress_unit": "kgcm2",
+  "cc_points": "last2",
+  "cv_method": "taylor",
+  "increments": [
+   {
+    "pressure": 0.05,
+    "dial": 0.029,
+    "cv": 0.007692
+   },
+   {
+    "pressure": 0.1,
+    "dial": 0.137,
+    "cv": 0.00086
+   },
+   {
+    "pressure": 0.2,
+    "dial": 0.428,
+    "cv": 0.000499
+   },
+   {
+    "pressure": 0.4,
+    "dial": 0.997,
+    "cv": 0.000416
+   },
+   {
+    "pressure": 0.8,
+    "dial": 1.807,
+    "cv": 0.000374
+   },
+   {
+    "pressure": 1.6,
+    "dial": 2.817,
+    "cv": 0.000318
+   },
+   {
+    "pressure": 3.2,
+    "dial": 3.899,
+    "cv": 0.000255
+   },
+   {
+    "pressure": 6.4,
+    "dial": 5.04,
+    "cv": 0.000233
+   },
+   {
+    "pressure": 1.6,
+    "dial": 4.551,
+    "cv": null
+   },
+   {
+    "pressure": 0.4,
+    "dial": 4.025,
+    "cv": null
+   },
+   {
+    "pressure": 0.1,
+    "dial": 3.488,
+    "cv": null
+   },
+   {
+    "pressure": 0.0,
+    "dial": 3.288,
+    "cv": null
+   }
+  ],
+  "time_readings": [
+   {
+    "pressure": 0.8,
+    "t_min": 0,
+    "dial": 1.163
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 0.1,
+    "dial": 1.216
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 0.1667,
+    "dial": 1.223
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 0.25,
+    "dial": 1.23
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 0.5,
+    "dial": 1.245
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 1,
+    "dial": 1.265
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 2.25,
+    "dial": 1.296
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 4,
+    "dial": 1.343
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 6.25,
+    "dial": 1.383
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 9,
+    "dial": 1.418
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 12.25,
+    "dial": 1.45
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 16,
+    "dial": 1.475
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 20.25,
+    "dial": 1.498
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 25,
+    "dial": 1.518
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 36,
+    "dial": 1.549
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 64,
+    "dial": 1.597
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 100,
+    "dial": 1.634
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 196,
+    "dial": 1.69
+   },
+   {
+    "pressure": 0.8,
+    "t_min": 400,
+    "dial": 1.737
+   }
+  ]
+ },
+ "swelling": {
+  "h0": 20.1,
+  "diameter": 60.01,
+  "m_ring": 274.6,
+  "m_ring_soil": 383.25,
+  "gs": 2.49,
+  "dial_zero": 5.0,
+  "m_tare": 18.85,
+  "m_wet_after": 127.86,
+  "m_dry_after": 102.04,
+  "steps": [
+   {
+    "stress": 0.0,
+    "dial": 5.0,
+    "phase": "seating"
+   },
+   {
+    "stress": 5.0,
+    "dial": 5.01,
+    "phase": "load"
+   },
+   {
+    "stress": 10.0,
+    "dial": 5.024,
+    "phase": "before_wetting"
+   },
+   {
+    "stress": 10.0,
+    "dial": 4.768,
+    "phase": "after_wetting"
+   },
+   {
+    "stress": 20.0,
+    "dial": 4.787,
+    "phase": "load"
+   },
+   {
+    "stress": 40.0,
+    "dial": 4.871,
+    "phase": "load"
+   },
+   {
+    "stress": 80.0,
+    "dial": 5.045,
+    "phase": "load"
+   },
+   {
+    "stress": 160.0,
+    "dial": 5.323,
+    "phase": "load"
+   }
+  ],
+  "time_readings": [
+   {
+    "t_min": 0.1,
+    "dial": 5.024
+   },
+   {
+    "t_min": 0.2,
+    "dial": 5.023
+   },
+   {
+    "t_min": 0.5,
+    "dial": 5.022
+   },
+   {
+    "t_min": 1,
+    "dial": 5.02
+   },
+   {
+    "t_min": 2,
+    "dial": 5.014
+   },
+   {
+    "t_min": 4,
+    "dial": 5.008
+   },
+   {
+    "t_min": 8,
+    "dial": 4.998
+   },
+   {
+    "t_min": 15,
+    "dial": 4.99
+   },
+   {
+    "t_min": 30,
+    "dial": 4.974
+   },
+   {
+    "t_min": 60,
+    "dial": 4.95
+   },
+   {
+    "t_min": 120,
+    "dial": 4.913
+   },
+   {
+    "t_min": 240,
+    "dial": 4.875
+   },
+   {
+    "t_min": 480,
+    "dial": 4.825
+   },
+   {
+    "t_min": 1440,
+    "dial": 4.783
+   },
+   {
+    "t_min": 2880,
+    "dial": 4.775
+   },
+   {
+    "t_min": 4320,
+    "dial": 4.769
+   },
+   {
+    "t_min": 5760,
+    "dial": 4.768
+   },
+   {
+    "t_min": 7200,
+    "dial": 4.768
+   },
+   {
+    "t_min": 8640,
+    "dial": 4.768
+   },
+   {
+    "t_min": 10080,
+    "dial": 4.768
+   }
+  ]
+ },
+ "la_abrasion": {
+  "grading": "A",
+  "revolutions": 500.0,
+  "fractions": [
+   {
+    "passing": 37.5,
+    "retained": 25.4,
+    "mass_1": 1285.0
+   },
+   {
+    "passing": 25.4,
+    "retained": 19.0,
+    "mass_1": 1268.5
+   },
+   {
+    "passing": 19.0,
+    "retained": 12.5,
+    "mass_1": 1262.5
+   },
+   {
+    "passing": 12.5,
+    "retained": 9.5,
+    "mass_1": 1257.0
+   }
+  ],
+  "retained_1": 3594.0
+ },
+ "soundness": {
+  "solution": "magnesium",
+  "aggregate": "fine",
+  "cycles": 5.0,
+  "fractions": [
+   {
+    "size": "9.5-4.75 mm",
+    "grading": 20.02,
+    "mass_before": 100.45,
+    "mass_after": 90.36
+   },
+   {
+    "size": "4.75-2.36 mm",
+    "grading": 20.01,
+    "mass_before": 100.52,
+    "mass_after": 89.69
+   },
+   {
+    "size": "2.36-1.18 mm",
+    "grading": 20.0,
+    "mass_before": 100.35,
+    "mass_after": 67.08
+   },
+   {
+    "size": "1.18-0.600 mm",
+    "grading": 19.95,
+    "mass_before": 100.19,
+    "mass_after": 77.04
+   },
+   {
+    "size": "0.600-0.300 mm",
+    "grading": 20.02,
+    "mass_before": 100.48,
+    "mass_after": 75.22
+   }
+  ]
+ },
+ "slake_durability": {
+  "m_natural": 2794.61,
+  "m_dry_before": 2756.42,
+  "m_drum": 2517.08,
+  "fragment_type": "II",
+  "cycles": [
+   {
+    "cycle": 3.0,
+    "m_after": 2681.5
+   }
+  ]
+ },
+ "chemistry": {
+  "soil": [
+   {
+    "specimen": "UDS-1",
+    "ph": 6.8,
+    "baso4": 0.0365,
+    "aliquot": 10.0,
+    "cl": 120.0,
+    "resistivity": 2600.0
+   },
+   {
+    "specimen": "UDS-2",
+    "ph": 6.6,
+    "so4_pct": 0.12,
+    "cl": 180.0,
+    "resistivity": 1800.0
+   }
+  ],
+  "water": [
+   {
+    "specimen": "GW-1",
+    "ph": 6.9,
+    "so4": 420.0,
+    "titrant": 2.85,
+    "blank": 0.15,
+    "normality": 0.0141,
+    "sample_ml": 50.0
+   }
+  ],
+  "loi": [
+   {
+    "dish": "A1",
+    "m_dish": 20.0,
+    "m_dry": 45.0,
+    "m_ash": 43.6
+   }
+  ]
+ },
+ "permeability_lab": {
+  "method": "constant",
+  "diameter": 10.0,
+  "length": 15.0,
+  "dry_mass": 1885.0,
+  "gs": 2.65,
+  "constant_trials": [
+   {
+    "head": 60.0,
+    "volume": 250.0,
+    "time": 120.0,
+    "temp": 25.0
+   },
+   {
+    "head": 60.0,
+    "volume": 245.0,
+    "time": 120.0,
+    "temp": 25.0
+   },
+   {
+    "head": 80.0,
+    "volume": 330.0,
+    "time": 120.0,
+    "temp": 25.0
+   }
+  ]
+ },
+ "point_load": {
+  "rock": "Batupasir",
+  "k_factor": 22.0,
+  "specimens": [
+   {
+    "specimen": "1",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 3.9,
+    "valid": "valid"
+   },
+   {
+    "specimen": "2",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.4,
+    "valid": "valid"
+   },
+   {
+    "specimen": "3",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.1,
+    "valid": "valid"
+   },
+   {
+    "specimen": "4",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 3.2,
+    "valid": "valid"
+   },
+   {
+    "specimen": "5",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.8,
+    "valid": "valid"
+   },
+   {
+    "specimen": "6",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.0,
+    "valid": "valid"
+   },
+   {
+    "specimen": "7",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.3,
+    "valid": "valid"
+   },
+   {
+    "specimen": "8",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 3.7,
+    "valid": "valid"
+   },
+   {
+    "specimen": "9",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.6,
+    "valid": "valid"
+   },
+   {
+    "specimen": "10",
+    "type": "diametral",
+    "d": 47.6,
+    "load": 4.2,
+    "valid": "valid"
+   },
+   {
+    "specimen": "11",
+    "type": "axial",
+    "d": 40.0,
+    "w": 50.0,
+    "load": 6.0,
+    "valid": "valid"
+   }
+  ]
+ },
+ "relative_density": {
+  "gs": 2.65,
+  "mold_volume": 2830.0,
+  "mold_mass": 4500.0,
+  "min_trials": [
+   {
+    "m_total": 8459.0
+   },
+   {
+    "m_total": 8465.0
+   }
+  ],
+  "mold_area": 182.4,
+  "max_trials": [
+   {
+    "m_total": 9450.0,
+    "settlement": 2.0
+   }
+  ],
+  "field": [
+   {
+    "point": "TP-1",
+    "rho_d": 1.6
+   }
+  ]
+ },
+ "dispersivity": {
+  "crumbs": [
+   {
+    "specimen": "UDS-1",
+    "g_2min": 1,
+    "g_1h": 2,
+    "g_6h": 2
+   }
+  ],
+  "pinhole": [
+   {
+    "head": 50.0,
+    "volume": 25.0,
+    "time": 300.0,
+    "cloudiness": "slightly_dark"
+   },
+   {
+    "head": 180.0,
+    "volume": 120.0,
+    "time": 300.0,
+    "cloudiness": "barely_visible"
+   },
+   {
+    "head": 380.0,
+    "volume": 210.0,
+    "time": 300.0,
+    "cloudiness": "clear"
+   }
+  ],
+  "hole_mm": 1.2,
+  "pinhole_class": "ND3",
+  "finer_without": 9.0,
+  "finer_with": 36.0
+ }
+}
