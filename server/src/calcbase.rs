@@ -36,6 +36,9 @@ pub type CalcResult<T> = Result<T, CalcError>;
 /// Input data of a calculation: the JSON object posted by the form.
 pub type Data = Map<String, Value>;
 
+/// A worksheet calculation: form data in, result object out (see `calc::registry`).
+pub type CalcFn = fn(&Data) -> CalcResult<Value>;
+
 // --------------------------------------------------------------------------- numbers
 
 /// Python's `float(str(value).replace(",", "."))` for a form value; `None` for empty,

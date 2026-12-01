@@ -1,4 +1,27 @@
-//! SoilBoring server library. One module per area; the calculation modules are pure functions
-//! over JSON input that return the shared result shape of [`calcbase`].
+//! SoilBoring server library: the HTTP API of the field log, the business records and the
+//! worksheets, a drop-in replacement for the Python server in `backend/app` (same paths, JSON,
+//! status codes, error texts and stored documents). See `server/ARCHITECTURE.md`.
 
+pub mod app;
+pub mod audit;
+pub mod auth;
+pub mod calc;
 pub mod calcbase;
+pub mod cli;
+pub mod config;
+pub mod docstore;
+pub mod entities;
+pub mod error;
+pub mod fields;
+pub mod geo;
+pub mod hooks;
+pub mod mailer;
+pub mod py;
+pub mod pyjson;
+pub mod records;
+pub mod routers;
+pub mod secrets;
+pub mod sheets;
+pub mod signup;
+pub mod validate;
+pub mod workflow;

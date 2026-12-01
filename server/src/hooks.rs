@@ -1,0 +1,84 @@
+//! Extension points of the records engine and the other cross-module calls of the core.
+//!
+//! Python modules registered functions in dicts at import time (`fields.COMPUTE_HOOKS`,
+//! `LOCK_HOOKS`, `ACTION_HOOKS`). Here each registration is one line in a list below, so adding a
+//! module's hooks never touches the engine. Hooks run inside the entity lock on blocking threads
+//! and may read other records (`crate::records::list_records`, `get_record`, ...).
+//!
+//! Errors: return `AppError::Invalid(msg)` for `records.RecordError` (422) and
+//! `AppError::Conflict(msg)` for `workflow.WorkflowError` / conflicts (409).
+
+use serde_json::Value;
+
+use crate::error::AppResult;
+use crate::records::Record;
+
+/// Calculation run on every save (`COMPUTE_HOOKS[entity](record)`), before the built-in totals.
+pub type ComputeHook = fn(&mut Record) -> AppResult<()>;
+/// Why a record cannot be changed (`action` "edit", with the user's role) or deleted (`action`
+/// "delete", role ""), or `None` (`LOCK_HOOKS[entity](record, role, action)`). Before a delete a
+/// guard may also remove dependent records that were generated and never used.
+pub type LockHook = fn(&Record, &str, &str) -> AppResult<Option<String>>;
+/// A step of the approval flow (`ACTION_HOOKS[entity](record, action, email, role)`), called after
+/// the new state is set and before the record is written; it may change or refuse the step.
+pub type ActionHook = fn(&mut Record, &str, &str, &str) -> AppResult<()>;
+
+/// Compute hooks. Several hooks of one entity run in list order (Python's `chain_hook`): keep the
+/// order of the comments below when adding them.
+pub const COMPUTE_HOOKS: &[(&str, ComputeHook)] = &[
+    // entities_commercial.py: ("pbd", ...), ("client_decisions", ...), ("work_plans", ...),
+    //   ("guarantees", ...), ("projects", <zone from province>)
+    // entities_ops.py: ("vendors", ...), ("vendor_evaluations", ...), ("equipment", ...), ("mobilisations", ...),
+    //   ("work_orders", ...), ("procurements", ...), ("purchase_orders", ...), ("fixed_assets", ...),
+    //   ("performance_cards", ...)
+    // entities_lab.py: ("lab_tests", erp_lab::compute_lab_test), ("sample_receipts", ...), ("nonconformities", ...)
+    // entities_monitor.py: ("instruments", monitor::compute_instrument)
+    // entities_report.py: ("project_reports", client_reports::compute_report),
+    //   ("lab_tests", client_reports::seal_lab_test)          (after erp_lab's lab_tests hook)
+    // entities_work.py: ("tasks", ...), ("field_submissions", ...), ("crew_deployments", ...),
+    //   ("lab_work_orders", <source + compute_lab_order>),
+    //   ("projects", <standard tasks>)                         (after the zone hook)
+    //   ("lab_tests", erp_work::refresh_orders_for_test)        (after the seal hook)
+];
+
+/// Lock hooks; the first one listed for an entity is used.
+pub const LOCK_HOOKS: &[(&str, LockHook)] = &[
+    // entities_work.py: ("field_submissions", erp_work::submission_lock), ("projects", erp_work::project_delete_guard)
+];
+
+/// Approval-step hooks; the first one listed for an entity is used.
+pub const ACTION_HOOKS: &[(&str, ActionHook)] = &[
+    // entities_report.py: ("project_reports", client_reports::on_workflow)
+];
+
+/// The compute hooks of one entity, in run order.
+pub fn compute_hooks(entity: &str) -> impl Iterator<Item = ComputeHook> + '_ {
+    COMPUTE_HOOKS.iter().filter(move |(name, _)| *name == entity).map(|(_, hook)| *hook)
+}
+
+pub fn lock_hook(entity: &str) -> Option<LockHook> {
+    LOCK_HOOKS.iter().find(|(name, _)| *name == entity).map(|(_, hook)| *hook)
+}
+
+pub fn action_hook(entity: &str) -> Option<ActionHook> {
+    ACTION_HOOKS.iter().find(|(name, _)| *name == entity).map(|(_, hook)| *hook)
+}
+
+// --------------------------------------------------------------------------- services
+//
+// Calls from core routes into modules other parts of the port own. `None` until that module is
+// in; then set it to `Some(path::to::function)`.
+
+/// `analysis_runner.run(type, inputs)`: results, or the text of the `ValueError` (answered 422).
+pub type AnalysisRunner = fn(&str, &Value) -> Result<Value, String>;
+pub const ANALYSIS_RUNNER: Option<AnalysisRunner> = None;
+
+/// `storage.load_reports()`: every borehole log as a JSON object (CSV columns as keys).
+pub const LOAD_REPORTS: Option<fn() -> AppResult<Vec<Record>>> = None;
+
+/// `storage.get_report(borehole_id)`: one log, matched like the Python server does.
+pub type ReportLookup = fn(&str) -> AppResult<Option<Record>>;
+pub const GET_REPORT: Option<ReportLookup> = None;
+
+/// `details.all_details()`: borehole ID → public depth data (`layers`, `spt`, `samples`, ...).
+pub const ALL_DETAILS: Option<fn() -> AppResult<Record>> = None;
