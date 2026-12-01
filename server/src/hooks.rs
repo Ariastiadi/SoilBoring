@@ -33,12 +33,13 @@ pub const COMPUTE_HOOKS: &[(&str, ComputeHook)] = &[
     //   ("performance_cards", ...)
     // entities_lab.py: ("lab_tests", erp_lab::compute_lab_test), ("sample_receipts", ...), ("nonconformities", ...)
     // entities_monitor.py: ("instruments", monitor::compute_instrument)
-    // entities_report.py: ("project_reports", client_reports::compute_report),
-    //   ("lab_tests", client_reports::seal_lab_test)          (after erp_lab's lab_tests hook)
-    // entities_work.py: ("tasks", ...), ("field_submissions", ...), ("crew_deployments", ...),
-    //   ("lab_work_orders", <source + compute_lab_order>),
-    //   ("projects", <standard tasks>)                         (after the zone hook)
-    //   ("lab_tests", erp_work::refresh_orders_for_test)        (after the seal hook)
+    // entities_report.py:
+    ("project_reports", crate::client_reports::compute_report),
+    ("lab_tests", crate::client_reports::seal_lab_test), // after erp_lab's lab_tests hook
+                                                         // entities_work.py: ("tasks", ...), ("field_submissions", ...), ("crew_deployments", ...),
+                                                         //   ("lab_work_orders", <source + compute_lab_order>),
+                                                         //   ("projects", <standard tasks>)                         (after the zone hook)
+                                                         //   ("lab_tests", erp_work::refresh_orders_for_test)        (after the seal hook)
 ];
 
 /// Lock hooks; the first one listed for an entity is used.
@@ -48,7 +49,7 @@ pub const LOCK_HOOKS: &[(&str, LockHook)] = &[
 
 /// Approval-step hooks; the first one listed for an entity is used.
 pub const ACTION_HOOKS: &[(&str, ActionHook)] = &[
-    // entities_report.py: ("project_reports", client_reports::on_workflow)
+    ("project_reports", crate::client_reports::on_workflow), // entities_report.py
 ];
 
 /// The compute hooks of one entity, in run order.
