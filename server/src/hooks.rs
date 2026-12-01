@@ -78,9 +78,10 @@ pub fn action_hook(entity: &str) -> Option<ActionHook> {
 // Calls from core routes into modules other parts of the port own. `None` until that module is
 // in; then set it to `Some(path::to::function)`.
 
-/// `analysis_runner.run(type, inputs)`: results, or the text of the `ValueError` (answered 422).
-pub type AnalysisRunner = fn(&str, &Value) -> Result<Value, String>;
-pub const ANALYSIS_RUNNER: Option<AnalysisRunner> = None;
+/// `analysis_runner.run(type, inputs)`: results, or the error to answer (a `ValueError` is a 422
+/// with its text; a store that cannot be read keeps its own status).
+pub type AnalysisRunner = fn(&str, &Value) -> AppResult<Value>;
+pub const ANALYSIS_RUNNER: Option<AnalysisRunner> = Some(crate::analysis_runner::run);
 
 /// `storage.load_reports()`: every borehole log as a JSON object (CSV columns as keys).
 pub const LOAD_REPORTS: Option<fn() -> AppResult<Vec<Record>>> = None;

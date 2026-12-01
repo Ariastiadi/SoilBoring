@@ -232,7 +232,7 @@ fn store(
         };
         let runner = hooks::ANALYSIS_RUNNER
             .ok_or_else(|| AppError::http(503, "Engineering analyses are not available"))?;
-        let results = runner(&kind, &inputs).map_err(|e| AppError::http(422, e))?;
+        let results = runner(&kind, &inputs)?;
         data.insert("_results".into(), results);
     }
     let results = data.shift_remove("_results");
@@ -342,12 +342,7 @@ async fn run_analysis(_user: CurrentUser, body: JsonBody) -> AppResult<Json<Valu
     v.finish()?;
     let runner = hooks::ANALYSIS_RUNNER
         .ok_or_else(|| AppError::http(503, "Engineering analyses are not available"))?;
-    blocking(move || {
-        runner(&kind, &Value::Object(inputs))
-            .map(Json)
-            .map_err(|e| AppError::http(422, e))
-    })
-    .await
+    blocking(move || runner(&kind, &Value::Object(inputs)).map(Json)).await
 }
 
 async fn upload_file(user: CurrentUser, body: JsonBody) -> AppResult<(StatusCode, Json<Value>)> {

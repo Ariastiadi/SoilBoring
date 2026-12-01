@@ -2,6 +2,8 @@
 //! worksheets, a drop-in replacement for the Python server in `backend/app` (same paths, JSON,
 //! status codes, error texts and stored documents). See `server/ARCHITECTURE.md`.
 
+pub mod analysis_runner;
+pub mod analytics;
 pub mod app;
 pub mod audit;
 pub mod auth;
@@ -9,6 +11,8 @@ pub mod calc;
 pub mod calcbase;
 pub mod cli;
 pub mod config;
+pub mod dashboard_charts;
+pub mod data_checks;
 pub mod docstore;
 pub mod eng;
 pub mod entities;
@@ -17,6 +21,7 @@ pub mod fields;
 pub mod geo;
 pub mod hooks;
 pub mod mailer;
+pub mod ollama_client;
 pub mod py;
 pub mod pyjson;
 pub mod records;

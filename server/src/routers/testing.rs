@@ -22,6 +22,7 @@ pub fn router() -> Router<AppState> {
 async fn reset() -> Json<Value> {
     config::clear_test_overrides();
     mailer::take_outbox();
+    crate::analytics::clear_ai_cache();
     Json(json!({"status": "ok"}))
 }
 

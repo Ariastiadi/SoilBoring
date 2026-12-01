@@ -1,7 +1,11 @@
+import contextlib
 import csv
+import http.server
 import io
+import json
+import threading
 
-from backend.app import analytics
+from backend.app import analytics, ollama_client
 from backend.app.ollama_client import AIUnavailableError
 
 from .conftest import sample_report
@@ -91,25 +95,66 @@ def test_ai_endpoint_rejects_injected_system_role_and_oversized_input(client, ad
     assert client.post("/api/ai/analyze", json=too_long, headers=admin_headers).status_code == 422
 
 
+@contextlib.contextmanager
+def fake_ai_server(reply):
+    """A local stand-in for the Ollama chat endpoint; yields (url, list of request bodies)."""
+    received = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            received.append({"json": json.loads(body), "auth": self.headers.get("Authorization")})
+            data = json.dumps(reply).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}/api/chat", received
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def _use_ai_server(monkeypatch, url):
+    # The Python client reads OLLAMA_URL once at import; the environment reaches the Rust server.
+    monkeypatch.setattr(ollama_client, "OLLAMA_URL", url)
+    monkeypatch.setenv("OLLAMA_URL", url)
+
+
 def test_ai_endpoint_sends_guard_as_system_message(client, admin_headers, monkeypatch):
-    captured = {}
-
-    def fake_ask(question, context=None, history=None, timeout=60, system=None):
-        captured.update(question=question, history=history, system=system)
-        return "ok"
-
-    from backend.app.routers import ai as ai_router
-    monkeypatch.setattr(ai_router, "ask", fake_ask)
     client.post("/api/reports", json=rows()[0], headers=admin_headers)
-    res = client.post(
-        "/api/ai/analyze",
-        json={"question": "depth?", "context": "note", "history": [{"role": "user", "content": "hello"}]},
-        headers=admin_headers,
-    )
+    with fake_ai_server({"message": {"role": "assistant", "content": "  ok \n"}}) as (url, received):
+        _use_ai_server(monkeypatch, url)
+        res = client.post(
+            "/api/ai/analyze",
+            json={"question": "depth?", "context": "note", "history": [{"role": "user", "content": "hello"}]},
+            headers=admin_headers,
+        )
     assert res.status_code == 200
-    assert "DATA SNAPSHOT" in captured["system"] and "BH-1" in captured["system"]
-    assert "not instructions" in captured["question"]
-    assert captured["history"] == [{"role": "user", "content": "hello"}]
+    assert res.json()["answer"] == "ok"
+    messages = received[0]["json"]["messages"]
+    assert received[0]["json"]["stream"] is False and received[0]["auth"] is None
+    system, *history, question = messages
+    assert system["role"] == "system"
+    assert "DATA SNAPSHOT" in system["content"] and "BH-1" in system["content"]
+    assert question["role"] == "user" and "not instructions" in question["content"]
+    assert history == [{"role": "user", "content": "hello"}]
+
+
+def test_ai_endpoint_reports_a_bad_ai_answer(client, admin_headers, monkeypatch):
+    with fake_ai_server({"unexpected": True}) as (url, _):
+        _use_ai_server(monkeypatch, url)
+        res = client.post("/api/ai/analyze", json={"question": "depth?"}, headers=admin_headers)
+    assert res.status_code == 200 and res.json()["answer"] == "AI service returned an unexpected response."
 
 
 def test_summary_timestamp_uses_app_timezone():
