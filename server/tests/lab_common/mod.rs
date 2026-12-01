@@ -80,7 +80,7 @@ macro_rules! assert_approx {
     ($actual:expr, $expected:expr) => {{
         let (a, e): (f64, f64) = ($actual, $expected);
         assert!(
-            common::approx(a, e, None),
+            lab_common::approx(a, e, None),
             "{} = {a}, expected ≈ {e}",
             stringify!($actual)
         );
@@ -88,7 +88,7 @@ macro_rules! assert_approx {
     ($actual:expr, $expected:expr, $tol:expr) => {{
         let (a, e): (f64, f64) = ($actual, $expected);
         assert!(
-            common::approx(a, e, Some($tol)),
+            lab_common::approx(a, e, Some($tol)),
             "{} = {a}, expected {e} ± {}",
             stringify!($actual),
             $tol

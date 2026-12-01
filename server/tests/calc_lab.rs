@@ -1,9 +1,9 @@
 //! Laboratory worksheets 05.04–05.18: the calculation tests of `backend/tests/test_calc_lab.py`,
 //! checked against the laboratory's example data with the same inputs and expected values.
 
-mod common;
+mod lab_common;
 
-use common::{data, err_of, ex, f, lab_results, rows_of, val};
+use lab_common::{data, err_of, ex, f, lab_results, rows_of, val};
 use serde_json::{json, Value};
 use soilboring_server::calc::{lab, lab_ext};
 
@@ -17,7 +17,7 @@ fn ok(result: Result<Value, soilboring_server::calcbase::CalcError>) -> Value {
 
 #[test]
 fn every_example_calculates_and_fills_only_result_fields() {
-    let examples = common::examples();
+    let examples = lab_common::examples();
     let results = lab_results();
     let calcs: Vec<(&str, soilboring_server::calc::CalcFn)> = lab::registry()
         .into_iter()

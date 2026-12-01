@@ -1,9 +1,9 @@
 //! Laboratory worksheets 05.19–05.23: the calculation tests of `backend/tests/test_lab_ext.py`
 //! (chemistry, permeability, point load, relative density, dispersivity, pile notes).
 
-mod common;
+mod lab_common;
 
-use common::{data, ex, f, lab_results, val};
+use lab_common::{data, ex, f, lab_results, val};
 use serde_json::{json, Value};
 use soilboring_server::calc::{lab, lab_ext as c};
 
