@@ -20,6 +20,7 @@ HTTP API, the stored documents or the behaviour. **The Python code is the specif
 | `src/records.rs`, `src/workflow.rs` | same names | generic records engine, approval flow |
 | `src/hooks.rs` | `COMPUTE_HOOKS`, `LOCK_HOOKS`, `ACTION_HOOKS` | extension points (see below) |
 | `src/sheets.rs`, `src/calc/mod.rs` | `sheets.py` | worksheet catalogue (`data/sheets.json`) and the calculation registry |
+| `src/calc/*`, `src/eng/*`, `src/seismic.rs` | `calc_*.py`, `cpt_calc.py`, `engineering.py`, `eng_*.py`, `seismic.py` | calculations (see `calcbase.rs`) |
 | `src/geo.rs` | `geo.py` | UTM, DMS, KML (shared by records, tools and calculations) |
 | `src/routers/*.rs` | `routers/*.py` | one module per Python router, `pub fn router() -> Router<AppState>` |
 
@@ -72,7 +73,9 @@ cutover the JSON files are the source.
   (`("calc_field.coordinates", coordinates)`). Register it with `pub mod <name>;` and one line in
   `calc::SOURCES`. CPT records call `"cpt_calc.interpret"` from the same registry. Unregistered
   names behave like a worksheet without calculation (it saves; the preview answers 422 "This
-  worksheet has no calculation"; the catalogue says `"calc": false`).
+  worksheet has no calculation"; the catalogue says `"calc": false`). Laboratory worksheets
+  marked `bounded` pass their result through `calc::lab::bound_lab` with
+  `sheets::lab_results()[test]` (`sheets_lab._bounded`).
 * **Record hooks** (`src/hooks.rs`): one line per hook in `COMPUTE_HOOKS`, `LOCK_HOOKS`,
   `ACTION_HOOKS` (`(entity, function)`). Several compute hooks of one entity run in list order;
   the comments there give the Python order.
