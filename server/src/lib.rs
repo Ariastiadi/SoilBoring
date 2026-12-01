@@ -2,3 +2,4 @@
 //! over JSON input that return the shared result shape of [`calcbase`].
 
 pub mod calcbase;
+pub mod eng;
