@@ -602,14 +602,6 @@ impl Validator {
         i
     }
 
-    /// An `Optional[int]` with `ge`/`le` limits (`None` when absent or null).
-    pub fn opt_int_range(&mut self, name: &str, ge: i64, le: i64) -> Option<i64> {
-        match self.obj.get(name) {
-            None | Some(Value::Null) => None,
-            Some(_) => Some(self.int_range(name, 0, ge, le)),
-        }
-    }
-
     /// A `List[Model]` with at most `max_len` items; `each` reads one item's fields.
     pub fn objects<T>(
         &mut self,

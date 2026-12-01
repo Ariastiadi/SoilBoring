@@ -7,7 +7,6 @@ pub mod auth;
 pub mod dashboard;
 pub mod data_checks;
 pub mod records;
-pub mod summaries;
 pub mod testing;
 pub mod users;
 pub mod workflow;

@@ -93,7 +93,6 @@ pub fn build(state: AppState) -> Router {
         .merge(routers::worksheets::router())
         .merge(routers::audit::router())
         .merge(routers::dashboard::router())
-        .merge(routers::summaries::router())
         .merge(routers::data_checks::router())
         .merge(routers::ai::router())
         .route("/api/health", get(health))

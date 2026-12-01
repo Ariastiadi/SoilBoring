@@ -704,6 +704,27 @@ pub fn build_summary_report(rows_raw: &[Record], period: &str, o: &SummaryOption
     Value::Object(out)
 }
 
+/// `build_summary_report(reports, period, start_date=..., end_date=..., month=..., year=...,
+/// lang=...)` in the shape of the core's `SUMMARY_REPORT` service slot (`GET /api/summaries`).
+pub fn summary_report(
+    rows_raw: &[Record],
+    period: &str,
+    start_date: Option<NaiveDate>,
+    end_date: Option<NaiveDate>,
+    month: Option<i64>,
+    year: Option<i64>,
+    lang: &str,
+) -> crate::error::AppResult<Value> {
+    let options = SummaryOptions {
+        start_date,
+        end_date,
+        month,
+        year,
+        lang: lang.to_string(),
+    };
+    Ok(build_summary_report(rows_raw, period, &options))
+}
+
 /// `build_summary_text`.
 pub fn build_summary_text(rows_raw: &[Record], period: &str) -> String {
     let report = build_summary_report(
