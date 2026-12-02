@@ -168,6 +168,7 @@ fn summary_timestamp_uses_app_timezone() {
     );
     let as_of = report["stats"]["as_of"].as_str().unwrap();
     assert!(as_of.ends_with(&config::timezone_label()));
+    assert_eq!(config::timezone_label(), "Asia/Jakarta");
 }
 
 #[test]

@@ -545,6 +545,14 @@ mod tests {
         );
     }
 
+    // Port of tests/test_tools.py::test_wide_tables_name_their_key_columns (the `table` part;
+    // Python raises ValueError for a key column that is not in the table).
+    #[test]
+    #[should_panic(expected = "key column not in the table: B")]
+    fn table_key_must_name_a_column() {
+        table("T", &["A"], vec![vec![int(1)]], Some(&["B"]), None);
+    }
+
     #[test]
     fn thin_keeps_last() {
         let pts: Vec<i32> = (0..10).collect();

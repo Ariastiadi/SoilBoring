@@ -6,10 +6,17 @@
 #[path = "../common/mod.rs"]
 mod common;
 
+mod test_ags;
+mod test_ags_import;
+mod test_ai_and_analytics;
 mod test_auth;
 mod test_deploy;
+mod test_details;
 mod test_records;
+mod test_regressions;
+mod test_reports;
 mod test_security;
 mod test_signup;
+mod test_tools;
 mod test_users;
 mod test_workflow;
