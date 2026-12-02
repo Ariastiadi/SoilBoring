@@ -129,9 +129,7 @@ pub fn init_token_secret() -> Result<(), String> {
 }
 
 pub fn resolve_token_secret() -> Result<String, String> {
-    if let Some(configured) = std::env::var("AUTH_TOKEN_SECRET")
-        .ok()
-        .filter(|v| !py::strip(v).is_empty())
+    if let Some(configured) = config::env("AUTH_TOKEN_SECRET").filter(|v| !py::strip(v).is_empty())
     {
         if WEAK_SECRETS.contains(&py::strip(&configured).to_lowercase().as_str())
             || py::len(&configured) < 16
@@ -179,9 +177,19 @@ pub fn token_ttl() -> i64 {
 
 // --------------------------------------------------------------------------- hashing
 
+/// PBKDF2-HMAC-SHA256 (`hashlib.pbkdf2_hmac("sha256", ...)`), 32 bytes as hex. `ring` is already
+/// in the tree (rustls) and is compiled optimised in every build, so a sign-in also stays fast in
+/// debug builds and the test suite (the generic `pbkdf2` crate was instantiated unoptimised here).
 fn pbkdf2_hex(password: &[u8], salt: &[u8], iterations: u32) -> String {
     let mut out = [0u8; 32];
-    pbkdf2::pbkdf2_hmac::<Sha256>(password, salt, iterations, &mut out);
+    let rounds = std::num::NonZeroU32::new(iterations).unwrap_or(std::num::NonZeroU32::MIN);
+    ring::pbkdf2::derive(
+        ring::pbkdf2::PBKDF2_HMAC_SHA256,
+        rounds,
+        salt,
+        password,
+        &mut out,
+    );
     secrets::hex(&out)
 }
 
