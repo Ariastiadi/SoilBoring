@@ -85,7 +85,7 @@ pub fn ui_dir_configured() -> Option<PathBuf> {
 
 /// The whole application.
 pub fn build(state: AppState) -> Router {
-    let mut api = Router::new()
+    Router::new()
         .merge(routers::auth::router())
         .merge(routers::users::router())
         .merge(routers::records::router())
@@ -105,11 +105,8 @@ pub fn build(state: AppState) -> Router {
         .merge(routers::boreholes::router())
         .merge(routers::ags_import::router())
         .route("/api/health", get(health))
-        .route("/api/config", get(public_config));
-    if config::testing() {
-        api = api.merge(routers::testing::router());
-    }
-    api.method_not_allowed_fallback(|| async { method_not_allowed() })
+        .route("/api/config", get(public_config))
+        .method_not_allowed_fallback(|| async { method_not_allowed() })
         .fallback(fallback)
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .layer(middleware::from_fn_with_state(state.clone(), cors))

@@ -1,12 +1,11 @@
-//! Differential test of the operations ERP calculations against the Python implementation.
+//! Differential test of the operations ERP calculations against recorded reference results.
 //!
-//! `server/tools/diff_erp_ops.py` runs the Python functions of `erp_ops.py` and `erp_lab.py` on
-//! edge inputs and seeded random inputs (depreciation schedules, fixed asset figures and
-//! schedules, the equipment board and maintenance due list, maintenance performance metrics,
-//! calibration on a date, performance cards, vendor scores, purchase order progress and
-//! procurement stages) and writes the inputs with the Python results (or error messages) to
-//! `tests/fixtures/erp_ops_diff.json`. This test runs the same inputs through the Rust functions
-//! and requires the same JSON: the same keys in the same order, the same strings, integers where
+//! `tests/fixtures/erp_ops_diff.json` holds edge inputs and seeded random inputs (depreciation
+//! schedules, fixed asset figures and schedules, the equipment board and maintenance due list,
+//! maintenance performance metrics, calibration on a date, performance cards, vendor scores,
+//! purchase order progress and procurement stages) with the results (or error messages) of the
+//! earlier Python server. This test runs the same inputs through the Rust functions and requires
+//! the same JSON: the same keys in the same order, the same strings, integers where
 //! Python has integers, and floats equal to 1e-9 relative.
 
 use chrono::NaiveDate;

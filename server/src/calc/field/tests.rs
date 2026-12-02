@@ -25,7 +25,7 @@ fn fixture_cases() -> &'static Vec<Value> {
     })
 }
 
-/// A worksheet example as the API cleans it (from the fixture written by diff_calc.py).
+/// A worksheet example as the API cleans it (from `tests/fixtures/calc_cases.json`).
 pub(crate) fn example(key: &str) -> Data {
     let name = format!("example {key} cleaned");
     let case = fixture_cases()

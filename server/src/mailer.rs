@@ -4,7 +4,7 @@
 //! `SMTP_FROM`, `SMTP_SSL` (implicit TLS; also used on port 465), otherwise STARTTLS.
 //!
 //! In the test suite (`SOILBORING_TESTING=1`) nothing is sent: messages go to an in-memory outbox
-//! that the test-only endpoint `/api/__test__/mails` hands to the Python tests.
+//! that the tests read with [`take_outbox`].
 
 use std::sync::OnceLock;
 use std::time::Duration;

@@ -3,7 +3,7 @@
 
 use serde_json::{Map, Value};
 
-/// The worksheet examples (written by `server/tools/diff_calc_lab.py`).
+/// The laboratory worksheet examples (`tests/fixtures/lab_examples.json`).
 pub fn examples() -> Map<String, Value> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),

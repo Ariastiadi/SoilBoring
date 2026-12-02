@@ -96,7 +96,7 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^A borehole can have at most (\d+) photos$/, m => t('A borehole can have at most {n} photos', { n: m[1] })],
   [/^(.+) saved this borehole at .+; reload to see their changes before saving$/, m => t('{who} saved this borehole in the meantime; reload to see their changes before saving', { who: m[1] })],
   [/^Role must be one of: (.+)$/, () => t('Choose a valid role')],
-  // business records (records.py)
+  // business records (server/src/records.rs)
   [/^(.+): choose one of the listed options$/, m => t('{field}: choose one of the listed options', { field: where(m[1]) })],
   [/^(.+): choose from the list$/, m => t('{field}: choose from the list', { field: where(m[1]) })],
   [/^(.+): the chosen record no longer exists$/, m => t('{field}: the chosen record no longer exists', { field: where(m[1]) })],
@@ -110,7 +110,7 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^Still used by: (.+)$/, m => t('Still used by: {list}', { list: m[1] })],
   [/^(\d+) SPT liquefiable, shallowest at (.+) m$/, m => t('{n} SPT liquefiable, shallowest at {d} m', { n: m[1], d: m[2] })],
   [/^Settlement = (.+) mm$/, m => t('Settlement = {v} mm', { v: m[1] })],
-  // engineering notes and checks (engineering.py)
+  // engineering notes and checks (server/src/eng/engineering.rs)
   [/^Layer (\d+): Cr is larger than Cc; check the input\.$/, m => t('Layer {i}: Cr is larger than Cc; check the input.', { i: m[1] })],
   [/^Layer (\d+): sigma_p is below the in-situ effective stress; treated as normally consolidated\.$/, m => t('Layer {i}: sigma_p is below the in-situ effective stress; treated as normally consolidated.', { i: m[1] })],
   [/^No layer defined at (.+) m; treated as clay \(conservative\)\.$/, m => t('No layer defined at {d} m; treated as clay (conservative).', { d: m[1] })],
@@ -122,7 +122,7 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^duplicate SPT depth (.+) m$/, m => t('duplicate SPT depth {d} m', { d: m[1] })],
   [/^depth (.+) m is below the deepest layer$/, m => t('depth {d} m is below the deepest layer', { d: m[1] })],
   [/^(\w+) must be greater than (.+)$/, m => `${field(m[1])}: ${t('Must be more than {n}', { n: m[2] })}`],
-  // FastAPI / pydantic wording
+  // request validation wording (server/src/validate.rs)
   [/^Field required$/, () => t('Required')],
   [/^Input should be greater than or equal to (.+)$/, m => t('Must be {n} or more', { n: m[1] })],
   [/^Input should be greater than (.+)$/, m => t('Must be more than {n}', { n: m[1] })],

@@ -1,9 +1,8 @@
-//! Differential test of the engineering analyses against the Python implementation.
+//! Differential test of the engineering analyses against recorded reference results.
 //!
-//! `server/tools/diff_eng.py` runs the Python functions on the interface defaults, published
-//! examples, edge inputs and seeded random inputs and writes the inputs with the Python results
-//! (or error messages) to `tests/fixtures/eng_diff.json`. This test runs the same inputs through
-//! the Rust functions and requires the same JSON: the same keys in the same order, the same
+//! `tests/fixtures/eng_diff.json` holds the interface defaults, published examples, edge inputs
+//! and seeded random inputs with the results (or error messages) of the earlier Python server.
+//! This test runs the same inputs through the Rust functions and requires the same JSON: the same keys in the same order, the same
 //! strings, integers where Python has integers, and floats equal to 1e-9 relative. The only
 //! value left out is the slope search's wall-clock time.
 

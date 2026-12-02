@@ -1,10 +1,9 @@
-//! Differential test of the laboratory calculations against the Python implementation.
+//! Differential test of the laboratory calculations against recorded reference results.
 //!
-//! `server/tools/diff_calc_lab.py` runs every lab worksheet example and generated edge inputs
-//! through the Python calculations and stores inputs and results in
-//! `tests/fixtures/calc_lab_diff.json`. This test runs the same inputs through the Rust port:
-//! numbers must agree to 1e-9 relative (integers stay integers), strings, key order and error
-//! texts exactly.
+//! `tests/fixtures/calc_lab_diff.json` holds every lab worksheet example and generated edge
+//! inputs with the results of the earlier Python server. This test runs the same inputs through
+//! the Rust calculations: numbers must agree to 1e-9 relative (integers stay integers), strings,
+//! key order and error texts exactly. The fixture is fixed reference data.
 
 use serde_json::{Map, Value};
 use soilboring_server::calc::{lab, lab_ext, CalcFn};
@@ -15,7 +14,7 @@ fn fixture() -> Value {
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/calc_lab_diff.json"
     );
-    let text = std::fs::read_to_string(path).expect("fixture: run server/tools/diff_calc_lab.py");
+    let text = std::fs::read_to_string(path).expect("fixture tests/fixtures/calc_lab_diff.json");
     serde_json::from_str(&text).expect("fixture is JSON")
 }
 

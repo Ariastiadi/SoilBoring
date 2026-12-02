@@ -1,12 +1,12 @@
-//! Differential test against the Python commercial ERP module.
+//! Differential test of the commercial ERP calculations against recorded reference results.
 //!
-//! `server/tools/diff_erp_commercial.py` runs erp_commercial.py on the inputs of its unit tests
-//! and on seeded random records (as stored, and raw with ints, text, empty and missing values)
-//! and writes the inputs with the Python results to `tests/fixtures/erp_commercial_diff.json`
-//! (another file can be named with `ERP_COMMERCIAL_FIXTURES`). This test runs the same inputs
-//! through the Rust functions and compares the JSON: text and key order exactly, ints and floats
-//! kept apart, floats to 1e-9 relative. Where Python crashed (a 500) the Rust port must refuse
-//! the input with an error.
+//! `tests/fixtures/erp_commercial_diff.json` holds the inputs of the module's unit tests and
+//! seeded random records (as stored, and raw with ints, text, empty and missing values) with the
+//! results of the earlier Python server (another file can be named with
+//! `ERP_COMMERCIAL_FIXTURES`). This test runs the same inputs through the Rust functions and
+//! compares the JSON: text and key order exactly, ints and floats kept apart, floats to 1e-9
+//! relative. Where the Python server crashed (a 500) the Rust code must refuse the input with an
+//! error.
 
 use std::collections::HashMap;
 use std::path::PathBuf;

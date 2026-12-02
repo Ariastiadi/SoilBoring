@@ -16,7 +16,6 @@ pub mod export;
 pub mod records;
 pub mod reports;
 pub mod summaries;
-pub mod testing;
 pub mod users;
 pub mod workflow;
 pub mod worksheets;

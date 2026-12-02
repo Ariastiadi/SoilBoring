@@ -701,8 +701,7 @@ const DISPATCHED: [(&str, &str); 6] = [
 ];
 
 /// Every `.route("/api/...", get(..).post(..))` of the server and the [`DISPATCHED`] account
-/// endpoints, as (path, methods): the Rust counterpart of `app.openapi()["paths"]`. The test-only
-/// routes (`/api/__test__/...`, mounted with `SOILBORING_TESTING=1`) are not part of the API.
+/// endpoints, as (path, methods): every API endpoint the server mounts.
 fn api_routes() -> Vec<(String, Vec<String>)> {
     let src = repo_root().join("server").join("src");
     let mut files = vec![src.join("app.rs")];
@@ -765,7 +764,7 @@ fn api_routes() -> Vec<(String, Vec<String>)> {
                 }
                 word.clear();
             }
-            if path.starts_with("/api") && !path.starts_with("/api/__test__/") {
+            if path.starts_with("/api") {
                 out.push((path, methods));
             }
         }

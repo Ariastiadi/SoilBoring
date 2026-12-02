@@ -1,9 +1,10 @@
-//! Differential test of the borehole log modules against the Python implementation.
+//! Differential test of the borehole log modules against recorded reference results.
 //!
-//! `server/tools/diff_ags.py` runs the same inputs through the Python modules and stores inputs
-//! and results in `tests/fixtures/ags_diff.json`: AGS4 exports (byte for byte), import plans
+//! `tests/fixtures/ags_diff.json` holds inputs and the results of the earlier Python server for
+//! them: AGS4 exports (byte for byte; those files passed the official AGS4 checker), import plans
 //! (the JSON text, key order and number formatting included), the request models (validation
-//! errors by type, location, message and input) and the reports.csv reader and writer.
+//! errors by type, location, message and input) and the reports.csv reader and writer. The
+//! fixture is fixed reference data: change it only together with an intended behaviour change.
 
 use std::sync::{Mutex, OnceLock};
 
@@ -15,7 +16,7 @@ fn fixture() -> &'static Value {
     static FIXTURE: OnceLock<Value> = OnceLock::new();
     FIXTURE.get_or_init(|| {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/ags_diff.json");
-        let text = std::fs::read_to_string(path).expect("fixture: run server/tools/diff_ags.py");
+        let text = std::fs::read_to_string(path).expect("fixture tests/fixtures/ags_diff.json");
         serde_json::from_str(&text).expect("fixture is JSON")
     })
 }

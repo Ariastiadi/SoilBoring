@@ -104,7 +104,7 @@ function buildHeaders(init?: HeadersInit) {
   return headers;
 }
 
-// Turns FastAPI error bodies ({detail: "..."} or a list of validation errors) into one readable line.
+// Turns API error bodies ({detail: "..."} or a list of validation errors) into one readable line.
 async function readErrorDetail(response: Response): Promise<string> {
   try {
     const body = await response.json();
@@ -499,7 +499,7 @@ export async function resetUserTwoFactor(email: string) {
 
 // ---------------------------------------------------------------------------
 // Business records (clients, projects, quotations, contracts, field work, lab,
-// analyses, reports, invoices, settings) — see backend/app/entities.py
+// analyses, reports, invoices, settings) — see server/data/entities.json
 // ---------------------------------------------------------------------------
 
 export type FieldDef = {

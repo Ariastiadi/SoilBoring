@@ -1,6 +1,6 @@
 //! Field and entity definitions shared by the record kinds and the worksheets (port of the
-//! dataclasses in `fields.py`). The definitions themselves are data: `server/data/entities.json`
-//! and `server/data/sheets.json`, exported from the Python modules by `server/tools/export_defs.py`.
+//! dataclasses in `fields.py`). The definitions themselves are data, edited directly:
+//! `server/data/entities.json` and `server/data/sheets.json`.
 
 use indexmap::IndexMap;
 use serde::Deserialize;

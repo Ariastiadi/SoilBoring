@@ -13,7 +13,8 @@ use parking_lot::RwLock;
 
 pub const APP_NAME: &str = "Soil Boring Ops";
 
-/// True when `SOILBORING_TESTING=1` (test-only endpoints and the mail outbox are enabled).
+/// True when `SOILBORING_TESTING=1` (set by the test suite: environment overrides and the mail
+/// outbox are enabled).
 pub fn testing() -> bool {
     std::env::var("SOILBORING_TESTING").is_ok_and(|v| v == "1")
 }

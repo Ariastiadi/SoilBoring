@@ -1,8 +1,8 @@
-//! Test harness for the API tests (the Rust counterpart of `backend/tests/conftest.py`).
+//! Test harness for the API tests (it replaced the former pytest `conftest.py`).
 //!
 //! Every test opens a [`TestApp`]: a fresh in-process application (the axum router, called with
 //! `tower::ServiceExt::oneshot`, no network port) over the test data folder, with the same
-//! environment as `conftest.py`:
+//! fixed test environment:
 //!
 //! * `DATA_DIR` = a new temporary folder per test process (emptied before every test; the
 //!   folders of finished runs are removed by the next run);

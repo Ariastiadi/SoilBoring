@@ -1,12 +1,12 @@
-//! Differential test against the Python calculation modules.
+//! Differential test of the field, QC, CPT, coordinate and seismic calculations against recorded
+//! reference results.
 //!
-//! `server/tools/diff_calc.py` runs the Python functions of calc_field.py, calc_qc.py,
-//! cpt_calc.py, geo.py and seismic.py on the worksheet examples, the unit-test inputs and edge
-//! variants of them, and writes the inputs with the Python results to
-//! `tests/fixtures/calc_cases.json` (the full edge set goes to the file named by the
-//! `CALC_FIXTURES` environment variable). This test runs the same inputs through the Rust
-//! functions and compares the JSON: text exactly, ints and floats kept apart, floats to 1e-9
-//! relative. Cases where Python crashed (a 500) only have to run without a panic here.
+//! `tests/fixtures/calc_cases.json` holds the worksheet examples, the unit-test inputs and edge
+//! variants of them, with the results of the earlier Python server (a larger case file can be
+//! named with the `CALC_FIXTURES` environment variable). This test runs the same inputs through
+//! the Rust functions and compares the JSON: text exactly, ints and floats kept apart, floats to
+//! 1e-9 relative. Cases where the Python server crashed (a 500) only have to run without a panic
+//! here. The fixture is fixed reference data.
 
 use std::collections::HashMap;
 use std::path::PathBuf;

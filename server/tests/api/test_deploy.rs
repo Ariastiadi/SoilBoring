@@ -1,9 +1,8 @@
 //! Port of `backend/tests/test_deploy.py`: single-service deployment, the API also serves the
 //! built UI (root Dockerfile).
 //!
-//! `test_vercel_dependency_list_matches_requirements` is not ported: it compares the Python
-//! dependency lists (`pyproject.toml`, `backend/requirements.txt`), which go away with the Python
-//! server.
+//! The former `test_vercel_dependency_list_matches_requirements` compared two Python dependency
+//! lists that no longer exist; the Vercel function is checked by `test_vercel_defaults`.
 
 use std::fs;
 use std::time::{Duration, SystemTime};
