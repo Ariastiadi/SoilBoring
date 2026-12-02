@@ -188,6 +188,13 @@ fn make_pool(url: &str, size: usize) -> StoreResult<Pool> {
         config.connect_timeout(Duration::from_secs(10));
     }
     prefer_ipv4(&mut config);
+    // Hosted URLs (Neon) often carry `channel_binding=require`, but their connection poolers
+    // answer with plain SCRAM, which libpq accepts there and this driver refuses ("server did
+    // not use channel binding"). The connection is still TLS with the server certificate and
+    // host name verified (stricter than libpq's `sslmode=require`), so use binding when offered.
+    if config.get_channel_binding() == tokio_postgres::config::ChannelBinding::Require {
+        config.channel_binding(tokio_postgres::config::ChannelBinding::Prefer);
+    }
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let tls_config = rustls::ClientConfig::builder_with_provider(Arc::new(
