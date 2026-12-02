@@ -7,7 +7,11 @@
 mod common;
 
 mod test_auth;
+mod test_client_reports;
 mod test_deploy;
+mod test_erp_commercial;
+mod test_erp_ops;
+mod test_erp_work;
 mod test_records;
 mod test_security;
 mod test_signup;
