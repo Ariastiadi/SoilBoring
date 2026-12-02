@@ -187,6 +187,7 @@ fn make_pool(url: &str, size: usize) -> StoreResult<Pool> {
     if config.get_connect_timeout().is_none() {
         config.connect_timeout(Duration::from_secs(10));
     }
+    prefer_ipv4(&mut config);
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let tls_config = rustls::ClientConfig::builder_with_provider(Arc::new(
@@ -211,6 +212,35 @@ fn make_pool(url: &str, size: usize) -> StoreResult<Pool> {
         .runtime(Runtime::Tokio1)
         .build()
         .map_err(|e| StoreError::Db(e.to_string()))
+}
+
+/// Serverless hosts (Vercel functions) often have no IPv6 route, while hosted databases publish
+/// both address families: connecting to the IPv6 address first then fails with "Cannot assign
+/// requested address". Pin each host to an IPv4 address when it has one (libpq falls back the
+/// same way); the host name is still used for TLS (SNI and certificate check).
+fn prefer_ipv4(config: &mut tokio_postgres::Config) {
+    use std::net::ToSocketAddrs;
+    if !config.get_hostaddrs().is_empty() {
+        return;
+    }
+    let ports = config.get_ports().to_vec();
+    let mut addrs = Vec::new();
+    for (i, host) in config.get_hosts().iter().enumerate() {
+        let tokio_postgres::config::Host::Tcp(name) = host else {
+            return; // unix sockets: nothing to resolve
+        };
+        let port = ports.get(i).or_else(|| ports.first()).copied().unwrap_or(5432);
+        let Ok(resolved) = (name.as_str(), port).to_socket_addrs() else {
+            return; // let the driver resolve and report the error itself
+        };
+        let Some(v4) = resolved.map(|a| a.ip()).find(|ip| ip.is_ipv4()) else {
+            return; // IPv6 only: keep the driver's own resolution
+        };
+        addrs.push(v4);
+    }
+    for ip in addrs {
+        config.hostaddr(ip);
+    }
 }
 
 // --------------------------------------------------------------------------- files
