@@ -43,6 +43,7 @@ store, no login throttle, no environment overrides, no mails and an empty AI cac
 | `{"Authorization": f"Bearer {t}"}` | `bearer(&t)` |
 | `client.post(url, json=body, headers=h)` | `app.post(url).json(json!(body)).headers(&h).send()` |
 | `params={...}` / `content=..., headers={"Content-Type": ...}` | `.query(&[("k", "v")])` / `.body("application/json", text)` |
+| `headers={"Authorization": b"...\xe9"}` (bytes) | `.header_bytes("Authorization", b"...\xe9")` |
 | `files={...}, data={...}` | `.multipart(&[("field", "value")], &[("file", "a.ags", "text/plain", bytes)])` |
 | `res.status_code`, `res.json()`, `res.text`, `res.content` | `res.status`, `res.json()`, `res.text()`, `res.content()` |
 | `res.headers["etag"]` / `.get(...)` | `res.h("etag")` / `res.header("etag")` |

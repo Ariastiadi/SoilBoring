@@ -232,6 +232,7 @@ impl TestApp {
             method,
             path: path.to_string(),
             headers: Vec::new(),
+            raw_headers: Vec::new(),
             query: Vec::new(),
             body: None,
         }
@@ -297,6 +298,11 @@ impl TestApp {
         for (name, value) in &req.headers {
             // HTTP/1.1 header values have no surrounding whitespace.
             builder = builder.header(name.as_str(), value.trim());
+        }
+        for (name, value) in &req.raw_headers {
+            let value = axum::http::HeaderValue::from_bytes(value)
+                .unwrap_or_else(|e| panic!("bad header {name}: {e}"));
+            builder = builder.header(name.as_str(), value);
         }
         let body = match &req.body {
             Some((content_type, bytes)) => {
@@ -451,6 +457,7 @@ pub struct RequestBuilder<'a> {
     method: Method,
     path: String,
     headers: Headers,
+    raw_headers: Vec<(String, Vec<u8>)>,
     query: Vec<(String, String)>,
     body: Option<(String, Vec<u8>)>,
 }
@@ -517,6 +524,12 @@ impl RequestBuilder<'_> {
     /// One more header.
     pub fn header(mut self, name: &str, value: &str) -> Self {
         self.headers.push((name.to_string(), value.to_string()));
+        self
+    }
+
+    /// One more header given as bytes (e.g. Latin-1 text: `"x\xe9".encode("latin-1")`).
+    pub fn header_bytes(mut self, name: &str, value: &[u8]) -> Self {
+        self.raw_headers.push((name.to_string(), value.to_vec()));
         self
     }
 

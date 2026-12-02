@@ -442,6 +442,11 @@ fn save_throttle(data: &Throttle) -> AppResult<()> {
 }
 
 fn live(data: Throttle, now: f64) -> Throttle {
+    live_bounded(data, now, MAX_TRACKED_KEYS)
+}
+
+/// `_live` with the key limit as a parameter (`_MAX_TRACKED_KEYS`, patched by a test).
+fn live_bounded(data: Throttle, now: f64, max_keys: usize) -> Throttle {
     let cutoff = |key: &str| {
         now - if key.starts_with("reset:") || key.starts_with("signup:") {
             3600.0
@@ -457,17 +462,14 @@ fn live(data: Throttle, now: f64) -> Throttle {
         })
         .filter(|(_, v)| !v.is_empty())
         .collect();
-    let overflow = live.len() as i64 - MAX_TRACKED_KEYS as i64;
+    let overflow = live.len() as i64 - max_keys as i64;
     if overflow > 0 {
         let mut keys: Vec<(String, f64)> = live
             .iter()
             .map(|(k, v)| (k.clone(), v.last().copied().unwrap_or(0.0)))
             .collect();
         keys.sort_by(|a, b| a.1.total_cmp(&b.1));
-        for (key, _) in keys
-            .into_iter()
-            .take(overflow as usize + MAX_TRACKED_KEYS / 2)
-        {
+        for (key, _) in keys.into_iter().take(overflow as usize + max_keys / 2) {
             live.shift_remove(&key);
         }
     }
@@ -1491,6 +1493,25 @@ pub fn reset_with_token(token: &str, new_password: &str) -> AppResult<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Port of tests/test_regressions.py::test_throttle_table_is_bounded: what
+    // `_record_failure` does for 200 accounts with `_MAX_TRACKED_KEYS` patched to 50.
+    #[test]
+    fn throttle_table_is_bounded() {
+        let mut data = Throttle::new();
+        for i in 0..200 {
+            let now = py::time_now() + i as f64 * 1e-3;
+            let mut current = live_bounded(data, now, 50);
+            current
+                .entry(format!("user{i}@example.com"))
+                .or_default()
+                .push(now);
+            data = live_bounded(current, now, 50);
+            assert!(data.len() <= 50);
+        }
+        assert!(!data.is_empty() && data.len() <= 50);
+        assert!(data.contains_key("user199@example.com"));
+    }
 
     #[test]
     fn password_formats() {
