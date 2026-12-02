@@ -72,7 +72,11 @@ const field = (name: string) => (FIELD_NAMES[name] ? t(FIELD_NAMES[name]) : name
 const where = (text: string): string => {
   const row = /^(.+) row (\d+)(?:, (.+))?$/.exec(text)
   if (row) return row[3] ? t('{field} row {i}, {sub}', { field: where(row[1]), i: row[2], sub: where(row[3]) }) : `${where(row[1])} #${row[2]}`
-  return FIELD_NAMES[text] ? field(text) : t(text)
+  if (FIELD_NAMES[text]) return field(text)
+  // A field inside a group of fields: "Test data, Specific gravity Gs (for void ratio)".
+  const inner = /^([^,]+), (.+)$/.exec(text)
+  if (inner && t(text) === text && t(inner[1]) !== inner[1]) return `${t(inner[1])}, ${where(inner[2])}`
+  return t(text)
 }
 /** Readable name of a stored field (FinalDepth_m -> "Final Depth (m)" in the interface language). */
 export const fieldLabel = field

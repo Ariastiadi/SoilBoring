@@ -6368,4 +6368,13 @@ export const ID: Record<string, string> = {
   "{what}: status changed": "{what}: status berubah",
   "Standard tasks created": "Tugas standar dibuat",
   "Collection note added": "Catatan penagihan ditambahkan",
+  "Footing widths B (m), separated by spaces": "Lebar fondasi B (m), pisahkan dengan spasi",
+  "Founding depths Df (m), separated by spaces": "Kedalaman dasar fondasi Df (m), pisahkan dengan spasi",
+  "Length/width ratio L/B": "Rasio panjang/lebar L/B",
+  "Bedrock PGA (g)": "PGA batuan dasar (g)",
+  "Bedrock Ss, 0.2 s (g)": "Ss batuan dasar, 0,2 detik (g)",
+  "Bedrock S1, 1 s (g)": "S1 batuan dasar, 1 detik (g)",
+  "Long period TL (s)": "Periode panjang TL (detik)",
+  "Rod above ground (m)": "Panjang stang di atas tanah (m)",
+  "date is in the future, check it": "tanggalnya di masa depan, periksa lagi",
 }

@@ -162,7 +162,7 @@ function InstrumentHead({ record, stateLabel }: { record: Rec, stateLabel: (v: s
       <div className="mon-head-row">
         <AlarmChip value={record.alarm_state || 'no_data'} label={stateLabel(record.alarm_state || 'no_data')} />
         {age !== null && <span className={age > STALE_DAYS ? 'mon-stale' : 'muted small'}>
-          {t('Last read {date}', { date: formatDate(record.latest_date) })} · {age > STALE_DAYS ? t('{n} days ago, read again', { n: age }) : t('{n} days ago', { n: age })}
+          {t('Last read {date}', { date: formatDate(record.latest_date) })} · {age < 0 ? t('date is in the future, check it') : age > STALE_DAYS ? t('{n} days ago, read again', { n: age }) : age === 0 ? t('today') : t('{n} days ago', { n: age })}
         </span>}
         {(record.alert_level !== null && record.alert_level !== undefined) || (record.action_level !== null && record.action_level !== undefined) ? (
           <span className="muted small">{t('Alert level')} {number(record.alert_level)} · {t('Action level')} {number(record.action_level)}{unit ? ` ${unit}` : ''}</span>

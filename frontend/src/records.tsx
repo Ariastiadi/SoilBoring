@@ -95,7 +95,9 @@ export function display(f: FieldDef, value: unknown): ReactNode {
   switch (f.type) {
     case 'money': return money(value)
     case 'percent': return `${number(value)} %`
-    case 'number': case 'int': return number(value)
+    // A calendar year (client since 2020) is not a quantity: no thousands separator.
+    case 'int': return f.name.endsWith('_year') ? String(value) : number(value)
+    case 'number': return number(value)
     case 'date': return formatDate(String(value))
     case 'select': return optionLabel(f, value)
     case 'multiselect': return (value as string[]).map(v => optionLabel(f, v)).join(', ')
