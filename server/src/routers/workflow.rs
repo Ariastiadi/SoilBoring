@@ -9,7 +9,7 @@ use crate::app::AppState;
 use crate::auth::CurrentUser;
 use crate::error::{blocking, AppError, AppResult};
 use crate::validate::{JsonBody, Validator};
-use crate::{audit, entities, py, records, workflow};
+use crate::{audit, entities, records, workflow};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -46,10 +46,7 @@ async fn step(
             Err(AppError::Conflict(msg)) => return Err(AppError::http(409, msg)),
             Err(e) => return Err(e),
         };
-        let target = match record.get(&entity.title) {
-            Some(v) if py::truthy(v) => py::str_of(v),
-            _ => record_id.clone(),
-        };
+        let target = records::display_title(entity, &record);
         let changes = (!note.is_empty()).then(|| json!({"note": note}));
         audit::record(
             &user.email,

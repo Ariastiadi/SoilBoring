@@ -553,6 +553,20 @@ export function RecordsPage({ formLayout, hideInView, entityName, description, d
 }) {
   const schemas = useSchemas()
   const entity = schemas?.[entityName]
+  // A record named by a link to another record (a vendor evaluation by its vendor) shows that
+  // record's name rather than its internal ID.
+  const titleField = entity?.fields.find(f => f.name === entity.title)
+  const titleRef = titleField?.type === 'ref' ? titleField.ref || null : null
+  const titleRows = useList(titleRef)
+  const titleOf = (r: Rec | null): string => {
+    const v = r?.[entity?.title || '']
+    if (v == null || v === '') return ''
+    if (!titleRef) return String(v)
+    const linked = titleRows?.find(x => x.id === v)
+    const name = linked ? String(linked[schemas?.[titleRef]?.title || 'name'] ?? '') : ''
+    const date = entity?.fields.find(f => f.type === 'date' && r?.[f.name])
+    return [name || '…', date ? formatDate(String(r?.[date.name])) : ''].filter(Boolean).join(' · ')
+  }
   const [rows, setRows] = useState<Rec[] | null>(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState<Rec | null>(null)
@@ -589,7 +603,7 @@ export function RecordsPage({ formLayout, hideInView, entityName, description, d
   if (mode === 'new' || (mode === 'edit' && open)) {
     return (
       <div>
-        <PageHead back={listBack} title={mode === 'new' ? newTitle(entity) : t('Edit {what}', { what: String(open?.[entity.title] ?? '') })} />
+        <PageHead back={listBack} title={mode === 'new' ? newTitle(entity) : t('Edit {what}', { what: titleOf(open) })} />
         {renderForm ? renderForm({
           record: mode === 'edit' ? open : null, defaults: newDefaults,
           onCancel: () => setMode(open ? 'view' : 'list'),
@@ -605,7 +619,7 @@ export function RecordsPage({ formLayout, hideInView, entityName, description, d
 
   if (mode === 'view' && open) {
     const remove = async () => {
-      if (!window.confirm(t('Delete {what}?', { what: String(open[entity.title] ?? '') }))) return
+      if (!window.confirm(t('Delete {what}?', { what: titleOf(open) }))) return
       try {
         await deleteRecord(entityName, open.id)
         invalidate(entityName)
@@ -619,7 +633,7 @@ export function RecordsPage({ formLayout, hideInView, entityName, description, d
     const reload = () => { listRecords(entityName).then(list => { setRows(list); const fresh = list.find(r => r.id === open.id); if (fresh) setOpen(fresh) }) }
     return (
       <div>
-        <PageHead back={listBack} title={String(open[entity.title] ?? t(entity.label_one))}
+        <PageHead back={listBack} title={titleOf(open) || t(entity.label_one)}
           description={t(entity.label_one)}
           actions={<>
             {actions?.(open)}

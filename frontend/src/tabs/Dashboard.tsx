@@ -97,7 +97,7 @@ export default function Dashboard() {
             <section>
               <h3>{t('Most Recent Activities')}</h3>
               <div className="table-wrap">
-                <table className="data-table">
+                <table className="data-table recent-table">
                   <thead>
                     <tr><th>{t('Start Date')}</th><th>{t('Borehole')}</th><th>{t('Project')}</th><th className="num">{t('Depth')}</th><th className="num">{t('Groundwater')}</th></tr>
                   </thead>
@@ -107,8 +107,8 @@ export default function Dashboard() {
                         <td className="nowrap">{formatDate(item?.start_date) || '–'}</td>
                         <td><strong>{item?.borehole_id ?? '–'}</strong></td>
                         <td>{[item?.project, item?.site].filter(Boolean).join(', ')}</td>
-                        <td className="num nowrap">{metres(item?.final_depth_m)}</td>
-                        <td className="num nowrap">{metres(item?.groundwater_depth_m)}</td>
+                        <td className="num nowrap" data-label={t('Depth')}>{metres(item?.final_depth_m)}</td>
+                        <td className="num nowrap" data-label={t('Groundwater')}>{metres(item?.groundwater_depth_m)}</td>
                       </tr>
                     ))}
                   </tbody>

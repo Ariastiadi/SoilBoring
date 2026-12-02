@@ -221,3 +221,44 @@ export function ScrollTable({ children, maxHeight }: { children: ReactNode, maxH
   )
 }
 
+
+/**
+ * Large figures in summary tiles (`.kpi p`, `.key-value`) shrink to fit their tile instead of
+ * breaking in the middle of a number such as Rp 12.500.000.000. Watches the page for new tiles.
+ */
+export function useFitFigures() {
+  useEffect(() => {
+    const SELECTOR = '.kpi p, .key-value'
+    const fit = (el: HTMLElement) => {
+      el.style.fontSize = ''
+      el.style.whiteSpace = ''
+      if ((el.textContent || '').length > 40) return
+      el.style.whiteSpace = 'nowrap'
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      let size = base
+      while (el.scrollWidth > el.clientWidth + 1 && size > base * 0.55) {
+        size -= 1
+        el.style.fontSize = `${size}px`
+      }
+      // Still too wide at the smallest size: let it wrap rather than spill out of the tile.
+      if (el.scrollWidth > el.clientWidth + 1) {
+        el.style.fontSize = ''
+        el.style.whiteSpace = ''
+      }
+    }
+    let queued = false
+    const fitAll = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        document.querySelectorAll<HTMLElement>(SELECTOR).forEach(fit)
+      })
+    }
+    const mutations = new MutationObserver(fitAll)
+    mutations.observe(document.body, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('resize', fitAll)
+    fitAll()
+    return () => { mutations.disconnect(); window.removeEventListener('resize', fitAll) }
+  }, [])
+}
