@@ -7,7 +7,13 @@
 mod common;
 
 mod test_auth;
+mod test_calc_field;
+mod test_calc_lab;
 mod test_deploy;
+mod test_eng_wall_slope;
+mod test_erp_lab;
+mod test_field_qc;
+mod test_lab_ext;
 mod test_records;
 mod test_security;
 mod test_signup;
