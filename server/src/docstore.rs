@@ -49,8 +49,23 @@ impl From<std::io::Error> for StoreError {
 
 impl From<tokio_postgres::Error> for StoreError {
     fn from(err: tokio_postgres::Error) -> Self {
-        StoreError::Db(err.to_string())
+        StoreError::Db(error_chain(&err))
     }
+}
+
+/// An error with its causes ("error connecting to server: <why>"), so logs show the real reason.
+fn error_chain(err: &dyn std::error::Error) -> String {
+    let mut text = err.to_string();
+    let mut source = err.source();
+    while let Some(cause) = source {
+        let part = cause.to_string();
+        if !text.contains(&part) {
+            text.push_str(": ");
+            text.push_str(&part);
+        }
+        source = cause.source();
+    }
+    text
 }
 
 pub type StoreResult<T> = Result<T, StoreError>;
@@ -305,7 +320,7 @@ impl Pg {
             .retain(|_, metrics| metrics.last_used() < Duration::from_secs(240));
         let client = self
             .block(self.pool.get())
-            .map_err(|e| StoreError::Db(e.to_string()))?;
+            .map_err(|e| StoreError::Db(error_chain(&e)))?;
         self.ensure_schema(&client)?;
         Ok(client)
     }
