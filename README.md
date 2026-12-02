@@ -2,9 +2,9 @@
 
 Borehole logging for geotechnical field work: logs, strata, SPT, samples, core runs and photos, a printable bore log, AGS4 export, offline use in the field and an AI assistant that runs in the browser. Around the field log it runs the whole job of a soil investigation company: clients, projects, quotations, contracts, CPT (sondir), geophysics/geology/survey work, laboratory tests, engineering analyses, the report with recommendations for the client, and invoices. The steps below guide everyone from first-time users to experienced engineers.
 
-- **Backend:** Python + FastAPI (Uvicorn)
+- **Server:** Rust (axum on tokio), one binary `soilboring` that serves the API and the built UI and holds the admin commands
 - **Frontend:** React + Vite (TypeScript), Bahasa Indonesia by default with an English option
-- **Data:** files in `data/` (logs in `reports.csv`), or a Postgres database when `DATABASE_URL` is set. `scripts/seed_demo_data.py` can fill a fresh install with 123 synthetic 2024 borehole logs for a demo.
+- **Data:** files in `data/` (logs in `reports.csv`), or a Postgres database when `DATABASE_URL` is set. `soilboring seed-demo` can fill a fresh install with 123 synthetic 2024 borehole logs for a demo.
 - **Live demo deployment:** [soilboring.vercel.app](https://soilboring.vercel.app) (sign-in required)
 
 ![Borehole list](docs/assets/en-boreholes.png)
@@ -38,15 +38,13 @@ Borehole logging for geotechnical field work: logs, strata, SPT, samples, core r
 ### Quick Start (fast path)
 
 ```bash
-# 1) one-time: create the first admin (prompts for a password)
-python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
-python -m backend.app.manage create-user you@example.com --role admin
+# 1) one-time: create the first admin (prompts for a password; the first run compiles the server)
+cargo run -p soilboring-server --bin soilboring -- create-user you@example.com --role admin
 
 # 2) optional: demo data
-python scripts/seed_demo_data.py
+cargo run -p soilboring-server --bin soilboring -- seed-demo
 
-# 3) run backend + frontend together (installs the frontend packages on the first run)
+# 3) run server + frontend together (installs the frontend packages on the first run)
 ./dev.sh          # macOS/Linux
 # or
 pwsh ./dev.ps1    # Windows PowerShell
@@ -58,7 +56,7 @@ Open `http://localhost:5173` and sign in with the account you just created.
 
 ### Prerequisites
 
-- Python 3.10+
+- Rust, stable toolchain from [rustup](https://rustup.rs) (the Docker image builds with 1.97). On Windows rustup also asks for the Visual Studio C++ build tools.
 - Node.js 20.19+ (22 LTS recommended)
 - Nothing extra for AI: without a server AI, **Geo AI runs Qwen in the browser** (see below). Optionally an Ollama server (`OLLAMA_URL`) for server-side answers and automatic narratives.
 
@@ -66,21 +64,36 @@ Open `http://localhost:5173` and sign in with the account you just created.
 
 ### Install & Run (step-by-step)
 
-#### 1) Backend
+#### 1) Server
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
+cargo run -p soilboring-server --bin soilboring -- serve     # http://localhost:8000
 ```
+
+For production use the release build (`cargo build --release -p soilboring-server --bin soilboring`, binary in `target/release/soilboring`). The server reads its settings from environment variables; restart it after a code change (`cargo run` rebuilds only what changed).
+
+Command line (`soilboring <command>`; `cargo run -p soilboring-server --bin soilboring -- <command>` from a checkout):
+
+| Command | What it does |
+| --- | --- |
+| `serve` (default) | Serves the API on `HOST`:`PORT`, and the web UI when `FRONTEND_DIST` points at a built `frontend/dist`. Stops cleanly on Ctrl+C or SIGTERM. |
+| `create-user EMAIL [--role ROLE]` | Creates an account (role `admin`, `manager`, `general`, `lab` or `finance`; default `general`) and asks for the password twice. |
+| `list-users` | Lists the accounts with their roles. |
+| `seed-demo [-n COUNT] [--seed SEED] [--force]` | Writes synthetic demo logs (default 123, seed 42). Refuses to overwrite existing logs without `--force`. |
+| `print-config` | Prints the resolved data folder, storage mode and UI folder as JSON. |
+| `healthcheck` | Requests `http://127.0.0.1:$PORT/api/health` with a 3 s timeout and exits 0 when it answers 200, else 1 (used by the Docker health check). |
+
+The commands use the same settings as the server (`DATA_DIR` or `DATABASE_URL`), so run them with the environment of the deployment they should change.
 
 Environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `HOST`, `PORT` | `0.0.0.0`, `8000` | Address and port the server listens on. |
 | `DATA_DIR` | `data/` | Where `reports.csv` and `users.json` live (file mode). |
-| `DATABASE_URL` | – | Postgres connection string (e.g. a free Neon database). When set, the logs, users and token secret are stored in the table `soilboring_documents` instead of files. Needed on hosts without a persistent disk, such as Render's free plan. |
+| `DATABASE_URL` | – | Postgres connection string (e.g. a free Neon database; `POSTGRES_URL` is read when it is unset). When set, the logs, users and token secret are stored in the table `soilboring_documents` instead of files. Needed on hosts without a persistent disk, such as Render's free plan. The connection uses TLS whenever the database server offers it (Neon requires it), with the certificate and host name verified. |
+| `DB_POOL_SIZE` | `5` | Maximum number of Postgres connections per server process. |
+| `FRONTEND_DIST` | – | Folder of the built UI (`frontend/dist`); when set, the server also serves the UI with its security and cache headers (Docker does this). |
 | `AUTH_TOKEN_SECRET` | auto-generated | Signing secret for login tokens (min. 16 chars). If unset, a random secret is generated once and stored in `DATA_DIR/.token_secret`. **Set it explicitly in production.** Known weak values such as `change-me-please` are refused. |
 | `AUTH_TOKEN_TTL` | `28800` | Token lifetime in seconds (8 h). |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | – | If both are set and no users exist yet, the first admin is created at startup. |
@@ -93,9 +106,9 @@ Environment variables:
 | `OLLAMA_API_KEY` | – | Bearer token for hosted/proxied Ollama endpoints. |
 | `ORG_NAME` | – | Organisation name shown in the title bar and login page and used in AGS4 exports (e.g. `PT Geoteknik Nusantara`). |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Time zone for "today", report timestamps and the last-7/30-days views. |
-| `LOG_LEVEL` | `INFO` | Python log level. |
+| `LOG_LEVEL` | `INFO` | Log level: `error`, `warn` (or `warning`), `info`, `debug`, `trace`, or a filter such as `soilboring_server=debug`. Logs go to stderr. |
 
-> **File mode: run a single Uvicorn worker.** Files are guarded by locks inside one process. With `DATABASE_URL` the data, the sign-in lockout and the locks live in Postgres, so several workers or serverless instances are fine (only the AI narrative cache stays per process).
+> **File mode: run a single server process.** Files are guarded by locks inside one process (it uses all CPU cores by itself). With `DATABASE_URL` the data, the sign-in lockout and the locks live in Postgres, so several processes or serverless instances are fine (only the AI narrative cache stays per process).
 
 #### 2) Frontend
 
@@ -105,7 +118,7 @@ npm install
 npm run dev    # http://localhost:5173
 ```
 
-In development Vite proxies `/api/*` to `http://localhost:8000` (change with `VITE_BACKEND_URL`; `dev.sh`/`dev.ps1` set it from `BACKEND_PORT`), so no `.env` is needed. Set `VITE_API_URL` only when the API lives on a different host, e.g. `VITE_API_URL=http://192.168.1.20:8000` (and add the UI origin to `CORS_ORIGINS`).
+In development Vite proxies `/api/*` to `http://localhost:8000` (change with `VITE_BACKEND_URL`; `dev.sh`/`dev.ps1` set it from `BACKEND_PORT`), so no `.env` is needed. `dev.sh`/`dev.ps1` build the server with `cargo build`, then start it with `cargo run` next to the Vite dev server. Set `VITE_API_URL` only when the API lives on a different host, e.g. `VITE_API_URL=http://192.168.1.20:8000` (and add the UI origin to `CORS_ORIGINS`).
 
 Both dev servers bind to `0.0.0.0` by default so they are reachable on your LAN. Override with `BACKEND_HOST/BACKEND_PORT` or `FRONTEND_HOST/FRONTEND_PORT` if needed.
 
@@ -119,9 +132,11 @@ Both dev servers bind to `0.0.0.0` by default so they are reachable on your LAN.
 - Users live in `data/users.json` (never committed to git). Manage them in the **Users** tab (admins) or with the CLI:
 
   ```bash
-  python -m backend.app.manage create-user someone@example.com --role general
-  python -m backend.app.manage list-users
+  soilboring create-user someone@example.com --role general
+  soilboring list-users
   ```
+
+  (From a checkout: `cargo run -p soilboring-server --bin soilboring -- list-users`.)
 
 - Passwords are stored as salted PBKDF2-HMAC-SHA256 (600k iterations). Entries from older versions (`sha256$...` or plain text in a hand-edited file) still work and are upgraded automatically on the next successful login.
 - Minimum password length is 8. After 5 failed sign-ins for an email, further attempts are blocked for 15 minutes.
@@ -236,6 +251,15 @@ The app is installable ("Add to home screen") and keeps its own files in the bro
 - **Sign-in lockout:** 5 failed attempts per email in 15 minutes. The counter is stored with the data (file or database), so it holds across several app instances.
 - **Activity log:** admins see every change (logs, depth data, photos, accounts) in the *Activity* tab; other users see the history of a borehole. The newest 5000 events are kept; passwords and codes are never logged.
 
+### Server security
+
+- The server is written in Rust: safe Rust has no out-of-bounds memory access (indexing is bounds-checked), no use after free and no data races. The server crate forbids `unsafe` code (`unsafe_code = "forbid"` in `server/Cargo.toml`); its dependencies are widely used crates pinned in `Cargo.lock`.
+- TLS (Postgres, SMTP, the AI server) uses rustls with built-in root certificates; there is no OpenSSL.
+- Request bodies are limited to 16 MB; SQL is always parameterised; document and file names are checked so they cannot leave the data folder; tokens and codes are compared in constant time; passwords are hashed with PBKDF2-HMAC-SHA256 (600,000 iterations).
+- Responses carry `X-Content-Type-Options`, `Referrer-Policy`, `Cache-Control: no-store` for the API, and for the UI a Content-Security-Policy, `X-Frame-Options: DENY` and cross-origin isolation (COOP/COEP). CORS only allows the origins listed in `CORS_ORIGINS`.
+- The Docker image runs as an unprivileged user (uid 10001) and contains only the binary and the built UI on top of `debian:bookworm-slim`.
+- CI runs `clippy` with warnings as errors, `cargo audit` against the RustSec advisory database and `npm audit` for the UI packages on every push and pull request; `Cargo.lock` and `package-lock.json` pin every dependency.
+
 ### Android app
 
 The Android app (`android/`, Kotlin, Android 8.0 or newer) opens https://soilboring.vercel.app in a WebView and adds what a browser tab does poorly in the field:
@@ -266,7 +290,7 @@ Geo AI works on every deployment, also without any AI server or key: the browser
 
 ### AGS4 export
 
-Choose a project in the **Project** filter of the Boreholes page and pick **Export → AGS4 for the chosen project** (or call `GET /api/export/ags?project=<name>`). The file follows AGS4 edition 4.1.1, the ground-investigation data format read by gINT, HoleBASE, OpenGround and similar tools, and passes the official AGS4 checker ([python-ags4](https://pypi.org/project/python-ags4/), used in the tests).
+Choose a project in the **Project** filter of the Boreholes page and pick **Export → AGS4 for the chosen project** (or call `GET /api/export/ags?project=<name>`). The file follows AGS4 edition 4.1.1, the ground-investigation data format read by gINT, HoleBASE, OpenGround and similar tools, and passes the official AGS4 checker ([python-ags4](https://pypi.org/project/python-ags4/)). The tests read every export back with the AGS4 rules and compare it byte for byte with reference exports that passed that checker (`server/tests/ags_diff.rs`).
 
 | App field | AGS4 |
 | --- | --- |
@@ -292,36 +316,39 @@ Depth groups are only written for boreholes that have depth data; nothing is inv
 ### Project Structure
 
 ```
-backend/
-  app/
-    auth.py            # users, password hashing, tokens, login throttle, 2FA, recovery codes
-    details.py         # depth data (strata, SPT, samples, core runs) and photos
-    audit.py           # activity log
-    mailer.py          # optional password-reset email (SMTP)
-    analytics.py       # dashboard/summary stats, AI context, narrative cache
-    models.py          # request validation
-    ollama_client.py
-    storage.py         # locked, atomic CSV storage
-    manage.py          # admin CLI
-    ags.py             # AGS4 export
-    config.py          # ORG_NAME, APP_TIMEZONE
-    docstore.py        # file or Postgres (DATABASE_URL) storage
-    entities.py        # definitions of the business records (served at /api/schemas)
-    records.py         # validation, totals, numbering, references, files, permissions
-    client_reports.py  # report templates, versions, report content, client portal data
-    seals.py           # SHA-256 integrity seal and the public verify view
-    data_checks.py     # data checks page
-    engineering.py     # bearing capacity, pile capacity, settlement, liquefaction
-    analysis_runner.py # runs an analysis from borehole and lab data
-    eng_wall.py        # retaining wall stability (Rankine/Coulomb, Mononobe-Okabe)
-    eng_slope.py       # slope stability (infinite slope, Bishop grid search)
-    calcbase.py        # shape of worksheet results (values, tables, charts, notes)
-    sheets.py, sheets_field.py, sheets_lab.py  # worksheet definitions: fields, standards, examples
-    calc_field.py, calc_lab.py, cpt_calc.py    # worksheet and CPT calculations
-    seismic.py         # site class and design spectrum (SNI 1726:2019)
-    geo.py             # UTM conversion and KML files
-    routers/           # auth, users, reports, boreholes, ai, summaries, dashboard, export, records, worksheets
-  tests/               # pytest suite
+server/                # Rust crate soilboring-server (library + binary soilboring); see server/ARCHITECTURE.md
+  src/
+    main.rs, cli.rs    # binary: serve, create-user, list-users, seed-demo, print-config, healthcheck
+    app.rs             # routes, security headers, CORS, body limit, the built UI, startup
+    auth.rs            # users, password hashing, tokens, login throttle, 2FA, recovery codes
+    details.rs         # depth data (strata, SPT, samples, core runs) and photos
+    audit.rs           # activity log
+    mailer.rs          # optional password-reset email (SMTP)
+    analytics.rs       # dashboard/summary stats, AI context, narrative cache
+    validate.rs, models.rs  # request validation
+    ollama_client.rs
+    storage.rs         # locked, atomic CSV storage
+    ags.rs, ags_import.rs   # AGS4 export and import
+    config.rs          # ORG_NAME, APP_TIMEZONE and other settings
+    docstore.rs        # file or Postgres (DATABASE_URL) storage
+    entities.rs, fields.rs  # business record definitions (from data/entities.json)
+    records.rs         # validation, totals, numbering, references, files, permissions
+    client_reports.rs  # report templates, versions, report content, client portal data
+    seals.rs           # SHA-256 integrity seal and the public verify view
+    data_checks.rs     # data checks page
+    eng/               # bearing capacity, pile capacity, settlement, liquefaction, retaining walls, slopes
+    analysis_runner.rs # runs an analysis from borehole and lab data
+    calcbase.rs        # shape of worksheet results (values, tables, charts, notes)
+    sheets.rs          # worksheet catalogue (from data/sheets.json)
+    calc/              # worksheet, laboratory and CPT calculations
+    seismic.rs         # site class and design spectrum (SNI 1726:2019)
+    geo.rs             # UTM conversion and KML files
+    erp_*.rs           # operations, laboratory quality, work coordination, commercial ERP
+    seed_demo.rs       # synthetic demo logs
+    routers/           # one module per API area
+  data/                # entities.json, sheets.json, disposable_domains.txt (compiled in)
+  tests/               # API tests (tests/api), calculation and differential tests, fixtures
+api/index.rs           # the Vercel function (the same server, Rust runtime)
 frontend/
   src/
     App.tsx            # side menu / bottom bar, pages
@@ -346,12 +373,13 @@ android/
   app/src/main/java/.../MainActivity.kt  # WebView app: camera, GPS, downloads, printing
   release-notes.md     # notes of the next release
 scripts/
-  seed_demo_data.py    # synthetic demo logs
+  docker-entrypoint.sh # container start: fixes ./data ownership when started as root, drops to the app user
 archive/               # original templates and spec (not used at runtime)
 data/                  # runtime data; contents are git-ignored
-Dockerfile             # single-service image (UI + API), used by Render
+Cargo.toml, Cargo.lock # workspace: the server crate and the Vercel function
+Dockerfile             # single-service image (UI + API), used by Docker Compose and Render
 render.yaml            # Render blueprint
-pyproject.toml, vercel.json  # Vercel deployment
+vercel.json, .vercelignore  # Vercel deployment
 ```
 
 ---
@@ -359,12 +387,17 @@ pyproject.toml, vercel.json  # Vercel deployment
 ### Tests & CI
 
 ```bash
-pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-python -m pytest backend/tests -q
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace                                  # unit, differential and API tests (file mode)
+TEST_DATABASE_URL=postgresql://user:pass@localhost:5432/scratch \
+  cargo test -p soilboring-server --test api            # API tests in Postgres mode
 cd frontend && npm ci && npx tsc -b && npm run build
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: backend tests on Python 3.10 and 3.11, the same tests against Postgres, the frontend build with `npm audit`, and a build plus smoke test of all Docker images.
+The API tests (`server/tests/api`) call the server in process and check paths, status codes, JSON and the exact error texts the UI translates. In Postgres mode they **empty the database before every test**: point `TEST_DATABASE_URL` at a scratch database only. `server/tests/README.md` explains the harness.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: the frontend type check and build; `cargo fmt`, `clippy` with warnings as errors and all tests; the API tests against a Postgres service; a build and smoke test of the Docker images (health check, non-root user); and a security job with `cargo audit` (RustSec advisories for every locked crate) and `npm audit --omit=dev --audit-level=high` (fails on high or critical advisories in the UI's packages).
 
 ---
 
@@ -379,15 +412,17 @@ docker compose build
 docker compose up -d
 ```
 
-`docker compose` refuses to start without `AUTH_TOKEN_SECRET`. Generate one with `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`. Remove `ADMIN_PASSWORD` from `.env` after the first start.
+`docker compose` refuses to start without `AUTH_TOKEN_SECRET`. Generate one with `openssl rand -base64 48`. Remove `ADMIN_PASSWORD` from `.env` after the first start.
 
 Other settings: `AUTH_TOKEN_TTL`, `HTTP_PORT` (default 80), `OLLAMA_URL`, `OLLAMA_MODEL`, `OLLAMA_API_KEY`. The Docker UI always talks to its own origin (`/api` is proxied by nginx).
 
-Manage users inside the stack as the app user, e.g. `docker compose exec -u app backend python -m backend.app.manage create-user you@example.com --role admin`.
+Manage users inside the stack as the app user, e.g. `docker compose exec -u app backend soilboring create-user you@example.com --role admin` (or `soilboring list-users`, `soilboring seed-demo`).
+
+The root `Dockerfile` builds one image in three stages: Node builds `frontend/dist`, Rust builds `soilboring` (release profile, `--locked`), and a `debian:bookworm-slim` runtime holds only the binary, the UI and an unprivileged user `app` (uid 10001), with `DATA_DIR=/app/data` and `FRONTEND_DIST=/app/ui`. It listens on `$PORT` (default 8000), and its `HEALTHCHECK` runs `soilboring healthcheck`, so the image needs no curl. Run on its own (`docker run -p 8000:8000 ...`) it serves the UI and the API on one port.
 
 Notes:
 
-- Data persistence: `./data` on the host is bind-mounted at `/app/data`. The backend runs as an unprivileged user; on start the container fixes the ownership of `./data` for it.
+- Data persistence: `./data` on the host is bind-mounted at `/app/data`. The server runs as the unprivileged user `app`; Compose starts the container as root only so the entrypoint can fix the ownership of `./data`, then it drops to `app` before starting the server.
 - Ollama on the host: the default `OLLAMA_URL` is `http://host.docker.internal:11434/api/chat` (works on Linux too thanks to `extra_hosts`). For a containerized Ollama, add an `ollama` service and point `OLLAMA_URL` at `http://ollama:11434/api/chat`, with a volume for the models.
 - The nginx proxy allows AI requests up to 180 s. Both services have health checks (backend: `/api/health`, frontend: the start page).
 - Terminate TLS in front of this stack (reverse proxy or load balancer); the app itself speaks plain HTTP.
@@ -396,14 +431,14 @@ Notes:
 
 ### Deploy on Vercel (free) with a Neon database
 
-Vercel's Hobby plan and Neon's free Postgres need no credit card, and both accept "Sign in with GitHub". `pyproject.toml` and `vercel.json` hold the whole setup: Vercel builds the UI (`frontend/dist`) and runs the FastAPI app as one function, which serves the API and the UI from the same address.
+Vercel's Hobby plan and Neon's free Postgres need no credit card, and both accept "Sign in with GitHub". `vercel.json`, the root `Cargo.toml` and `api/index.rs` hold the whole setup: Vercel builds the UI (`frontend/dist`) and serves it as static files, and runs the Rust server as one function (Vercel's Rust runtime) for everything under `/api`, so UI and API share one address.
 
 1. **Vercel:** Add New → Project → import this repository; keep the detected settings.
 2. **Database:** in the Vercel project open *Storage* → *Create* → **Neon** (free) and connect it with the prefix `DATABASE`; Vercel then sets `DATABASE_URL` itself. Or create a Neon project yourself and add its connection string as `DATABASE_URL`.
 3. Optionally add `ORG_NAME`, `APP_TIMEZONE`, `ADMIN_EMAIL` under *Environment Variables*. Then deploy.
 4. Open the site: as long as no account exists, the sign-in page offers **Create admin account**. Do this right after the first deploy (or set `ADMIN_EMAIL`, so only that address can be used).
 
-Without `DATABASE_URL` the app still starts, but keeps its data in `/tmp`, which Vercel wipes regularly. The app page, `sw.js` and the manifest are served with an ETag taken from their content, so every deployment reaches the browsers (asset files are cached for a year under hashed names). `vercel.json` places the function in `cle1` (Ohio), next to Neon's AWS US East 2; pick the matching Vercel region if your database lives elsewhere. Every push to `main` redeploys.
+Without `DATABASE_URL` the app still starts, but keeps its data in `/tmp`, which Vercel wipes regularly. `vercel.json` gives the UI the same security headers as the server; the app page, `sw.js` and the manifest are revalidated on every visit (`no-cache`), so every deployment reaches the browsers, and asset files are cached for a year under hashed names. `vercel.json` places the function in `cle1` (Ohio), next to Neon's AWS US East 2; pick the matching Vercel region if your database lives elsewhere. Every push to `main` redeploys.
 
 ### Backups and uptime
 
@@ -428,7 +463,7 @@ Render's web service has no persistent disk and Neon's free Postgres keeps the d
 
 Notes: the free service sleeps after 15 minutes without visitors, and the first request then takes about a minute. Every push to `main` redeploys. To move to a VPS later (Docker Compose, Coolify, Dokploy …) keep `DATABASE_URL`, or export the logs as CSV first.
 
-To try the database mode locally: `DATABASE_URL=postgresql://user:pass@localhost:5432/db uvicorn backend.app.main:app` (the table is created automatically).
+To try the database mode locally: `DATABASE_URL=postgresql://user:pass@localhost:5432/db cargo run -p soilboring-server --bin soilboring` (the table is created automatically).
 
 ---
 
@@ -440,13 +475,14 @@ To try the database mode locally: `DATABASE_URL=postgresql://user:pass@localhost
 4. `OLLAMA_URL` no longer has a localhost default; set it to turn AI on.
 5. Docker: the `./data` folder is re-owned by the container's app user on first start.
 6. Check that every entry in `data/users.json` has `"role": "admin"` or `"role": "general"`; an entry without a role is now a general user.
+7. From the Python server: nothing to migrate. The Rust server reads and writes the same files and the same database table, and existing passwords and sign-ins stay valid. `python -m backend.app.manage ...` is now `soilboring ...`, `scripts/seed_demo_data.py` is `soilboring seed-demo` (same logs for the same seed), and the backend image in Docker Compose is built from the root `Dockerfile`.
 
 ---
 
 ### Tips for New Users
 
-- Ensure the backend (`http://localhost:8000`) and frontend (`http://localhost:5173`) are both running.
-- If you see auth errors, verify your account exists (`python -m backend.app.manage list-users`).
+- Ensure the server (`http://localhost:8000`) and frontend (`http://localhost:5173`) are both running.
+- If you see auth errors, verify your account exists (`soilboring list-users`, or `cargo run -p soilboring-server --bin soilboring -- list-users` from a checkout).
 - To reset logs, delete `data/reports.csv`; it is recreated on the next save.
 
 ### Tips for Power Users
