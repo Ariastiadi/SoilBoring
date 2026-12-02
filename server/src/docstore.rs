@@ -276,8 +276,6 @@ pub fn path_for(name: &str) -> StoreResult<PathBuf> {
 /// Writes `content` to `path` atomically (never leaves a partial file). `private` files
 /// (users.json, the token secret) are 0600; others keep their permissions (new ones 0666 less umask).
 pub fn atomic_write_file(path: &Path, content: &str, private: bool) -> StoreResult<()> {
-    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-
     let parent = path
         .parent()
         .ok_or_else(|| StoreError::BadName(path.display().to_string()))?;
@@ -287,23 +285,17 @@ pub fn atomic_write_file(path: &Path, content: &str, private: bool) -> StoreResu
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     let tmp = parent.join(format!(".{file_name}.{}.tmp", crate::secrets::token_hex(6)));
-    let existing_mode = fs::metadata(path)
-        .ok()
-        .map(|m| m.permissions().mode() & 0o777);
+    let existing_mode = file_mode(path);
     let result = (|| -> StoreResult<()> {
-        let mut handle = fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .mode(0o666)
-            .open(&tmp)?;
+        let mut handle = create_new_file(&tmp)?;
         handle.write_all(content.as_bytes())?;
         handle.flush()?;
         handle.sync_all()?;
         drop(handle);
         if private {
-            fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
+            set_mode(&tmp, 0o600)?;
         } else if let Some(mode) = existing_mode {
-            fs::set_permissions(&tmp, fs::Permissions::from_mode(mode))?;
+            set_mode(&tmp, mode)?;
         }
         match_owner(&tmp, path);
         fs::rename(&tmp, path)?;
@@ -315,8 +307,57 @@ pub fn atomic_write_file(path: &Path, content: &str, private: bool) -> StoreResu
     result
 }
 
+/// The permission bits of an existing file.
+#[cfg(unix)]
+fn file_mode(path: &Path) -> Option<u32> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::metadata(path)
+        .ok()
+        .map(|m| m.permissions().mode() & 0o777)
+}
+
+/// A new file (never an existing one), mode 0666 less umask.
+#[cfg(unix)]
+fn create_new_file(path: &Path) -> std::io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o666)
+        .open(path)
+}
+
+#[cfg(unix)]
+fn set_mode(path: &Path, mode: u32) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(mode))
+}
+
+// Windows (local development only) has no permission bits: the data folder's access list applies.
+#[cfg(not(unix))]
+fn file_mode(_path: &Path) -> Option<u32> {
+    None
+}
+
+#[cfg(not(unix))]
+fn create_new_file(path: &Path) -> std::io::Result<fs::File> {
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+}
+
+#[cfg(not(unix))]
+fn set_mode(_path: &Path, _mode: u32) -> std::io::Result<()> {
+    Ok(())
+}
+
+#[cfg(not(unix))]
+fn match_owner(_tmp: &Path, _path: &Path) {}
+
 /// When running as root (e.g. the CLI in a container), give the new file to the owner of the
 /// data folder, so the unprivileged server can still read it.
+#[cfg(unix)]
 fn match_owner(tmp: &Path, path: &Path) {
     use std::os::unix::fs::MetadataExt;
     let Ok(me) = fs::metadata(tmp) else { return };

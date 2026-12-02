@@ -1,4 +1,5 @@
-# Start backend (Uvicorn, auto-reload) and frontend (Vite) together for development on Windows.
+# Start the Rust server (cargo run) and the frontend (Vite) together for development on Windows.
+# Vite reloads the UI on every change; after a server change, stop with Ctrl+C and start again.
 #   pwsh ./dev.ps1
 #   pwsh ./dev.ps1 -BackendPort 9000 -FrontendPort 5180
 # The same environment variables as dev.sh also work: BACKEND_PORT, FRONTEND_PORT,
@@ -20,21 +21,23 @@ $FrontendHost = if ($env:FRONTEND_HOST) { $env:FRONTEND_HOST } else { '0.0.0.0' 
 # The Vite dev server forwards /api to the backend; keep it in sync with the backend port.
 if (-not $env:VITE_BACKEND_URL) { $env:VITE_BACKEND_URL = "http://127.0.0.1:$BackendPort" }
 
-# Prefer the project's virtual environment when there is one.
-$venvPython = Join-Path $root '.venv\Scripts\python.exe'
-$python = if (Test-Path $venvPython) { $venvPython } else { 'python' }
-
-function Install-BackendDeps {
-  # Windows PowerShell 5.1 turns a native command's stderr into a terminating error when
-  # $ErrorActionPreference is 'Stop', so check the exit code with errors relaxed.
+function Build-Backend {
+  if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+    throw 'cargo is required to run the server: install Rust from https://rustup.rs'
+  }
+  Write-Host 'Building the server (cargo build)...'
+  # Windows PowerShell 5.1 turns a native command's stderr (cargo's progress output) into a
+  # terminating error when $ErrorActionPreference is 'Stop', so check the exit code instead.
   $ErrorActionPreference = 'Continue'
-  & $python -c "import fastapi, uvicorn" 2>$null | Out-Null
-  $ok = ($LASTEXITCODE -eq 0)
+  Push-Location $root
+  try {
+    & cargo build --package soilboring-server --bin soilboring
+    $ok = ($LASTEXITCODE -eq 0)
+  } finally {
+    Pop-Location
+  }
   $ErrorActionPreference = 'Stop'
-  if ($ok) { return }
-  Write-Host 'Installing backend dependencies...'
-  & $python -m pip install -r (Join-Path $root 'backend/requirements.txt')
-  if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
+  if (-not $ok) { throw 'cargo build failed' }
 }
 
 function Install-FrontendDeps {
@@ -50,7 +53,7 @@ function Install-FrontendDeps {
 }
 
 function Stop-Tree($proc) {
-  # npm/vite and uvicorn --reload start child processes; /T stops the whole tree.
+  # npm/vite and cargo run start child processes; /T stops the whole tree.
   if ($proc -and -not $proc.HasExited) {
     $ErrorActionPreference = 'Continue'
     & taskkill.exe /PID $proc.Id /T /F 2>$null | Out-Null
@@ -58,13 +61,16 @@ function Stop-Tree($proc) {
 }
 
 if (-not $SkipInstall) {
-  Install-BackendDeps
   Install-FrontendDeps
 }
+Build-Backend
 
-Write-Host ("Starting backend (Uvicorn) on http://{0}:{1} ..." -f $BackendHost, $BackendPort)
-$backendArgs = @('-m', 'uvicorn', 'backend.app.main:app', '--reload', '--host', "$BackendHost", '--port', "$BackendPort")
-$backendProc = Start-Process -FilePath $python -ArgumentList $backendArgs -WorkingDirectory $root -PassThru -NoNewWindow
+Write-Host ("Starting backend (Rust server) on http://{0}:{1} ..." -f $BackendHost, $BackendPort)
+# The server reads HOST and PORT; the child process inherits them.
+$env:HOST = "$BackendHost"
+$env:PORT = "$BackendPort"
+$backendArgs = @('run', '--quiet', '--package', 'soilboring-server', '--bin', 'soilboring', '--', 'serve')
+$backendProc = Start-Process -FilePath 'cargo' -ArgumentList $backendArgs -WorkingDirectory $root -PassThru -NoNewWindow
 
 Write-Host ("Starting frontend (Vite) on http://{0}:{1} (API proxied to {2}) ..." -f $FrontendHost, $FrontendPort, $env:VITE_BACKEND_URL)
 $viteCmd = Join-Path $frontendDir 'node_modules\.bin\vite.cmd'
