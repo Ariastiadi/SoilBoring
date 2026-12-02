@@ -260,8 +260,21 @@ fn rust_matches_python() {
     let mut failures: Vec<String> = Vec::new();
     for (i, case) in cases.iter().enumerate() {
         let name = case["fn"].as_str().unwrap_or("");
-        let got = run(name, &case["input"]);
-        let outcome = match (case.get("ok"), case.get("error"), case.get("crash"), &got) {
+        let mut got = run(name, &case["input"]);
+        let mut ok = case.get("ok").cloned();
+        // A quote dated with an impossible day ("2026-02-30") is valid 30 days from the real
+        // today, which was the day the fixture was recorded: that date is not comparable.
+        let bad_day = case["input"]["today"]
+            .as_str()
+            .is_some_and(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").is_err());
+        if name == "quotation_from_pbd" && bad_day {
+            for v in [ok.as_mut(), got.as_mut().ok()].into_iter().flatten() {
+                if let Some(m) = v.as_object_mut() {
+                    m.remove("valid_until");
+                }
+            }
+        }
+        let outcome = match (ok.as_ref(), case.get("error"), case.get("crash"), &got) {
             (Some(want), _, _, Ok(have)) => compare(want, have, "result"),
             (_, Some(want), _, Err(AppError::Invalid(have))) if want.as_str() == Some(have) => {
                 Ok(())

@@ -726,3 +726,11 @@ td.bad { color: var(--bad, #b42318); }
   .recent-table td:nth-child(3) { grid-column: 1 / -1; }
   .recent-table td[data-label]::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--ink-2); }
 }
+
+/* Printing a page of the app itself (lab summary, reports): the content only, without the menus. */
+@media print {
+  .shell > .sidebar, .bottom-nav, .page-head .actions, .main > .toolbar, .page > .toolbar { display: none !important; }
+  .shell { display: block !important; }
+  .shell > .main { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  body { background: #fff !important; }
+}

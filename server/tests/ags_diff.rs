@@ -123,7 +123,21 @@ fn import_plans_are_identical() {
                     ("plan", &full, &expected["plan"]),
                     ("public", &public, &expected["public"]),
                 ] {
-                    let want = want.as_str().unwrap_or("");
+                    // The fixture was recorded on one day; a log without a start date gets the
+                    // import day, so that day is today's date here.
+                    let want = match recorded_day(
+                        want.as_str().unwrap_or(""),
+                        case["text"].as_str().unwrap_or(""),
+                    ) {
+                        Some(day) => want.as_str().unwrap_or("").replace(
+                            &day,
+                            &soilboring_server::config::local_today()
+                                .format("%Y-%m-%d")
+                                .to_string(),
+                        ),
+                        None => want.as_str().unwrap_or("").to_string(),
+                    };
+                    let want = want.as_str();
                     if got != want {
                         let at = got
                             .bytes()
@@ -258,4 +272,14 @@ fn csv_matches_python() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The day the import fixture was recorded: the date given to logs without a start date that
+/// does not come from the file itself.
+fn recorded_day(plan: &str, file: &str) -> Option<String> {
+    let marker = "No start date (LOCA_STAR); {date} is used.\",\"params\":{\"date\":\"";
+    plan.match_indices(marker)
+        .filter_map(|(at, _)| plan.get(at + marker.len()..at + marker.len() + 10))
+        .find(|day| !file.contains(day) && !file.contains(&day.replace('-', "/")))
+        .map(str::to_string)
 }
