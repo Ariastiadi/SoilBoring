@@ -16,7 +16,7 @@ import { PrintSheet } from './Business'
 import './ClientReports.css'
 
 // ---------------------------------------------------------------------------
-// Types of the report content (built by the server, see client_reports.py)
+// Types of the report content (built by the server, see server/src/client_reports.rs)
 // ---------------------------------------------------------------------------
 
 export type Section = { key: string, title: string, source: string, text: string, include?: boolean }

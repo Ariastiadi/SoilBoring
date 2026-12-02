@@ -1,0 +1,6153 @@
+{
+ "world": {
+  "reports": [
+   {
+    "BoreholeID": "BH-A",
+    "ProjectName": "P",
+    "SiteName": "S",
+    "Latitude": "",
+    "Longitude": "",
+    "GroundElevation_mRL": "",
+    "StartDate": "2026-10-01",
+    "EndDate": "",
+    "DrillingMethod": "",
+    "DrillRig": "",
+    "CoreSize": "",
+    "BoreholeDiameter_mm": "",
+    "TargetDepth_m": "",
+    "FinalDepth_m": "12",
+    "CasingInstalled_mm": "",
+    "GroundwaterDepth_m": "1.0",
+    "GroundwaterEncountered": "true",
+    "SoilDescription": "",
+    "USCS_Class": "",
+    "Avg_SPT_N60": "",
+    "Contractor": "",
+    "LoggingGeologist": "",
+    "Remarks": "",
+    "SubmittedBy": ""
+   },
+   {
+    "BoreholeID": "BH-S1",
+    "ProjectName": "P",
+    "SiteName": "S",
+    "Latitude": "",
+    "Longitude": "",
+    "GroundElevation_mRL": "",
+    "StartDate": "2026-10-01",
+    "EndDate": "",
+    "DrillingMethod": "",
+    "DrillRig": "",
+    "CoreSize": "",
+    "BoreholeDiameter_mm": "",
+    "TargetDepth_m": "",
+    "FinalDepth_m": "30",
+    "CasingInstalled_mm": "",
+    "GroundwaterDepth_m": "2",
+    "GroundwaterEncountered": "true",
+    "SoilDescription": "",
+    "USCS_Class": "",
+    "Avg_SPT_N60": "",
+    "Contractor": "",
+    "LoggingGeologist": "",
+    "Remarks": "",
+    "SubmittedBy": ""
+   },
+   {
+    "BoreholeID": "BH-DRY",
+    "ProjectName": "P",
+    "SiteName": "S",
+    "Latitude": "",
+    "Longitude": "",
+    "GroundElevation_mRL": "",
+    "StartDate": "2026-10-01",
+    "EndDate": "",
+    "DrillingMethod": "",
+    "DrillRig": "",
+    "CoreSize": "",
+    "BoreholeDiameter_mm": "abc",
+    "TargetDepth_m": "",
+    "FinalDepth_m": "12",
+    "CasingInstalled_mm": "",
+    "GroundwaterDepth_m": "",
+    "GroundwaterEncountered": "false",
+    "SoilDescription": "",
+    "USCS_Class": "",
+    "Avg_SPT_N60": "",
+    "Contractor": "",
+    "LoggingGeologist": "",
+    "Remarks": "",
+    "SubmittedBy": ""
+   },
+   {
+    "BoreholeID": "BH-EMPTY",
+    "ProjectName": "P",
+    "SiteName": "S",
+    "Latitude": "",
+    "Longitude": "",
+    "GroundElevation_mRL": "",
+    "StartDate": "2026-10-01",
+    "EndDate": "",
+    "DrillingMethod": "",
+    "DrillRig": "",
+    "CoreSize": "",
+    "BoreholeDiameter_mm": "",
+    "TargetDepth_m": "",
+    "FinalDepth_m": "12",
+    "CasingInstalled_mm": "",
+    "GroundwaterDepth_m": "1.0",
+    "GroundwaterEncountered": "true",
+    "SoilDescription": "",
+    "USCS_Class": "",
+    "Avg_SPT_N60": "",
+    "Contractor": "",
+    "LoggingGeologist": "",
+    "Remarks": "",
+    "SubmittedBy": ""
+   }
+  ],
+  "details": {
+   "BH-A": {
+    "layers": [
+     {
+      "top": 0.0,
+      "base": 4.0,
+      "uscs": "CL",
+      "description": ""
+     },
+     {
+      "top": 4.0,
+      "base": 12.0,
+      "uscs": "SP",
+      "description": ""
+     }
+    ],
+    "spt": [
+     {
+      "depth": 2.0,
+      "seat": 2,
+      "inc1": 2,
+      "inc2": 2,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 4,
+      "reported": "N=4"
+     },
+     {
+      "depth": 4.0,
+      "seat": 2,
+      "inc1": 3,
+      "inc2": 3,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 6,
+      "reported": "N=6"
+     },
+     {
+      "depth": 6.0,
+      "seat": 2,
+      "inc1": 4,
+      "inc2": 4,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 8,
+      "reported": "N=8"
+     },
+     {
+      "depth": 8.0,
+      "seat": 2,
+      "inc1": 5,
+      "inc2": 5,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 10,
+      "reported": "N=10"
+     },
+     {
+      "depth": 10.0,
+      "seat": 2,
+      "inc1": 12,
+      "inc2": 13,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 25,
+      "reported": "N=25"
+     },
+     {
+      "depth": 12.0,
+      "seat": 2,
+      "inc1": 20,
+      "inc2": 20,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 40,
+      "reported": "N=40"
+     }
+    ],
+    "samples": [],
+    "core": [],
+    "photos": []
+   },
+   "BH-S1": {
+    "layers": [
+     {
+      "top": 0.0,
+      "base": 6.0,
+      "uscs": "CH",
+      "description": "Lempung"
+     },
+     {
+      "top": 6.0,
+      "base": 30.0,
+      "uscs": "SM",
+      "description": "Pasir"
+     }
+    ],
+    "spt": [
+     {
+      "depth": 3.0,
+      "seat": 2,
+      "inc1": 3,
+      "inc2": 4,
+      "penetration_mm": null,
+      "n": 7,
+      "reported": "N=7"
+     },
+     {
+      "depth": 10.0,
+      "seat": 8,
+      "inc1": 10,
+      "inc2": 12,
+      "penetration_mm": null,
+      "n": 22,
+      "reported": "N=22"
+     },
+     {
+      "depth": 27.0,
+      "seat": 20,
+      "inc1": 50,
+      "inc2": null,
+      "penetration_mm": 100,
+      "n": 50,
+      "reported": "50/100mm"
+     }
+    ],
+    "samples": [],
+    "core": [],
+    "photos": []
+   },
+   "BH-DRY": {
+    "layers": [
+     {
+      "top": 0.0,
+      "base": 4.0,
+      "uscs": "CL",
+      "description": ""
+     },
+     {
+      "top": 4.0,
+      "base": 12.0,
+      "uscs": "SP",
+      "description": ""
+     }
+    ],
+    "spt": [
+     {
+      "depth": 2.0,
+      "seat": 2,
+      "inc1": 2,
+      "inc2": 2,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 4,
+      "reported": "N=4"
+     },
+     {
+      "depth": 4.0,
+      "seat": 2,
+      "inc1": 3,
+      "inc2": 3,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 6,
+      "reported": "N=6"
+     },
+     {
+      "depth": 6.0,
+      "seat": 2,
+      "inc1": 4,
+      "inc2": 4,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 8,
+      "reported": "N=8"
+     },
+     {
+      "depth": 8.0,
+      "seat": 2,
+      "inc1": 5,
+      "inc2": 5,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 10,
+      "reported": "N=10"
+     },
+     {
+      "depth": 10.0,
+      "seat": 2,
+      "inc1": 12,
+      "inc2": 13,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 25,
+      "reported": "N=25"
+     },
+     {
+      "depth": 12.0,
+      "seat": 2,
+      "inc1": 20,
+      "inc2": 20,
+      "penetration_mm": null,
+      "remarks": "",
+      "n": 40,
+      "reported": "N=40"
+     }
+    ],
+    "samples": [],
+    "core": [],
+    "photos": []
+   }
+  },
+  "lab": [
+   {
+    "id": "l1",
+    "borehole_id": "bh-a",
+    "sample_ref": "D-1",
+    "depth_top": 6,
+    "test_type": "grain_size",
+    "status": "done",
+    "results": {
+     "sand": 95,
+     "silt": 3,
+     "clay": 2,
+     "fines": 5.0
+    }
+   },
+   {
+    "id": "l2",
+    "borehole_id": "BH-A",
+    "sample_ref": "D-2",
+    "depth_top": 2.5,
+    "test_type": "atterberg",
+    "status": "done",
+    "results": {
+     "pi": 18
+    }
+   },
+   {
+    "id": "l3",
+    "borehole_id": "BH-A",
+    "sample_ref": "D-3",
+    "depth_top": 3,
+    "test_type": "density",
+    "status": "done",
+    "results": {
+     "gamma_bulk": 17.6
+    }
+   },
+   {
+    "id": "l4",
+    "borehole_id": "BH-A",
+    "sample_ref": "D-4",
+    "depth_top": 8,
+    "test_type": "moisture",
+    "status": "done",
+    "results": {
+     "gamma_bulk": 19
+    }
+   },
+   {
+    "id": "l5",
+    "borehole_id": "BH-A",
+    "sample_ref": "D-5",
+    "depth_top": 5,
+    "test_type": "chemistry",
+    "status": "done",
+    "results": {
+     "exposure": "S2",
+     "steel": "aggressive"
+    }
+   },
+   {
+    "id": "l6",
+    "borehole_id": "BH-A",
+    "sample_ref": "D-6",
+    "depth_top": 9,
+    "test_type": "density",
+    "status": "requested",
+    "results": {
+     "gamma_bulk": 25
+    }
+   }
+  ]
+ },
+ "cases": [
+  {
+   "kind": "bearing",
+   "inputs": {
+    "B": 2,
+    "L": 2,
+    "Df": 1,
+    "c": 10,
+    "phi_deg": 28,
+    "gamma": 18
+   },
+   "result": {
+    "method": "General bearing capacity equation (Meyerhof/Vesic form): Vesic Ngamma, De Beer shape factors, Hansen depth factors",
+    "factors": {
+     "Nc": 25.803,
+     "Nq": 14.72,
+     "Ngamma": 16.717,
+     "shape": {
+      "sc": 1.57,
+      "sq": 1.532,
+      "sgamma": 0.6
+     },
+     "depth": {
+      "dc": 1.161,
+      "dq": 1.15,
+      "dgamma": 1.0,
+      "k": 0.5
+     }
+    },
+    "q_overburden": 18.0,
+    "gamma_eff": 18.0,
+    "terms": {
+     "cohesion": 470.3,
+     "overburden": 466.6,
+     "self_weight": 180.5
+    },
+    "qu": 1117.4,
+    "q_allow": 372.5,
+    "q_net_allow": 366.5,
+    "units": {
+     "stress": "kPa",
+     "unit_weight": "kN/m3",
+     "length": "m"
+    },
+    "inputs": {
+     "B": 2.0,
+     "L": 2.0,
+     "footing": "square",
+     "Df": 1.0,
+     "c": 10.0,
+     "phi_deg": 28.0,
+     "gamma": 18.0,
+     "gamma_sat": 19.0,
+     "gw_depth": null,
+     "fs": 3.0
+    },
+    "notes": [
+     "c-phi soil: check drained and undrained conditions separately.",
+     "Vertical centric load on level ground assumed; no inclination, eccentricity, base or slope factors.",
+     "Settlement is not checked; allowable pressure may be limited by settlement.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "summary": "q_allow = 372.5 kPa (qu = 1117.4 kPa)"
+   }
+  },
+  {
+   "kind": "bearing",
+   "inputs": {
+    "B": "2",
+    "L": "0",
+    "Df": "1,5",
+    "c": "0",
+    "phi_deg": "30",
+    "gamma": "18",
+    "gamma_sat": "19",
+    "gw_depth": "1",
+    "fs": "3"
+   },
+   "result": {
+    "method": "General bearing capacity equation (Meyerhof/Vesic form): Vesic Ngamma, De Beer shape factors, Hansen depth factors",
+    "factors": {
+     "Nc": 30.14,
+     "Nq": 18.401,
+     "Ngamma": 22.402,
+     "shape": {
+      "sc": 1.0,
+      "sq": 1.0,
+      "sgamma": 1.0
+     },
+     "depth": {
+      "dc": 1.229,
+      "dq": 1.217,
+      "dgamma": 1.0,
+      "k": 0.75
+     }
+    },
+    "q_overburden": 22.6,
+    "gamma_eff": 9.19,
+    "terms": {
+     "cohesion": 0.0,
+     "overburden": 505.8,
+     "self_weight": 205.9
+    },
+    "qu": 711.7,
+    "q_allow": 237.2,
+    "q_net_allow": 229.7,
+    "units": {
+     "stress": "kPa",
+     "unit_weight": "kN/m3",
+     "length": "m"
+    },
+    "inputs": {
+     "B": 2.0,
+     "L": null,
+     "footing": "strip",
+     "Df": 1.5,
+     "c": 0.0,
+     "phi_deg": 30.0,
+     "gamma": 18.0,
+     "gamma_sat": 19.0,
+     "gw_depth": 1.0,
+     "fs": 3.0
+    },
+    "notes": [
+     "Groundwater within depth Df + B: effective unit weight reduced.",
+     "Vertical centric load on level ground assumed; no inclination, eccentricity, base or slope factors.",
+     "Settlement is not checked; allowable pressure may be limited by settlement.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "summary": "q_allow = 237.2 kPa (qu = 711.7 kPa)"
+   }
+  },
+  {
+   "kind": "bearing",
+   "inputs": {
+    "L": "x"
+   },
+   "error": "L must be a number"
+  },
+  {
+   "kind": "bearing",
+   "inputs": {
+    "L": true,
+    "B": 2
+   },
+   "error": "L must be a number"
+  },
+  {
+   "kind": "bearing",
+   "inputs": {},
+   "error": "B is required"
+  },
+  {
+   "kind": "bearing",
+   "inputs": {
+    "B": 2,
+    "L": 1
+   },
+   "error": "L must be at least B (B is the shorter side)"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "diameter": 0.4,
+    "length": 10,
+    "pile_type": "bored"
+   },
+   "result": {
+    "method": "Decourt (1982, 1996) SPT method",
+    "tip": {
+     "depth": 10.0,
+     "uscs": "SP",
+     "soil_class": "sand",
+     "N_values": [
+      25.0
+     ],
+     "Np": 25.0,
+     "K": 400.0,
+     "alpha": 0.5,
+     "qp": 5000.0,
+     "area": 0.12566,
+     "Qp": 628.3
+    },
+    "shaft": {
+     "perimeter": 1.2566,
+     "n_bar_mean": 7.0,
+     "slices": [
+      {
+       "top": 0.0,
+       "base": 1.0,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 4.0,
+       "beta": 0.8,
+       "qs": 18.7,
+       "Qs": 23.5
+      },
+      {
+       "top": 1.0,
+       "base": 2.0,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 4.0,
+       "beta": 0.8,
+       "qs": 18.7,
+       "Qs": 23.5
+      },
+      {
+       "top": 2.0,
+       "base": 3.0,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 4.0,
+       "beta": 0.8,
+       "qs": 18.7,
+       "Qs": 23.5
+      },
+      {
+       "top": 3.0,
+       "base": 4.0,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 6.0,
+       "beta": 0.8,
+       "qs": 24.0,
+       "Qs": 30.2
+      },
+      {
+       "top": 4.0,
+       "base": 5.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 6.0,
+       "beta": 0.5,
+       "qs": 15.0,
+       "Qs": 18.8
+      },
+      {
+       "top": 5.0,
+       "base": 6.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 8.0,
+       "beta": 0.5,
+       "qs": 18.3,
+       "Qs": 23.0
+      },
+      {
+       "top": 6.0,
+       "base": 7.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 8.0,
+       "beta": 0.5,
+       "qs": 18.3,
+       "Qs": 23.0
+      },
+      {
+       "top": 7.0,
+       "base": 8.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 10.0,
+       "beta": 0.5,
+       "qs": 21.7,
+       "Qs": 27.2
+      },
+      {
+       "top": 8.0,
+       "base": 9.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 10.0,
+       "beta": 0.5,
+       "qs": 21.7,
+       "Qs": 27.2
+      },
+      {
+       "top": 9.0,
+       "base": 10.0,
+       "uscs": "SP",
+       "soil_class": "sand",
+       "n_bar": 10.0,
+       "beta": 0.5,
+       "qs": 21.7,
+       "Qs": 27.2
+      }
+     ],
+     "Qs": 247.1
+    },
+    "Qp": 628.3,
+    "Qs": 247.1,
+    "Qult": 875.5,
+    "Qallow": 350.2,
+    "units": {
+     "stress": "kPa",
+     "force": "kN",
+     "length": "m"
+    },
+    "notes": [
+     "Shaft N values limited to 3 <= N <= 50; SPTs used for the tip are excluded from the shaft.",
+     "Shaft computed in 1 m slices from the ground surface; slice N is the mean of SPTs in the slice, else the nearest SPT.",
+     "Negative skin friction, group effects, uplift and settlement are not considered.",
+     "Structural capacity of the pile section must be checked separately.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer.",
+     "Laboratory chemistry: sulfate exposure class S2 for concrete piles: Type V cement, w/cm ≤ 0.45, f'c ≥ 31 MPa (ACI 318-19 / SNI 2847:2019).",
+     "Laboratory chemistry: the ground is aggressive to steel; allow for corrosion of steel piles (FHWA-NHI-16-009, AASHTO LRFD 10.7.5)."
+    ],
+    "inputs": {
+     "diameter": 0.4,
+     "length": 10.0,
+     "pile_type": "bored",
+     "fs_shaft": 2.5,
+     "fs_tip": 2.5,
+     "n_spt": 6
+    },
+    "profile": [
+     {
+      "length": 2.0,
+      "Qp": 51.3,
+      "Qs": 46.9,
+      "Qult": 98.2,
+      "Qallow": 39.3
+     },
+     {
+      "length": 3.0,
+      "Qp": 51.3,
+      "Qs": 70.4,
+      "Qult": 121.6,
+      "Qallow": 48.7
+     },
+     {
+      "length": 4.0,
+      "Qp": 150.8,
+      "Qs": 93.8,
+      "Qult": 244.6,
+      "Qallow": 97.9
+     },
+     {
+      "length": 5.0,
+      "Qp": 150.8,
+      "Qs": 108.5,
+      "Qult": 259.3,
+      "Qallow": 103.7
+     },
+     {
+      "length": 6.0,
+      "Qp": 201.1,
+      "Qs": 138.2,
+      "Qult": 339.3,
+      "Qallow": 135.7
+     },
+     {
+      "length": 7.0,
+      "Qp": 201.1,
+      "Qs": 157.1,
+      "Qult": 358.1,
+      "Qallow": 143.3
+     },
+     {
+      "length": 8.0,
+      "Qp": 251.3,
+      "Qs": 188.5,
+      "Qult": 439.8,
+      "Qallow": 175.9
+     },
+     {
+      "length": 9.0,
+      "Qp": 251.3,
+      "Qs": 211.5,
+      "Qult": 462.9,
+      "Qallow": 185.1
+     },
+     {
+      "length": 10.0,
+      "Qp": 628.3,
+      "Qs": 247.1,
+      "Qult": 875.5,
+      "Qallow": 350.2
+     },
+     {
+      "length": 11.0,
+      "Qp": 628.3,
+      "Qs": 274.4,
+      "Qult": 902.7,
+      "Qallow": 361.1
+     },
+     {
+      "length": 12.0,
+      "Qp": 1005.3,
+      "Qs": 395.8,
+      "Qult": 1401.2,
+      "Qallow": 560.5
+     }
+    ],
+    "summary": "Q_allow = 350.2 kN, L = 10.0 m"
+   }
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": " bh-a ",
+    "diameter": "0.6",
+    "length": "20",
+    "pile_type": "driven",
+    "fs_shaft": "3"
+   },
+   "error": "pile tip is below the deepest SPT"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "diameter": 0.4,
+    "length": 1.5
+   },
+   "result": {
+    "method": "Decourt (1982, 1996) SPT method",
+    "tip": {
+     "depth": 1.5,
+     "uscs": "CL",
+     "soil_class": "clay",
+     "N_values": [
+      4.0
+     ],
+     "Np": 4.0,
+     "K": 120.0,
+     "alpha": 1.0,
+     "qp": 480.0,
+     "area": 0.12566,
+     "Qp": 60.3
+    },
+    "shaft": {
+     "perimeter": 1.2566,
+     "n_bar_mean": 4.0,
+     "slices": [
+      {
+       "top": 0.0,
+       "base": 1.0,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 4.0,
+       "beta": 1.0,
+       "qs": 23.3,
+       "Qs": 29.3
+      },
+      {
+       "top": 1.0,
+       "base": 1.5,
+       "uscs": "CL",
+       "soil_class": "clay",
+       "n_bar": 4.0,
+       "beta": 1.0,
+       "qs": 23.3,
+       "Qs": 14.7
+      }
+     ],
+     "Qs": 44.0
+    },
+    "Qp": 60.3,
+    "Qs": 44.0,
+    "Qult": 104.3,
+    "Qallow": 41.7,
+    "units": {
+     "stress": "kPa",
+     "force": "kN",
+     "length": "m"
+    },
+    "notes": [
+     "No SPT within one diameter of the tip; nearest SPT used for Np.",
+     "No SPT along the shaft outside the tip zone; tip-zone SPTs used for the shaft.",
+     "Shaft N values limited to 3 <= N <= 50; SPTs used for the tip are excluded from the shaft.",
+     "Shaft computed in 1 m slices from the ground surface; slice N is the mean of SPTs in the slice, else the nearest SPT.",
+     "Negative skin friction, group effects, uplift and settlement are not considered.",
+     "Structural capacity of the pile section must be checked separately.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer.",
+     "Laboratory chemistry: sulfate exposure class S2 for concrete piles: Type V cement, w/cm ≤ 0.45, f'c ≥ 31 MPa (ACI 318-19 / SNI 2847:2019).",
+     "Laboratory chemistry: the ground is aggressive to steel; allow for corrosion of steel piles (FHWA-NHI-16-009, AASHTO LRFD 10.7.5)."
+    ],
+    "inputs": {
+     "diameter": 0.4,
+     "length": 1.5,
+     "pile_type": "driven",
+     "fs_shaft": 2.5,
+     "fs_tip": 2.5,
+     "n_spt": 6
+    },
+    "profile": [
+     {
+      "length": 2.0,
+      "Qp": 60.3,
+      "Qs": 58.6,
+      "Qult": 119.0,
+      "Qallow": 47.6
+     },
+     {
+      "length": 3.0,
+      "Qp": 60.3,
+      "Qs": 88.0,
+      "Qult": 148.3,
+      "Qallow": 59.3
+     },
+     {
+      "length": 4.0,
+      "Qp": 301.6,
+      "Qs": 117.3,
+      "Qult": 418.9,
+      "Qallow": 167.6
+     },
+     {
+      "length": 5.0,
+      "Qp": 301.6,
+      "Qs": 146.6,
+      "Qult": 448.2,
+      "Qallow": 179.3
+     },
+     {
+      "length": 6.0,
+      "Qp": 402.1,
+      "Qs": 201.1,
+      "Qult": 603.2,
+      "Qallow": 241.3
+     },
+     {
+      "length": 7.0,
+      "Qp": 402.1,
+      "Qs": 238.8,
+      "Qult": 640.9,
+      "Qallow": 256.4
+     },
+     {
+      "length": 8.0,
+      "Qp": 502.7,
+      "Qs": 301.6,
+      "Qult": 804.2,
+      "Qallow": 321.7
+     },
+     {
+      "length": 9.0,
+      "Qp": 502.7,
+      "Qs": 347.7,
+      "Qult": 850.3,
+      "Qallow": 340.1
+     },
+     {
+      "length": 10.0,
+      "Qp": 1256.6,
+      "Qs": 418.9,
+      "Qult": 1675.5,
+      "Qallow": 670.2
+     },
+     {
+      "length": 11.0,
+      "Qp": 1256.6,
+      "Qs": 473.3,
+      "Qult": 1730.0,
+      "Qallow": 692.0
+     },
+     {
+      "length": 12.0,
+      "Qp": 2010.6,
+      "Qs": 716.3,
+      "Qult": 2726.9,
+      "Qallow": 1090.8
+     }
+    ],
+    "summary": "Q_allow = 41.7 kN, L = 1.5 m"
+   }
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "NOPE",
+    "diameter": 0.4,
+    "length": 5
+   },
+   "error": "Report not found"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "",
+    "diameter": 0.4,
+    "length": 5
+   },
+   "error": "Choose a borehole"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-EMPTY",
+    "diameter": 0.4,
+    "length": 5
+   },
+   "error": "This borehole needs strata and SPT data first"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "length": 5
+   },
+   "error": "diameter is required"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "diameter": 0.4
+   },
+   "error": "length is required"
+  },
+  {
+   "kind": "pile",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "diameter": 0.4,
+    "length": 5,
+    "pile_type": "screw"
+   },
+   "error": "pile_type must be 'driven' or 'bored'"
+  },
+  {
+   "kind": "settlement",
+   "inputs": {
+    "B": 2,
+    "L": 2,
+    "Df": 1.5,
+    "q": 100,
+    "gw_depth": 1.5,
+    "layers": [
+     {
+      "top": 0,
+      "base": 1.5,
+      "gamma": 18,
+      "Cc": 0,
+      "e0": 0.6
+     },
+     {
+      "top": 1.5,
+      "base": 8,
+      "gamma": 17,
+      "gamma_sat": 18,
+      "Cc": 0.35,
+      "Cr": 0.05,
+      "e0": 1.1,
+      "sigma_p": 60,
+      "uscs": "CH"
+     }
+    ]
+   },
+   "result": {
+    "method": "1D consolidation (Terzaghi; Cc/Cr e-log p) with 2:1 stress distribution",
+    "sublayers": [
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 1.5,
+      "base": 2.429,
+      "thickness": 0.929,
+      "mid_depth": 1.964,
+      "sigma_v0_eff": 30.8,
+      "delta_sigma": 65.9,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 38.5
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 2.429,
+      "base": 3.357,
+      "thickness": 0.929,
+      "mid_depth": 2.893,
+      "sigma_v0_eff": 38.4,
+      "delta_sigma": 34.7,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 17.6
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 3.357,
+      "base": 4.286,
+      "thickness": 0.929,
+      "mid_depth": 3.821,
+      "sigma_v0_eff": 46.0,
+      "delta_sigma": 21.4,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 10.4
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 4.286,
+      "base": 5.214,
+      "thickness": 0.929,
+      "mid_depth": 4.75,
+      "sigma_v0_eff": 53.6,
+      "delta_sigma": 14.5,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 9.6
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 5.214,
+      "base": 6.143,
+      "thickness": 0.929,
+      "mid_depth": 5.679,
+      "sigma_v0_eff": 61.2,
+      "delta_sigma": 10.5,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 10.6
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 6.143,
+      "base": 7.071,
+      "thickness": 0.929,
+      "mid_depth": 6.607,
+      "sigma_v0_eff": 68.8,
+      "delta_sigma": 7.9,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 7.3
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 7.071,
+      "base": 8.0,
+      "thickness": 0.929,
+      "mid_depth": 7.536,
+      "sigma_v0_eff": 76.4,
+      "delta_sigma": 6.2,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 5.2
+     }
+    ],
+    "total_settlement_mm": 99.3,
+    "units": {
+     "stress": "kPa",
+     "settlement": "mm",
+     "length": "m"
+    },
+    "inputs": {
+     "q": 100.0,
+     "B": 2.0,
+     "L": 2.0,
+     "footing": "rectangular",
+     "Df": 1.5,
+     "gw_depth": 1.5,
+     "n_layers": 2
+    },
+    "notes": [
+     "Layer 1: sigma_p is below the in-situ effective stress; treated as normally consolidated.",
+     "Primary consolidation only; immediate and secondary compression are not included.",
+     "Stress increase by the approximate 2:1 method; footing assumed flexible.",
+     "Layers are split into sublayers of at most 1 m; stresses taken at sublayer mid-depth.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "summary": "Settlement = 99.3 mm"
+   }
+  },
+  {
+   "kind": "settlement",
+   "inputs": {
+    "B": "2",
+    "L": "",
+    "Df": "1.5",
+    "q": "100",
+    "gw_depth": "",
+    "layers": [
+     {
+      "top": 0,
+      "base": 1.5,
+      "gamma": 18,
+      "Cc": 0,
+      "e0": 0.6
+     },
+     {
+      "top": 1.5,
+      "base": 8,
+      "gamma": 17,
+      "gamma_sat": 18,
+      "Cc": 0.35,
+      "Cr": 0.05,
+      "e0": 1.1,
+      "sigma_p": 60,
+      "uscs": "CH"
+     }
+    ]
+   },
+   "result": {
+    "method": "1D consolidation (Terzaghi; Cc/Cr e-log p) with 2:1 stress distribution",
+    "sublayers": [
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 1.5,
+      "base": 2.429,
+      "thickness": 0.929,
+      "mid_depth": 1.964,
+      "sigma_v0_eff": 34.9,
+      "delta_sigma": 81.2,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 49.5
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 2.429,
+      "base": 3.357,
+      "thickness": 0.929,
+      "mid_depth": 2.893,
+      "sigma_v0_eff": 50.7,
+      "delta_sigma": 58.9,
+      "sigma_p": 60.0,
+      "state": "OC->NC",
+      "settlement_mm": 42.1
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 3.357,
+      "base": 4.286,
+      "thickness": 0.929,
+      "mid_depth": 3.821,
+      "sigma_v0_eff": 66.5,
+      "delta_sigma": 46.3,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 35.5
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 4.286,
+      "base": 5.214,
+      "thickness": 0.929,
+      "mid_depth": 4.75,
+      "sigma_v0_eff": 82.2,
+      "delta_sigma": 38.1,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 25.6
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 5.214,
+      "base": 6.143,
+      "thickness": 0.929,
+      "mid_depth": 5.679,
+      "sigma_v0_eff": 98.0,
+      "delta_sigma": 32.4,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 19.2
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 6.143,
+      "base": 7.071,
+      "thickness": 0.929,
+      "mid_depth": 6.607,
+      "sigma_v0_eff": 113.8,
+      "delta_sigma": 28.1,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 14.8
+     },
+     {
+      "layer": 1,
+      "uscs": "CH",
+      "top": 7.071,
+      "base": 8.0,
+      "thickness": 0.929,
+      "mid_depth": 7.536,
+      "sigma_v0_eff": 129.6,
+      "delta_sigma": 24.9,
+      "sigma_p": null,
+      "state": "NC",
+      "settlement_mm": 11.8
+     }
+    ],
+    "total_settlement_mm": 198.6,
+    "units": {
+     "stress": "kPa",
+     "settlement": "mm",
+     "length": "m"
+    },
+    "inputs": {
+     "q": 100.0,
+     "B": 2.0,
+     "L": null,
+     "footing": "strip",
+     "Df": 1.5,
+     "gw_depth": null,
+     "n_layers": 2
+    },
+    "notes": [
+     "Layer 1: sigma_p is below the in-situ effective stress; treated as normally consolidated.",
+     "Primary consolidation only; immediate and secondary compression are not included.",
+     "Stress increase by the approximate 2:1 method; footing assumed flexible.",
+     "Layers are split into sublayers of at most 1 m; stresses taken at sublayer mid-depth.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "summary": "Settlement = 198.6 mm"
+   }
+  },
+  {
+   "kind": "settlement",
+   "inputs": {
+    "B": 2,
+    "q": 100,
+    "layers": []
+   },
+   "error": "Add at least one compressible layer"
+  },
+  {
+   "kind": "settlement",
+   "inputs": {
+    "B": 2,
+    "q": 100,
+    "layers": {
+     "a": 1
+    }
+   },
+   "error": "Add at least one compressible layer"
+  },
+  {
+   "kind": "settlement",
+   "inputs": {
+    "q": 100,
+    "layers": [
+     {
+      "top": 0,
+      "base": 1.5,
+      "gamma": 18,
+      "Cc": 0,
+      "e0": 0.6
+     },
+     {
+      "top": 1.5,
+      "base": 8,
+      "gamma": 17,
+      "gamma_sat": 18,
+      "Cc": 0.35,
+      "Cr": 0.05,
+      "e0": 1.1,
+      "sigma_p": 60,
+      "uscs": "CH"
+     }
+    ]
+   },
+   "error": "B is required"
+  },
+  {
+   "kind": "liquefaction",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "amax_g": 0.35,
+    "magnitude": 7.5
+   },
+   "result": {
+    "method": "Idriss & Boulanger (2014) SPT-based liquefaction triggering procedure",
+    "rows": [
+     {
+      "depth": 2.0,
+      "n": 4.0,
+      "uscs": "CL",
+      "sigma_v": 36.2,
+      "u": 9.8,
+      "sigma_v_eff": 26.4,
+      "CE": null,
+      "CB": null,
+      "CR": null,
+      "CS": null,
+      "N60": null,
+      "fines": null,
+      "delta_n1_60": null,
+      "CN": null,
+      "N1_60": null,
+      "N1_60cs": null,
+      "rd": null,
+      "CSR": null,
+      "CRR_7p5_1atm": null,
+      "MSF": null,
+      "K_sigma": null,
+      "CRR": null,
+      "FS": null,
+      "status": "not susceptible (clay-like behaviour)",
+      "remark": ""
+     },
+     {
+      "depth": 4.0,
+      "n": 6.0,
+      "uscs": "SP",
+      "sigma_v": 73.4,
+      "u": 29.4,
+      "sigma_v_eff": 44.0,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.85,
+      "CS": 1.0,
+      "N60": 5.1,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.602,
+      "N1_60": 8.2,
+      "N1_60cs": 8.2,
+      "rd": 0.972,
+      "CSR": 0.369,
+      "CRR_7p5_1atm": 0.106,
+      "MSF": 1.0,
+      "K_sigma": 1.072,
+      "CRR": 0.113,
+      "FS": 0.307,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 6.0,
+      "n": 8.0,
+      "uscs": "SP",
+      "sigma_v": 113.4,
+      "u": 49.1,
+      "sigma_v_eff": 64.3,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 7.6,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.28,
+      "N1_60": 9.7,
+      "N1_60cs": 9.7,
+      "rd": 0.949,
+      "CSR": 0.381,
+      "CRR_7p5_1atm": 0.116,
+      "MSF": 1.0,
+      "K_sigma": 1.041,
+      "CRR": 0.121,
+      "FS": 0.318,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 8.0,
+      "n": 10.0,
+      "uscs": "SP",
+      "sigma_v": 153.4,
+      "u": 68.7,
+      "sigma_v_eff": 84.7,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 9.5,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.101,
+      "N1_60": 10.5,
+      "N1_60cs": 10.5,
+      "rd": 0.924,
+      "CSR": 0.38,
+      "CRR_7p5_1atm": 0.121,
+      "MSF": 1.0,
+      "K_sigma": 1.017,
+      "CRR": 0.123,
+      "FS": 0.324,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 10.0,
+      "n": 25.0,
+      "uscs": "SP",
+      "sigma_v": 193.4,
+      "u": 88.3,
+      "sigma_v_eff": 105.1,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 25.0,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.985,
+      "N1_60": 24.6,
+      "N1_60cs": 24.6,
+      "rd": 0.896,
+      "CSR": 0.375,
+      "CRR_7p5_1atm": 0.282,
+      "MSF": 1.0,
+      "K_sigma": 0.994,
+      "CRR": 0.28,
+      "FS": 0.746,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 12.0,
+      "n": 40.0,
+      "uscs": "SP",
+      "sigma_v": 233.4,
+      "u": 107.9,
+      "sigma_v_eff": 125.5,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 40.0,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.935,
+      "N1_60": 37.4,
+      "N1_60cs": 37.4,
+      "rd": 0.867,
+      "CSR": 0.367,
+      "CRR_7p5_1atm": 1.938,
+      "MSF": 1.0,
+      "K_sigma": 0.936,
+      "CRR": 1.813,
+      "FS": 4.942,
+      "status": "not liquefiable",
+      "remark": ""
+     }
+    ],
+    "summary": "4 SPT liquefiable, shallowest at 4 m",
+    "units": {
+     "stress": "kPa",
+     "length": "m"
+    },
+    "inputs": {
+     "gw_depth": 1.0,
+     "amax_g": 0.35,
+     "magnitude": 7.5,
+     "energy_ratio": 60.0,
+     "borehole_diameter_mm": 100.0,
+     "rod_extra_m": 1.5,
+     "sampler_liners": false
+    },
+    "notes": [
+     "Sampler correction CS = 1.0 assumed; a sampler without liners may justify CS = 1.1-1.3 (1.0 is conservative).",
+     "Liquefiable layers found: assess settlement, lateral spreading and loss of pile/footing support.",
+     "Rod length taken as SPT depth + rod_extra_m for CR.",
+     "SPTs deeper than 20 m are not evaluated.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "details": {
+     "n_tests": 6,
+     "n_evaluated": 5,
+     "n_liquefiable": 4,
+     "n_marginal": 0,
+     "shallowest_liquefiable_depth": 4.0,
+     "min_fs": 0.307
+    }
+   }
+  },
+  {
+   "kind": "liquefaction",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "amax_g": "0.1",
+    "magnitude": "6.5",
+    "gw_depth": "3",
+    "borehole_diameter_mm": "150",
+    "energy_ratio": "72"
+   },
+   "result": {
+    "method": "Idriss & Boulanger (2014) SPT-based liquefaction triggering procedure",
+    "rows": [
+     {
+      "depth": 2.0,
+      "n": 4.0,
+      "uscs": "CL",
+      "sigma_v": 35.2,
+      "u": 0.0,
+      "sigma_v_eff": 35.2,
+      "CE": null,
+      "CB": null,
+      "CR": null,
+      "CS": null,
+      "N60": null,
+      "fines": null,
+      "delta_n1_60": null,
+      "CN": null,
+      "N1_60": null,
+      "N1_60cs": null,
+      "rd": null,
+      "CSR": null,
+      "CRR_7p5_1atm": null,
+      "MSF": null,
+      "K_sigma": null,
+      "CRR": null,
+      "FS": null,
+      "status": "above water table",
+      "remark": ""
+     },
+     {
+      "depth": 4.0,
+      "n": 6.0,
+      "uscs": "SP",
+      "sigma_v": 71.4,
+      "u": 9.8,
+      "sigma_v_eff": 61.6,
+      "CE": 1.2,
+      "CB": 1.05,
+      "CR": 0.85,
+      "CS": 1.0,
+      "N60": 6.4,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.322,
+      "N1_60": 8.5,
+      "N1_60cs": 8.5,
+      "rd": 0.95,
+      "CSR": 0.072,
+      "CRR_7p5_1atm": 0.108,
+      "MSF": 1.061,
+      "K_sigma": 1.043,
+      "CRR": 0.119,
+      "FS": 1.668,
+      "status": "not liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 6.0,
+      "n": 8.0,
+      "uscs": "SP",
+      "sigma_v": 111.4,
+      "u": 29.4,
+      "sigma_v_eff": 82.0,
+      "CE": 1.2,
+      "CB": 1.05,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 9.6,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.12,
+      "N1_60": 10.7,
+      "N1_60cs": 10.7,
+      "rd": 0.913,
+      "CSR": 0.081,
+      "CRR_7p5_1atm": 0.123,
+      "MSF": 1.077,
+      "K_sigma": 1.02,
+      "CRR": 0.135,
+      "FS": 1.678,
+      "status": "not liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 8.0,
+      "n": 10.0,
+      "uscs": "SP",
+      "sigma_v": 151.4,
+      "u": 49.1,
+      "sigma_v_eff": 102.3,
+      "CE": 1.2,
+      "CB": 1.05,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 12.0,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.995,
+      "N1_60": 11.9,
+      "N1_60cs": 11.9,
+      "rd": 0.873,
+      "CSR": 0.084,
+      "CRR_7p5_1atm": 0.132,
+      "MSF": 1.088,
+      "K_sigma": 0.999,
+      "CRR": 0.143,
+      "FS": 1.706,
+      "status": "not liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 10.0,
+      "n": 25.0,
+      "uscs": "SP",
+      "sigma_v": 191.4,
+      "u": 68.7,
+      "sigma_v_eff": 122.7,
+      "CE": 1.2,
+      "CB": 1.05,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 31.5,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.932,
+      "N1_60": 29.4,
+      "N1_60cs": 29.4,
+      "rd": 0.83,
+      "CSR": 0.084,
+      "CRR_7p5_1atm": 0.448,
+      "MSF": 1.361,
+      "K_sigma": 0.962,
+      "CRR": 0.586,
+      "FS": 6.963,
+      "status": "not liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 12.0,
+      "n": 40.0,
+      "uscs": "SP",
+      "sigma_v": 231.4,
+      "u": 88.3,
+      "sigma_v_eff": 143.1,
+      "CE": 1.2,
+      "CB": 1.05,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 50.4,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.913,
+      "N1_60": 46.0,
+      "N1_60cs": 46.0,
+      "rd": 0.787,
+      "CSR": 0.083,
+      "CRR_7p5_1atm": 2.0,
+      "MSF": null,
+      "K_sigma": null,
+      "CRR": 2.0,
+      "FS": 24.178,
+      "status": "not liquefiable",
+      "remark": "(N1)60cs >= 37.5: too dense to liquefy (CRR capped at 2.0)."
+     }
+    ],
+    "summary": "No liquefiable SPT",
+    "units": {
+     "stress": "kPa",
+     "length": "m"
+    },
+    "inputs": {
+     "gw_depth": 3.0,
+     "amax_g": 0.1,
+     "magnitude": 6.5,
+     "energy_ratio": 72.0,
+     "borehole_diameter_mm": 150.0,
+     "rod_extra_m": 1.5,
+     "sampler_liners": false
+    },
+    "notes": [
+     "Sampler correction CS = 1.0 assumed; a sampler without liners may justify CS = 1.1-1.3 (1.0 is conservative).",
+     "Rod length taken as SPT depth + rod_extra_m for CR.",
+     "SPTs deeper than 20 m are not evaluated.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "details": {
+     "n_tests": 6,
+     "n_evaluated": 5,
+     "n_liquefiable": 0,
+     "n_marginal": 0,
+     "shallowest_liquefiable_depth": null,
+     "min_fs": 1.668
+    }
+   }
+  },
+  {
+   "kind": "liquefaction",
+   "inputs": {
+    "borehole_id": "BH-DRY",
+    "amax_g": 0.35
+   },
+   "error": "Enter the groundwater depth"
+  },
+  {
+   "kind": "liquefaction",
+   "inputs": {
+    "borehole_id": "BH-DRY",
+    "amax_g": 0.35,
+    "gw_depth": 2
+   },
+   "result": {
+    "method": "Idriss & Boulanger (2014) SPT-based liquefaction triggering procedure",
+    "rows": [
+     {
+      "depth": 2.0,
+      "n": 4.0,
+      "uscs": "CL",
+      "sigma_v": 36.0,
+      "u": 0.0,
+      "sigma_v_eff": 36.0,
+      "CE": null,
+      "CB": null,
+      "CR": null,
+      "CS": null,
+      "N60": null,
+      "fines": null,
+      "delta_n1_60": null,
+      "CN": null,
+      "N1_60": null,
+      "N1_60cs": null,
+      "rd": null,
+      "CSR": null,
+      "CRR_7p5_1atm": null,
+      "MSF": null,
+      "K_sigma": null,
+      "CRR": null,
+      "FS": null,
+      "status": "not susceptible (clay-like behaviour)",
+      "remark": ""
+     },
+     {
+      "depth": 4.0,
+      "n": 6.0,
+      "uscs": "SP",
+      "sigma_v": 74.0,
+      "u": 19.6,
+      "sigma_v_eff": 54.4,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.85,
+      "CS": 1.0,
+      "N60": 5.1,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.432,
+      "N1_60": 7.3,
+      "N1_60cs": 7.3,
+      "rd": 0.972,
+      "CSR": 0.301,
+      "CRR_7p5_1atm": 0.1,
+      "MSF": 1.0,
+      "K_sigma": 1.052,
+      "CRR": 0.105,
+      "FS": 0.35,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 6.0,
+      "n": 8.0,
+      "uscs": "SP",
+      "sigma_v": 112.0,
+      "u": 39.2,
+      "sigma_v_eff": 72.8,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 7.6,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.201,
+      "N1_60": 9.1,
+      "N1_60cs": 9.1,
+      "rd": 0.949,
+      "CSR": 0.332,
+      "CRR_7p5_1atm": 0.112,
+      "MSF": 1.0,
+      "K_sigma": 1.03,
+      "CRR": 0.115,
+      "FS": 0.347,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 8.0,
+      "n": 10.0,
+      "uscs": "SP",
+      "sigma_v": 150.0,
+      "u": 58.9,
+      "sigma_v_eff": 91.1,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 0.95,
+      "CS": 1.0,
+      "N60": 9.5,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 1.059,
+      "N1_60": 10.1,
+      "N1_60cs": 10.1,
+      "rd": 0.924,
+      "CSR": 0.346,
+      "CRR_7p5_1atm": 0.118,
+      "MSF": 1.0,
+      "K_sigma": 1.01,
+      "CRR": 0.12,
+      "FS": 0.346,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 10.0,
+      "n": 25.0,
+      "uscs": "SP",
+      "sigma_v": 188.0,
+      "u": 78.5,
+      "sigma_v_eff": 109.5,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 25.0,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.969,
+      "N1_60": 24.2,
+      "N1_60cs": 24.2,
+      "rd": 0.896,
+      "CSR": 0.35,
+      "CRR_7p5_1atm": 0.273,
+      "MSF": 1.0,
+      "K_sigma": 0.988,
+      "CRR": 0.269,
+      "FS": 0.77,
+      "status": "liquefiable",
+      "remark": ""
+     },
+     {
+      "depth": 12.0,
+      "n": 40.0,
+      "uscs": "SP",
+      "sigma_v": 226.0,
+      "u": 98.1,
+      "sigma_v_eff": 127.9,
+      "CE": 1.0,
+      "CB": 1.0,
+      "CR": 1.0,
+      "CS": 1.0,
+      "N60": 40.0,
+      "fines": 5.0,
+      "delta_n1_60": 0.0,
+      "CN": 0.929,
+      "N1_60": 37.2,
+      "N1_60cs": 37.2,
+      "rd": 0.867,
+      "CSR": 0.349,
+      "CRR_7p5_1atm": 1.824,
+      "MSF": 1.0,
+      "K_sigma": 0.931,
+      "CRR": 1.697,
+      "FS": 4.869,
+      "status": "not liquefiable",
+      "remark": ""
+     }
+    ],
+    "summary": "4 SPT liquefiable, shallowest at 4 m",
+    "units": {
+     "stress": "kPa",
+     "length": "m"
+    },
+    "inputs": {
+     "gw_depth": 2.0,
+     "amax_g": 0.35,
+     "magnitude": 7.5,
+     "energy_ratio": 60.0,
+     "borehole_diameter_mm": 100.0,
+     "rod_extra_m": 1.5,
+     "sampler_liners": false
+    },
+    "notes": [
+     "Sampler correction CS = 1.0 assumed; a sampler without liners may justify CS = 1.1-1.3 (1.0 is conservative).",
+     "Fines content not given for some layers; default by USCS group used.",
+     "Liquefiable layers found: assess settlement, lateral spreading and loss of pile/footing support.",
+     "Rod length taken as SPT depth + rod_extra_m for CR.",
+     "SPTs deeper than 20 m are not evaluated.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "details": {
+     "n_tests": 6,
+     "n_evaluated": 5,
+     "n_liquefiable": 4,
+     "n_marginal": 0,
+     "shallowest_liquefiable_depth": 4.0,
+     "min_fs": 0.346
+    }
+   }
+  },
+  {
+   "kind": "liquefaction",
+   "inputs": {
+    "borehole_id": "BH-A"
+   },
+   "error": "amax_g is required"
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "1 2",
+    "Df_list": "1",
+    "c": 5,
+    "phi_deg": 30,
+    "gamma": 18,
+    "fs": 2.5
+   },
+   "result": {
+    "summary": "q_allow max = 447.8 kPa; FS = 2.5",
+    "values": [
+     {
+      "label": "Factor of safety",
+      "value": 2.5,
+      "unit": ""
+     },
+     {
+      "label": "L/B",
+      "value": 1.0,
+      "unit": ""
+     }
+    ],
+    "tables": [
+     {
+      "title": "q_allow (kPa)",
+      "columns": [
+       "Df (m) / B (m)",
+       "1",
+       "2"
+      ],
+      "rows": [
+       [
+        1.0,
+        444.4,
+        447.8
+       ]
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Allowable bearing pressure",
+      "x": {
+       "label": "Footing width B (m)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "q_allow (kPa)",
+       "log": false,
+       "reverse": false
+      },
+      "series": [
+       {
+        "name": "Df = 1 m",
+        "points": [
+         [
+          1.0,
+          444.4
+         ],
+         [
+          2.0,
+          447.8
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Factor of safety below 3: SNI 8460:2017 asks for FS ≥ 3 for shallow foundations.",
+     "Each cell is q_allow = qu / FS in kPa for that width (columns) and founding depth (rows).",
+     "L/B = 1 is a square footing; enter a large L/B (e.g. 100) for a strip footing.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Vesic bearing capacity factors with De Beer shape and Hansen depth factors"
+   }
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "1 1.5 2 2.5 3",
+    "Df_list": "1;1.5,2",
+    "LB": "1",
+    "c": "0",
+    "phi_deg": "30",
+    "gamma": "18",
+    "gamma_sat": "19",
+    "gw_depth": "1.2",
+    "fs": "3"
+   },
+   "result": {
+    "summary": "q_allow max = 402.1 kPa; FS = 3",
+    "values": [
+     {
+      "label": "Factor of safety",
+      "value": 3.0,
+      "unit": ""
+     },
+     {
+      "label": "L/B",
+      "value": 1.0,
+      "unit": ""
+     }
+    ],
+    "tables": [
+     {
+      "title": "q_allow (kPa)",
+      "columns": [
+       "Df (m) / B (m)",
+       "1",
+       "1.5",
+       "2",
+       "2.5",
+       "3"
+      ],
+      "rows": [
+       [
+        1.0,
+        249.0,
+        242.5,
+        244.4,
+        249.7,
+        256.6
+       ],
+       [
+        1.5,
+        323.1,
+        334.6,
+        327.9,
+        327.9,
+        331.4
+       ],
+       [
+        2.0,
+        390.2,
+        386.0,
+        402.1,
+        396.3,
+        395.8
+       ]
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Allowable bearing pressure",
+      "x": {
+       "label": "Footing width B (m)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "q_allow (kPa)",
+       "log": false,
+       "reverse": false
+      },
+      "series": [
+       {
+        "name": "Df = 1 m",
+        "points": [
+         [
+          1.0,
+          249.0
+         ],
+         [
+          1.5,
+          242.5
+         ],
+         [
+          2.0,
+          244.4
+         ],
+         [
+          2.5,
+          249.7
+         ],
+         [
+          3.0,
+          256.6
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "Df = 1.5 m",
+        "points": [
+         [
+          1.0,
+          323.1
+         ],
+         [
+          1.5,
+          334.6
+         ],
+         [
+          2.0,
+          327.9
+         ],
+         [
+          2.5,
+          327.9
+         ],
+         [
+          3.0,
+          331.4
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "Df = 2 m",
+        "points": [
+         [
+          1.0,
+          390.2
+         ],
+         [
+          1.5,
+          386.0
+         ],
+         [
+          2.0,
+          402.1
+         ],
+         [
+          2.5,
+          396.3
+         ],
+         [
+          3.0,
+          395.8
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Each cell is q_allow = qu / FS in kPa for that width (columns) and founding depth (rows).",
+     "L/B = 1 is a square footing; enter a large L/B (e.g. 100) for a strip footing.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Vesic bearing capacity factors with De Beer shape and Hansen depth factors"
+   }
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "1 2",
+    "Df_list": "1",
+    "LB": "100",
+    "phi_deg": 25
+   },
+   "result": {
+    "summary": "q_allow max = 139.2 kPa; FS = 3",
+    "values": [
+     {
+      "label": "Factor of safety",
+      "value": 3.0,
+      "unit": ""
+     },
+     {
+      "label": "L/B",
+      "value": 100.0,
+      "unit": ""
+     }
+    ],
+    "tables": [
+     {
+      "title": "q_allow (kPa)",
+      "columns": [
+       "Df (m) / B (m)",
+       "1",
+       "2"
+      ],
+      "rows": [
+       [
+        1.0,
+        116.5,
+        139.2
+       ]
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Allowable bearing pressure",
+      "x": {
+       "label": "Footing width B (m)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "q_allow (kPa)",
+       "log": false,
+       "reverse": false
+      },
+      "series": [
+       {
+        "name": "Df = 1 m",
+        "points": [
+         [
+          1.0,
+          116.5
+         ],
+         [
+          2.0,
+          139.2
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Each cell is q_allow = qu / FS in kPa for that width (columns) and founding depth (rows).",
+     "L/B = 1 is a square footing; enter a large L/B (e.g. 100) for a strip footing.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Vesic bearing capacity factors with De Beer shape and Hansen depth factors"
+   }
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "x"
+   },
+   "error": "Footing widths B: enter numbers separated by spaces"
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "1 2 3 4 5 6 7 8 9 10 11 12 13",
+    "Df_list": "1"
+   },
+   "error": "Footing widths B: enter 1 to 12 values"
+  },
+  {
+   "kind": "bearing_table",
+   "inputs": {
+    "B_list": "1",
+    "Df_list": ""
+   },
+   "error": "Founding depths Df: enter 1 to 12 values"
+  },
+  {
+   "kind": "site_class",
+   "inputs": {
+    "pga": 0.4,
+    "ss": 0.9,
+    "s1": 0.4,
+    "vs_layers": [
+     {
+      "top": 0,
+      "base": 30,
+      "vs": 250
+     }
+    ]
+   },
+   "result": {
+    "summary": "Site class = SD; SDS = 0.684 g; SD1 = 0.507 g; PGA_M = 0.48 g",
+    "values": [
+     {
+      "label": "Site class",
+      "value": "SD – Medium soil",
+      "unit": ""
+     },
+     {
+      "label": "Fa",
+      "value": 1.14,
+      "unit": ""
+     },
+     {
+      "label": "Fv",
+      "value": 1.9,
+      "unit": ""
+     },
+     {
+      "label": "FPGA",
+      "value": 1.2,
+      "unit": ""
+     },
+     {
+      "label": "SMS",
+      "value": 1.03,
+      "unit": "g"
+     },
+     {
+      "label": "SM1",
+      "value": 0.76,
+      "unit": "g"
+     },
+     {
+      "label": "SDS",
+      "value": 0.684,
+      "unit": "g"
+     },
+     {
+      "label": "SD1",
+      "value": 0.507,
+      "unit": "g"
+     },
+     {
+      "label": "PGA_M (amax)",
+      "value": 0.48,
+      "unit": "g"
+     },
+     {
+      "label": "T0",
+      "value": 0.148,
+      "unit": "s"
+     },
+     {
+      "label": "Ts",
+      "value": 0.741,
+      "unit": "s"
+     }
+    ],
+    "tables": [
+     {
+      "title": "Averages over 30 m",
+      "columns": [
+       "Parameter",
+       "Value",
+       "Unit",
+       "Data to depth (m)"
+      ],
+      "rows": [
+       [
+        "Vs30",
+        250.0,
+        "m/s",
+        30.0
+       ]
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Design response spectrum",
+      "x": {
+       "label": "Period T (s)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Sa (g)",
+       "log": false,
+       "reverse": false
+      },
+      "series": [
+       {
+        "name": "Sa",
+        "points": [
+         [
+          0.0,
+          0.2736
+         ],
+         [
+          0.02,
+          0.329
+         ],
+         [
+          0.04,
+          0.38441
+         ],
+         [
+          0.06,
+          0.43981
+         ],
+         [
+          0.08,
+          0.49522
+         ],
+         [
+          0.1,
+          0.55062
+         ],
+         [
+          0.12,
+          0.60602
+         ],
+         [
+          0.14,
+          0.66143
+         ],
+         [
+          0.16,
+          0.684
+         ],
+         [
+          0.18,
+          0.684
+         ],
+         [
+          0.2,
+          0.684
+         ],
+         [
+          0.22,
+          0.684
+         ],
+         [
+          0.24,
+          0.684
+         ],
+         [
+          0.26,
+          0.684
+         ],
+         [
+          0.28,
+          0.684
+         ],
+         [
+          0.3,
+          0.684
+         ],
+         [
+          0.32,
+          0.684
+         ],
+         [
+          0.34,
+          0.684
+         ],
+         [
+          0.36,
+          0.684
+         ],
+         [
+          0.38,
+          0.684
+         ],
+         [
+          0.4,
+          0.684
+         ],
+         [
+          0.42,
+          0.684
+         ],
+         [
+          0.44,
+          0.684
+         ],
+         [
+          0.46,
+          0.684
+         ],
+         [
+          0.48,
+          0.684
+         ],
+         [
+          0.5,
+          0.684
+         ],
+         [
+          0.52,
+          0.684
+         ],
+         [
+          0.54,
+          0.684
+         ],
+         [
+          0.56,
+          0.684
+         ],
+         [
+          0.58,
+          0.684
+         ],
+         [
+          0.6,
+          0.684
+         ],
+         [
+          0.62,
+          0.684
+         ],
+         [
+          0.64,
+          0.684
+         ],
+         [
+          0.66,
+          0.684
+         ],
+         [
+          0.68,
+          0.684
+         ],
+         [
+          0.7,
+          0.684
+         ],
+         [
+          0.72,
+          0.684
+         ],
+         [
+          0.74,
+          0.684
+         ],
+         [
+          0.76,
+          0.66667
+         ],
+         [
+          0.78,
+          0.64957
+         ],
+         [
+          0.8,
+          0.63333
+         ],
+         [
+          0.82,
+          0.61789
+         ],
+         [
+          0.84,
+          0.60317
+         ],
+         [
+          0.86,
+          0.58915
+         ],
+         [
+          0.88,
+          0.57576
+         ],
+         [
+          0.9,
+          0.56296
+         ],
+         [
+          0.92,
+          0.55072
+         ],
+         [
+          0.94,
+          0.53901
+         ],
+         [
+          0.96,
+          0.52778
+         ],
+         [
+          0.98,
+          0.51701
+         ],
+         [
+          1.0,
+          0.50667
+         ],
+         [
+          1.05,
+          0.48254
+         ],
+         [
+          1.1,
+          0.46061
+         ],
+         [
+          1.15,
+          0.44058
+         ],
+         [
+          1.2,
+          0.42222
+         ],
+         [
+          1.25,
+          0.40533
+         ],
+         [
+          1.3,
+          0.38974
+         ],
+         [
+          1.35,
+          0.37531
+         ],
+         [
+          1.4,
+          0.3619
+         ],
+         [
+          1.45,
+          0.34943
+         ],
+         [
+          1.5,
+          0.33778
+         ],
+         [
+          1.55,
+          0.32688
+         ],
+         [
+          1.6,
+          0.31667
+         ],
+         [
+          1.65,
+          0.30707
+         ],
+         [
+          1.7,
+          0.29804
+         ],
+         [
+          1.75,
+          0.28952
+         ],
+         [
+          1.8,
+          0.28148
+         ],
+         [
+          1.85,
+          0.27387
+         ],
+         [
+          1.9,
+          0.26667
+         ],
+         [
+          1.95,
+          0.25983
+         ],
+         [
+          2.0,
+          0.25333
+         ],
+         [
+          2.05,
+          0.24715
+         ],
+         [
+          2.1,
+          0.24127
+         ],
+         [
+          2.15,
+          0.23566
+         ],
+         [
+          2.2,
+          0.2303
+         ],
+         [
+          2.25,
+          0.22519
+         ],
+         [
+          2.3,
+          0.22029
+         ],
+         [
+          2.35,
+          0.2156
+         ],
+         [
+          2.4,
+          0.21111
+         ],
+         [
+          2.45,
+          0.2068
+         ],
+         [
+          2.5,
+          0.20267
+         ],
+         [
+          2.55,
+          0.19869
+         ],
+         [
+          2.6,
+          0.19487
+         ],
+         [
+          2.65,
+          0.19119
+         ],
+         [
+          2.7,
+          0.18765
+         ],
+         [
+          2.75,
+          0.18424
+         ],
+         [
+          2.8,
+          0.18095
+         ],
+         [
+          2.85,
+          0.17778
+         ],
+         [
+          2.9,
+          0.17471
+         ],
+         [
+          2.95,
+          0.17175
+         ],
+         [
+          3.0,
+          0.16889
+         ],
+         [
+          3.05,
+          0.16612
+         ],
+         [
+          3.1,
+          0.16344
+         ],
+         [
+          3.15,
+          0.16085
+         ],
+         [
+          3.2,
+          0.15833
+         ],
+         [
+          3.25,
+          0.1559
+         ],
+         [
+          3.3,
+          0.15354
+         ],
+         [
+          3.35,
+          0.15124
+         ],
+         [
+          3.4,
+          0.14902
+         ],
+         [
+          3.45,
+          0.14686
+         ],
+         [
+          3.5,
+          0.14476
+         ],
+         [
+          3.55,
+          0.14272
+         ],
+         [
+          3.6,
+          0.14074
+         ],
+         [
+          3.65,
+          0.13881
+         ],
+         [
+          3.7,
+          0.13694
+         ],
+         [
+          3.75,
+          0.13511
+         ],
+         [
+          3.8,
+          0.13333
+         ],
+         [
+          3.85,
+          0.1316
+         ],
+         [
+          3.9,
+          0.12991
+         ],
+         [
+          3.95,
+          0.12827
+         ],
+         [
+          4.0,
+          0.12667
+         ]
+        ],
+        "style": "line",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Averages over the top 30 m: Σd / Σ(d/x); the deepest value is extended to 30 m when the data stop short.",
+     "Fa, Fv and FPGA after SNI 1726:2019 with linear interpolation; PGA, Ss and S1 are bedrock (SB) values from the hazard map.",
+     "Site class SF (liquefiable, sensitive or very soft thick clay) needs a site-specific analysis; check it separately.",
+     "Use PGA_M as amax in the liquefaction analysis.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "SNI 1726:2019 site classification and design spectrum"
+   }
+  },
+  {
+   "kind": "site_class",
+   "inputs": {
+    "pga": "0.3",
+    "ss": "0.7",
+    "s1": "0.3",
+    "borehole_id": "BH-A"
+   },
+   "result": {
+    "summary": "Site class = SE; SDS = 0.644 g; SD1 = 0.56 g; PGA_M = 0.48 g",
+    "values": [
+     {
+      "label": "Site class",
+      "value": "SE – Soft soil",
+      "unit": ""
+     },
+     {
+      "label": "Fa",
+      "value": 1.38,
+      "unit": ""
+     },
+     {
+      "label": "Fv",
+      "value": 2.8,
+      "unit": ""
+     },
+     {
+      "label": "FPGA",
+      "value": 1.6,
+      "unit": ""
+     },
+     {
+      "label": "SMS",
+      "value": 0.966,
+      "unit": "g"
+     },
+     {
+      "label": "SM1",
+      "value": 0.84,
+      "unit": "g"
+     },
+     {
+      "label": "SDS",
+      "value": 0.644,
+      "unit": "g"
+     },
+     {
+      "label": "SD1",
+      "value": 0.56,
+      "unit": "g"
+     },
+     {
+      "label": "PGA_M (amax)",
+      "value": 0.48,
+      "unit": "g"
+     },
+     {
+      "label": "T0",
+      "value": 0.174,
+      "unit": "s"
+     },
+     {
+      "label": "Ts",
+      "value": 0.87,
+      "unit": "s"
+     }
+    ],
+    "tables": [
+     {
+      "title": "Averages over 30 m",
+      "columns": [
+       "Parameter",
+       "Value",
+       "Unit",
+       "Data to depth (m)"
+      ],
+      "rows": [
+       [
+        "N̄ (SPT)",
+        14.4,
+        "",
+        12.0
+       ]
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Design response spectrum",
+      "x": {
+       "label": "Period T (s)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Sa (g)",
+       "log": false,
+       "reverse": false
+      },
+      "series": [
+       {
+        "name": "Sa",
+        "points": [
+         [
+          0.0,
+          0.2576
+         ],
+         [
+          0.02,
+          0.30204
+         ],
+         [
+          0.04,
+          0.34647
+         ],
+         [
+          0.06,
+          0.39091
+         ],
+         [
+          0.08,
+          0.43534
+         ],
+         [
+          0.1,
+          0.47978
+         ],
+         [
+          0.12,
+          0.52422
+         ],
+         [
+          0.14,
+          0.56865
+         ],
+         [
+          0.16,
+          0.61309
+         ],
+         [
+          0.18,
+          0.644
+         ],
+         [
+          0.2,
+          0.644
+         ],
+         [
+          0.22,
+          0.644
+         ],
+         [
+          0.24,
+          0.644
+         ],
+         [
+          0.26,
+          0.644
+         ],
+         [
+          0.28,
+          0.644
+         ],
+         [
+          0.3,
+          0.644
+         ],
+         [
+          0.32,
+          0.644
+         ],
+         [
+          0.34,
+          0.644
+         ],
+         [
+          0.36,
+          0.644
+         ],
+         [
+          0.38,
+          0.644
+         ],
+         [
+          0.4,
+          0.644
+         ],
+         [
+          0.42,
+          0.644
+         ],
+         [
+          0.44,
+          0.644
+         ],
+         [
+          0.46,
+          0.644
+         ],
+         [
+          0.48,
+          0.644
+         ],
+         [
+          0.5,
+          0.644
+         ],
+         [
+          0.52,
+          0.644
+         ],
+         [
+          0.54,
+          0.644
+         ],
+         [
+          0.56,
+          0.644
+         ],
+         [
+          0.58,
+          0.644
+         ],
+         [
+          0.6,
+          0.644
+         ],
+         [
+          0.62,
+          0.644
+         ],
+         [
+          0.64,
+          0.644
+         ],
+         [
+          0.66,
+          0.644
+         ],
+         [
+          0.68,
+          0.644
+         ],
+         [
+          0.7,
+          0.644
+         ],
+         [
+          0.72,
+          0.644
+         ],
+         [
+          0.74,
+          0.644
+         ],
+         [
+          0.76,
+          0.644
+         ],
+         [
+          0.78,
+          0.644
+         ],
+         [
+          0.8,
+          0.644
+         ],
+         [
+          0.82,
+          0.644
+         ],
+         [
+          0.84,
+          0.644
+         ],
+         [
+          0.86,
+          0.644
+         ],
+         [
+          0.88,
+          0.63636
+         ],
+         [
+          0.9,
+          0.62222
+         ],
+         [
+          0.92,
+          0.6087
+         ],
+         [
+          0.94,
+          0.59574
+         ],
+         [
+          0.96,
+          0.58333
+         ],
+         [
+          0.98,
+          0.57143
+         ],
+         [
+          1.0,
+          0.56
+         ],
+         [
+          1.05,
+          0.53333
+         ],
+         [
+          1.1,
+          0.50909
+         ],
+         [
+          1.15,
+          0.48696
+         ],
+         [
+          1.2,
+          0.46667
+         ],
+         [
+          1.25,
+          0.448
+         ],
+         [
+          1.3,
+          0.43077
+         ],
+         [
+          1.35,
+          0.41481
+         ],
+         [
+          1.4,
+          0.4
+         ],
+         [
+          1.45,
+          0.38621
+         ],
+         [
+          1.5,
+          0.37333
+         ],
+         [
+          1.55,
+          0.36129
+         ],
+         [
+          1.6,
+          0.35
+         ],
+         [
+          1.65,
+          0.33939
+         ],
+         [
+          1.7,
+          0.32941
+         ],
+         [
+          1.75,
+          0.32
+         ],
+         [
+          1.8,
+          0.31111
+         ],
+         [
+          1.85,
+          0.3027
+         ],
+         [
+          1.9,
+          0.29474
+         ],
+         [
+          1.95,
+          0.28718
+         ],
+         [
+          2.0,
+          0.28
+         ],
+         [
+          2.05,
+          0.27317
+         ],
+         [
+          2.1,
+          0.26667
+         ],
+         [
+          2.15,
+          0.26047
+         ],
+         [
+          2.2,
+          0.25455
+         ],
+         [
+          2.25,
+          0.24889
+         ],
+         [
+          2.3,
+          0.24348
+         ],
+         [
+          2.35,
+          0.2383
+         ],
+         [
+          2.4,
+          0.23333
+         ],
+         [
+          2.45,
+          0.22857
+         ],
+         [
+          2.5,
+          0.224
+         ],
+         [
+          2.55,
+          0.21961
+         ],
+         [
+          2.6,
+          0.21538
+         ],
+         [
+          2.65,
+          0.21132
+         ],
+         [
+          2.7,
+          0.20741
+         ],
+         [
+          2.75,
+          0.20364
+         ],
+         [
+          2.8,
+          0.2
+         ],
+         [
+          2.85,
+          0.19649
+         ],
+         [
+          2.9,
+          0.1931
+         ],
+         [
+          2.95,
+          0.18983
+         ],
+         [
+          3.0,
+          0.18667
+         ],
+         [
+          3.05,
+          0.18361
+         ],
+         [
+          3.1,
+          0.18065
+         ],
+         [
+          3.15,
+          0.17778
+         ],
+         [
+          3.2,
+          0.175
+         ],
+         [
+          3.25,
+          0.17231
+         ],
+         [
+          3.3,
+          0.1697
+         ],
+         [
+          3.35,
+          0.16716
+         ],
+         [
+          3.4,
+          0.16471
+         ],
+         [
+          3.45,
+          0.16232
+         ],
+         [
+          3.5,
+          0.16
+         ],
+         [
+          3.55,
+          0.15775
+         ],
+         [
+          3.6,
+          0.15556
+         ],
+         [
+          3.65,
+          0.15342
+         ],
+         [
+          3.7,
+          0.15135
+         ],
+         [
+          3.75,
+          0.14933
+         ],
+         [
+          3.8,
+          0.14737
+         ],
+         [
+          3.85,
+          0.14545
+         ],
+         [
+          3.9,
+          0.14359
+         ],
+         [
+          3.95,
+          0.14177
+         ],
+         [
+          4.0,
+          0.14
+         ]
+        ],
+        "style": "line",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Averages over the top 30 m: Σd / Σ(d/x); the deepest value is extended to 30 m when the data stop short.",
+     "Fa, Fv and FPGA after SNI 1726:2019 with linear interpolation; PGA, Ss and S1 are bedrock (SB) values from the hazard map.",
+     "Site class SF (liquefiable, sensitive or very soft thick clay) needs a site-specific analysis; check it separately.",
+     "Use PGA_M as amax in the liquefaction analysis.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "SNI 1726:2019 site classification and design spectrum"
+   }
+  },
+  {
+   "kind": "site_class",
+   "inputs": {
+    "pga": 0.3
+   },
+   "error": "Enter PGA, Ss and S1 from the hazard map (site class SB)"
+  },
+  {
+   "kind": "spt_correction",
+   "inputs": {
+    "borehole_id": "BH-S1",
+    "energy_ratio": "72",
+    "borehole_diameter_mm": "100",
+    "rod_extra_m": "1.5",
+    "sampler_liners": "no"
+   },
+   "result": {
+    "summary": "Tests = 3; CE = 1.2; Refusals = 1",
+    "values": [
+     {
+      "label": "Tests",
+      "value": 3,
+      "unit": ""
+     },
+     {
+      "label": "Energy ratio",
+      "value": 72.0,
+      "unit": "%"
+     },
+     {
+      "label": "CE",
+      "value": 1.2,
+      "unit": ""
+     },
+     {
+      "label": "CB",
+      "value": 1.0,
+      "unit": ""
+     },
+     {
+      "label": "CS",
+      "value": 1.2,
+      "unit": ""
+     },
+     {
+      "label": "Refusals",
+      "value": 1,
+      "unit": ""
+     }
+    ],
+    "tables": [
+     {
+      "title": "SPT corrections",
+      "columns": [
+       "Depth (m)",
+       "Blows",
+       "Penetration (cm)",
+       "N (300 mm)",
+       "Remark",
+       "Soil",
+       "γ (kN/m³)",
+       "σv (kPa)",
+       "u (kPa)",
+       "σ'v (kPa)",
+       "CN",
+       "CE",
+       "CB",
+       "CS",
+       "CR",
+       "N60",
+       "(N1)60",
+       "N corrected",
+       "Consistency / density"
+      ],
+      "rows": [
+       [
+        3.0,
+        7.0,
+        30.0,
+        7.0,
+        "",
+        "Clay",
+        15.0,
+        45.0,
+        9.81,
+        35.19,
+        null,
+        1.2,
+        1.0,
+        1.2,
+        0.85,
+        8.568,
+        null,
+        8.568,
+        "Stiff"
+       ],
+       [
+        10.0,
+        22.0,
+        30.0,
+        22.0,
+        "",
+        "Sand",
+        17.0,
+        164.0,
+        78.48,
+        85.52,
+        1.081,
+        1.2,
+        1.0,
+        1.2,
+        1.0,
+        31.68,
+        34.26,
+        34.26,
+        "Dense"
+       ],
+       [
+        27.0,
+        50.0,
+        10.0,
+        150.0,
+        "Refusal",
+        "Sand",
+        19.0,
+        487.0,
+        245.2,
+        241.8,
+        0.6432,
+        1.2,
+        1.0,
+        1.2,
+        1.0,
+        216.0,
+        138.9,
+        138.9,
+        "Very dense"
+       ]
+      ],
+      "key": [
+       0,
+       3,
+       15,
+       17,
+       18
+      ],
+      "note": 4
+     }
+    ],
+    "charts": [
+     {
+      "title": "SPT N values",
+      "x": {
+       "label": "N",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Depth (m)",
+       "log": false,
+       "reverse": true
+      },
+      "series": [
+       {
+        "name": "N",
+        "points": [
+         [
+          7.0,
+          3.0
+         ],
+         [
+          22.0,
+          10.0
+         ],
+         [
+          150.0,
+          27.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "N60",
+        "points": [
+         [
+          8.568,
+          3.0
+         ],
+         [
+          31.68,
+          10.0
+         ],
+         [
+          216.0,
+          27.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "N corrected",
+        "points": [
+         [
+          8.568,
+          3.0
+         ],
+         [
+          34.257,
+          10.0
+         ],
+         [
+          138.92,
+          27.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "N60 = N × CE × CB × CS × CR with CE = ER / 60; (N1)60 = N60 × CN for sand; N corrected is N60 for clay and (N1)60 for sand.",
+     "CB after Skempton (1986) / Youd et al. (2001): 1.00 up to 115 mm, 1.05 at 150 mm, 1.15 from 200 mm, interpolated between; CR by rod length (depth + stick-up) after Youd et al. (2001): < 3 m 0.75, 3–4 m 0.80, 4–6 m 0.85, 6–10 m 0.95, 10–30 m 1.00.",
+     "CE, CB, CS and CR are applied in every soil to give N60; CN only in sand. EN ISO 22476-3 gives the rod length factor for sands, with 0.75 for 3–4 m.",
+     "Unit weight is taken from the row or estimated from N; total stress is summed from the ground surface and pore pressure is hydrostatic below the groundwater level.",
+     "Classes from N corrected: sand very loose to loose, medium dense, dense, very dense; clay very soft to soft, medium stiff, stiff, very stiff, hard.",
+     "CN = (Pa/σ'v)^0.5 ≤ 1.7 (Liao and Whitman 1986), applied to sand only.",
+     "At refusal N is extrapolated to 300 mm of penetration; treat these values with care.",
+     "σ'v above 200 kPa in sand: CN is uncertain at such stresses, and Youd et al. (2001) advise against the equation above 300 kPa."
+    ],
+    "method": "SPT energy and overburden corrections (Skempton 1986; Youd et al. 2001)"
+   }
+  },
+  {
+   "kind": "spt_correction",
+   "inputs": {
+    "borehole_id": "BH-A",
+    "sampler_liners": "yes",
+    "gamma": "18",
+    "gw_depth": ""
+   },
+   "result": {
+    "summary": "Tests = 6; CE = 1",
+    "values": [
+     {
+      "label": "Tests",
+      "value": 6,
+      "unit": ""
+     },
+     {
+      "label": "Energy ratio",
+      "value": 60.0,
+      "unit": "%"
+     },
+     {
+      "label": "CE",
+      "value": 1.0,
+      "unit": ""
+     },
+     {
+      "label": "CB",
+      "value": 1.0,
+      "unit": ""
+     },
+     {
+      "label": "CS",
+      "value": 1.0,
+      "unit": ""
+     },
+     {
+      "label": "Refusals",
+      "value": 0,
+      "unit": ""
+     }
+    ],
+    "tables": [
+     {
+      "title": "SPT corrections",
+      "columns": [
+       "Depth (m)",
+       "Blows",
+       "Penetration (cm)",
+       "N (300 mm)",
+       "Remark",
+       "Soil",
+       "γ (kN/m³)",
+       "σv (kPa)",
+       "u (kPa)",
+       "σ'v (kPa)",
+       "CN",
+       "CE",
+       "CB",
+       "CS",
+       "CR",
+       "N60",
+       "(N1)60",
+       "N corrected",
+       "Consistency / density"
+      ],
+      "rows": [
+       [
+        2.0,
+        4.0,
+        30.0,
+        4.0,
+        "",
+        "Clay",
+        17.6,
+        35.2,
+        9.81,
+        25.39,
+        null,
+        1.0,
+        1.0,
+        1.0,
+        0.75,
+        3.0,
+        null,
+        3.0,
+        "Very soft to soft"
+       ],
+       [
+        4.0,
+        6.0,
+        30.0,
+        6.0,
+        "",
+        "Sand",
+        19.0,
+        73.2,
+        29.43,
+        43.77,
+        1.512,
+        1.0,
+        1.0,
+        1.0,
+        0.85,
+        5.1,
+        7.709,
+        7.709,
+        "Very loose to loose"
+       ],
+       [
+        6.0,
+        8.0,
+        30.0,
+        8.0,
+        "",
+        "Sand",
+        19.0,
+        111.2,
+        49.05,
+        62.15,
+        1.268,
+        1.0,
+        1.0,
+        1.0,
+        0.95,
+        7.6,
+        9.64,
+        9.64,
+        "Very loose to loose"
+       ],
+       [
+        8.0,
+        10.0,
+        30.0,
+        10.0,
+        "",
+        "Sand",
+        19.0,
+        149.2,
+        68.67,
+        80.53,
+        1.114,
+        1.0,
+        1.0,
+        1.0,
+        0.95,
+        9.5,
+        10.59,
+        10.59,
+        "Medium dense"
+       ],
+       [
+        10.0,
+        25.0,
+        30.0,
+        25.0,
+        "",
+        "Sand",
+        19.0,
+        187.2,
+        88.29,
+        98.91,
+        1.005,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        25.0,
+        25.14,
+        25.14,
+        "Medium dense"
+       ],
+       [
+        12.0,
+        40.0,
+        30.0,
+        40.0,
+        "",
+        "Sand",
+        19.0,
+        225.2,
+        107.9,
+        117.3,
+        0.9234,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        40.0,
+        36.93,
+        36.93,
+        "Dense"
+       ]
+      ],
+      "key": [
+       0,
+       3,
+       15,
+       17,
+       18
+      ],
+      "note": 4
+     }
+    ],
+    "charts": [
+     {
+      "title": "SPT N values",
+      "x": {
+       "label": "N",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Depth (m)",
+       "log": false,
+       "reverse": true
+      },
+      "series": [
+       {
+        "name": "N",
+        "points": [
+         [
+          4.0,
+          2.0
+         ],
+         [
+          6.0,
+          4.0
+         ],
+         [
+          8.0,
+          6.0
+         ],
+         [
+          10.0,
+          8.0
+         ],
+         [
+          25.0,
+          10.0
+         ],
+         [
+          40.0,
+          12.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "N60",
+        "points": [
+         [
+          3.0,
+          2.0
+         ],
+         [
+          5.1,
+          4.0
+         ],
+         [
+          7.6,
+          6.0
+         ],
+         [
+          9.5,
+          8.0
+         ],
+         [
+          25.0,
+          10.0
+         ],
+         [
+          40.0,
+          12.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       },
+       {
+        "name": "N corrected",
+        "points": [
+         [
+          3.0,
+          2.0
+         ],
+         [
+          7.7087,
+          4.0
+         ],
+         [
+          9.6404,
+          6.0
+         ],
+         [
+          10.586,
+          8.0
+         ],
+         [
+          25.137,
+          10.0
+         ],
+         [
+          36.934,
+          12.0
+         ]
+        ],
+        "style": "both",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "N60 = N × CE × CB × CS × CR with CE = ER / 60; (N1)60 = N60 × CN for sand; N corrected is N60 for clay and (N1)60 for sand.",
+     "CB after Skempton (1986) / Youd et al. (2001): 1.00 up to 115 mm, 1.05 at 150 mm, 1.15 from 200 mm, interpolated between; CR by rod length (depth + stick-up) after Youd et al. (2001): < 3 m 0.75, 3–4 m 0.80, 4–6 m 0.85, 6–10 m 0.95, 10–30 m 1.00.",
+     "CE, CB, CS and CR are applied in every soil to give N60; CN only in sand. EN ISO 22476-3 gives the rod length factor for sands, with 0.75 for 3–4 m.",
+     "Unit weight is taken from the row or estimated from N; total stress is summed from the ground surface and pore pressure is hydrostatic below the groundwater level.",
+     "Classes from N corrected: sand very loose to loose, medium dense, dense, very dense; clay very soft to soft, medium stiff, stiff, very stiff, hard.",
+     "CN = (Pa/σ'v)^0.5 ≤ 1.7 (Liao and Whitman 1986), applied to sand only."
+    ],
+    "method": "SPT energy and overburden corrections (Skempton 1986; Youd et al. 2001)"
+   }
+  },
+  {
+   "kind": "spt_correction",
+   "inputs": {
+    "borehole_id": "BH-DRY",
+    "energy_ratio": "0"
+   },
+   "error": "The hammer energy ratio must be greater than zero"
+  },
+  {
+   "kind": "retaining_wall",
+   "inputs": {
+    "method": "rankine",
+    "wall_type": "cantilever",
+    "H": "6.7",
+    "toe": "0.7",
+    "heel": "2.6",
+    "t_top": "0.5",
+    "t_bot": "0.7",
+    "back_batter": "0",
+    "D_base": "0.7",
+    "gamma_c": "23.58",
+    "gamma": "18",
+    "gamma_sat": "",
+    "phi": "30",
+    "c": "0",
+    "beta": "10",
+    "delta": "",
+    "q": "0",
+    "gw": "",
+    "found_phi": "20",
+    "found_c": "40",
+    "found_gamma": "19",
+    "D_front": "1.5",
+    "q_allow": "",
+    "passive": "yes",
+    "kh": "0",
+    "kv": "0",
+    "fs_ot": "2",
+    "fs_sl": "1.5",
+    "fs_bc": "3",
+    "fs_ot_eq": "1.5",
+    "fs_sl_eq": "1.1",
+    "fs_bc_eq": "2"
+   },
+   "result": {
+    "summary": "FS overturning = 2.98; FS sliding = 2.73; e = 0.405 m; q_max = 189.1 kPa; FS bearing = 3.02; Checks = all OK",
+    "values": [
+     {
+      "label": "Base width B",
+      "value": 4.0,
+      "unit": "m"
+     },
+     {
+      "label": "Height of the pressure plane",
+      "value": 7.158,
+      "unit": "m"
+     },
+     {
+      "label": "Ka (c' = 0)",
+      "value": 0.3495,
+      "unit": ""
+     },
+     {
+      "label": "Kp (foundation soil)",
+      "value": 2.04,
+      "unit": ""
+     },
+     {
+      "label": "Active thrust Pa",
+      "value": 161.2,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Ph",
+      "value": 158.7,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Pv",
+      "value": 27.99,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Pa acts above the base underside at",
+      "value": 2.386,
+      "unit": "m"
+     },
+     {
+      "label": "Passive resistance Pp",
+      "value": 215.0,
+      "unit": "kN/m"
+     },
+     {
+      "label": "ΣV",
+      "value": 470.4,
+      "unit": "kN/m"
+     },
+     {
+      "label": "ΣM resisting",
+      "value": 1129.0,
+      "unit": "kN·m/m"
+     },
+     {
+      "label": "ΣM overturning",
+      "value": 378.8,
+      "unit": "kN·m/m"
+     },
+     {
+      "label": "Eccentricity e",
+      "value": 0.405,
+      "unit": "m"
+     },
+     {
+      "label": "B/6",
+      "value": 0.667,
+      "unit": "m"
+     },
+     {
+      "label": "q_max (toe)",
+      "value": 189.1,
+      "unit": "kPa"
+     },
+     {
+      "label": "q_min (heel)",
+      "value": 46.08,
+      "unit": "kPa"
+     },
+     {
+      "label": "Load inclination ψ",
+      "value": 18.6,
+      "unit": "°"
+     },
+     {
+      "label": "Ultimate bearing capacity qu",
+      "value": 570.9,
+      "unit": "kPa"
+     }
+    ],
+    "tables": [
+     {
+      "title": "Vertical forces and resisting moments about the toe",
+      "columns": [
+       "Item",
+       "Area (m²/m)",
+       "Force (kN/m)",
+       "Arm from toe (m)",
+       "Moment (kN·m/m)"
+      ],
+      "rows": [
+       [
+        "Stem",
+        3.6,
+        84.89,
+        1.097,
+        93.14
+       ],
+       [
+        "Base",
+        2.8,
+        66.02,
+        2.0,
+        132.0
+       ],
+       [
+        "Soil above the heel",
+        15.6,
+        280.8,
+        2.7,
+        758.2
+       ],
+       [
+        "Sloping backfill above the wall top",
+        0.596,
+        10.73,
+        3.133,
+        33.61
+       ],
+       [
+        "Earth thrust, vertical component Pv",
+        null,
+        27.99,
+        4.0,
+        112.0
+       ],
+       [
+        "Total",
+        null,
+        470.4,
+        null,
+        1129.0
+       ]
+      ],
+      "key": [
+       0,
+       2,
+       4
+      ]
+     },
+     {
+      "title": "Horizontal forces and overturning moments about the toe",
+      "columns": [
+       "Item",
+       "Force (kN/m)",
+       "Height above base (m)",
+       "Moment (kN·m/m)"
+      ],
+      "rows": [
+       [
+        "Earth thrust, horizontal component Ph",
+        158.7,
+        2.386,
+        378.8
+       ],
+       [
+        "Total, static",
+        158.7,
+        null,
+        378.8
+       ]
+      ],
+      "key": [
+       0,
+       1,
+       3
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Lateral pressure on the pressure plane",
+      "x": {
+       "label": "Horizontal pressure (kPa)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Depth below the top of the plane (m)",
+       "log": false,
+       "reverse": true
+      },
+      "series": [
+       {
+        "name": "Active earth pressure, horizontal",
+        "points": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.1088,
+          0.17896
+         ],
+         [
+          2.2176,
+          0.35792
+         ],
+         [
+          3.3264,
+          0.53688
+         ],
+         [
+          4.4352,
+          0.71585
+         ],
+         [
+          5.544,
+          0.89481
+         ],
+         [
+          6.6528,
+          1.0738
+         ],
+         [
+          7.7616,
+          1.2527
+         ],
+         [
+          8.8704,
+          1.4317
+         ],
+         [
+          9.9792,
+          1.6107
+         ],
+         [
+          11.088,
+          1.7896
+         ],
+         [
+          12.197,
+          1.9686
+         ],
+         [
+          13.306,
+          2.1475
+         ],
+         [
+          14.414,
+          2.3265
+         ],
+         [
+          15.523,
+          2.5055
+         ],
+         [
+          16.632,
+          2.6844
+         ],
+         [
+          17.741,
+          2.8634
+         ],
+         [
+          18.85,
+          3.0423
+         ],
+         [
+          19.958,
+          3.2213
+         ],
+         [
+          21.067,
+          3.4003
+         ],
+         [
+          22.176,
+          3.5792
+         ],
+         [
+          23.285,
+          3.7582
+         ],
+         [
+          24.394,
+          3.9371
+         ],
+         [
+          25.502,
+          4.1161
+         ],
+         [
+          26.611,
+          4.2951
+         ],
+         [
+          27.72,
+          4.474
+         ],
+         [
+          28.829,
+          4.653
+         ],
+         [
+          29.938,
+          4.832
+         ],
+         [
+          31.047,
+          5.0109
+         ],
+         [
+          32.155,
+          5.1899
+         ],
+         [
+          33.264,
+          5.3688
+         ],
+         [
+          34.373,
+          5.5478
+         ],
+         [
+          35.482,
+          5.7268
+         ],
+         [
+          36.591,
+          5.9057
+         ],
+         [
+          37.699,
+          6.0847
+         ],
+         [
+          38.808,
+          6.2636
+         ],
+         [
+          39.917,
+          6.4426
+         ],
+         [
+          41.026,
+          6.6216
+         ],
+         [
+          42.135,
+          6.8005
+         ],
+         [
+          43.243,
+          6.9795
+         ],
+         [
+          44.352,
+          7.1585
+         ],
+         [
+          44.352,
+          7.1585
+         ]
+        ],
+        "style": "line",
+        "dash": false
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Sliding resistance: ΣV·tan(2/3·φ'₂) + B·(2/3)·c'₂ (+ Pp when passive resistance is counted), after Das.",
+     "Passive resistance in front of the toe is counted.",
+     "Soil above the toe is ignored (conservative).",
+     "Bearing: Meyerhof equation with Hansen depth factors and Meyerhof inclination factors on B' = B − 2e (Das).",
+     "Required values: overturning ≥ 2.0, sliding ≥ 1.5, bearing ≥ 3.0, e ≤ B/6 static; ≥ 1.5, ≥ 1.1, ≥ 2.0 and e ≤ B/4 seismic, as common practice with SNI 8460:2017. Change them to the project specification where it differs.",
+     "Stem and base structural design (bending, shear, reinforcement) is not part of this check.",
+     "Overall stability (a slip surface below the wall) must be checked separately with the slope stability analysis.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Rankine earth pressure on the vertical plane through the heel; overturning, sliding and bearing after Das",
+    "section": {
+     "polygons": [
+      {
+       "role": "concrete",
+       "points": [
+        [
+         0.7,
+         0.7
+        ],
+        [
+         1.4,
+         0.7
+        ],
+        [
+         1.4,
+         6.7
+        ],
+        [
+         0.9,
+         6.7
+        ]
+       ]
+      },
+      {
+       "role": "concrete",
+       "points": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ],
+        [
+         4.0,
+         0.7
+        ],
+        [
+         0.0,
+         0.7
+        ]
+       ]
+      },
+      {
+       "role": "soil",
+       "points": [
+        [
+         1.4,
+         0.7
+        ],
+        [
+         4.0,
+         0.7
+        ],
+        [
+         4.0,
+         6.7
+        ],
+        [
+         1.4,
+         6.7
+        ]
+       ]
+      },
+      {
+       "role": "soil",
+       "points": [
+        [
+         1.4,
+         6.7
+        ],
+        [
+         4.0,
+         6.7
+        ],
+        [
+         4.0,
+         7.158
+        ]
+       ]
+      },
+      {
+       "role": "pressure",
+       "points": [
+        [
+         4.0,
+         7.158
+        ],
+        [
+         4.0,
+         7.158
+        ],
+        [
+         4.117,
+         6.801
+        ],
+        [
+         4.234,
+         6.443
+        ],
+        [
+         4.352,
+         6.085
+        ],
+        [
+         4.469,
+         5.727
+        ],
+        [
+         4.586,
+         5.369
+        ],
+        [
+         4.704,
+         5.011
+        ],
+        [
+         4.821,
+         4.653
+        ],
+        [
+         4.938,
+         4.295
+        ],
+        [
+         5.055,
+         3.937
+        ],
+        [
+         5.172,
+         3.579
+        ],
+        [
+         5.29,
+         3.221
+        ],
+        [
+         5.407,
+         2.863
+        ],
+        [
+         5.524,
+         2.505
+        ],
+        [
+         5.641,
+         2.148
+        ],
+        [
+         5.759,
+         1.79
+        ],
+        [
+         5.876,
+         1.432
+        ],
+        [
+         5.993,
+         1.074
+        ],
+        [
+         6.11,
+         0.716
+        ],
+        [
+         6.228,
+         0.358
+        ],
+        [
+         6.345,
+         0.0
+        ],
+        [
+         6.345,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ]
+       ]
+      },
+      {
+       "role": "bearing",
+       "points": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.675
+        ],
+        [
+         4.0,
+         -0.408
+        ],
+        [
+         4.0,
+         0.0
+        ]
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "role": "ground",
+       "points": [
+        [
+         1.4,
+         6.7
+        ],
+        [
+         8.02,
+         7.867
+        ]
+       ]
+      },
+      {
+       "role": "ground",
+       "points": [
+        [
+         -2.68,
+         1.5
+        ],
+        [
+         0.0,
+         1.5
+        ]
+       ]
+      },
+      {
+       "role": "plane",
+       "points": [
+        [
+         4.0,
+         0.0
+        ],
+        [
+         4.0,
+         7.158
+        ]
+       ]
+      }
+     ],
+     "arrows": [
+      {
+       "role": "force",
+       "label": "Pa",
+       "value": 161.2,
+       "unit": "kN/m",
+       "from": [
+        5.675,
+        2.682
+       ],
+       "to": [
+        4.0,
+        2.386
+       ]
+      },
+      {
+       "role": "weight",
+       "label": "W",
+       "value": 442.4,
+       "unit": "kN/m",
+       "from": [
+        2.299,
+        3.4
+       ],
+       "to": [
+        2.299,
+        1.6
+       ]
+      }
+     ],
+     "marks": [
+      {
+       "role": "third",
+       "at": [
+        1.333,
+        0.0
+       ]
+      },
+      {
+       "role": "third",
+       "at": [
+        2.667,
+        0.0
+       ]
+      },
+      {
+       "role": "resultant",
+       "at": [
+        1.595,
+        0.0
+       ]
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        2.0,
+        -0.134
+       ],
+       "text": "B = 4.00 m"
+      }
+     ],
+     "pressure_max": 44.35,
+     "method": "rankine"
+    },
+    "checks": [
+     {
+      "check": "Overturning FS",
+      "case": "Static",
+      "value": 2.98,
+      "unit": "",
+      "required": "≥ 2",
+      "ok": true
+     },
+     {
+      "check": "Sliding FS",
+      "case": "Static",
+      "value": 2.73,
+      "unit": "",
+      "required": "≥ 1.5",
+      "ok": true
+     },
+     {
+      "check": "Eccentricity e (m)",
+      "case": "Static",
+      "value": 0.405,
+      "unit": "m",
+      "required": "≤ B/6 = 0.667",
+      "ok": true
+     },
+     {
+      "check": "Bearing FS = qu / q_max",
+      "case": "Static",
+      "value": 3.02,
+      "unit": "",
+      "required": "≥ 3",
+      "ok": true
+     }
+    ],
+    "standards": [
+     [
+      "SNI 8460:2017",
+      "Geotechnical design requirements"
+     ],
+     [
+      "Das (2011)",
+      "Principles of Foundation Engineering: lateral earth pressure and retaining walls"
+     ],
+     [
+      "Mazindrani & Ganjali (1997)",
+      "Lateral earth pressure of c'–φ' soil behind sloping ground"
+     ],
+     [
+      "Mononobe–Okabe; Seed & Whitman (1970)",
+      "Seismic active earth pressure and its line of action"
+     ],
+     [
+      "Kramer (1996)",
+      "Geotechnical Earthquake Engineering: pseudo-static retaining wall design"
+     ]
+    ],
+    "status": "pass"
+   }
+  },
+  {
+   "kind": "retaining_wall",
+   "inputs": {
+    "method": "rankine",
+    "wall_type": "cantilever",
+    "H": "6.7",
+    "toe": "0.7",
+    "heel": "2.6",
+    "t_top": "0.5",
+    "t_bot": "0.7",
+    "back_batter": "0",
+    "D_base": "0.7",
+    "gamma_c": "23.58",
+    "gamma": "18",
+    "gamma_sat": "",
+    "phi": "30",
+    "c": "0",
+    "beta": "10",
+    "delta": "",
+    "q": "0",
+    "gw": "3",
+    "found_phi": "20",
+    "found_c": "40",
+    "found_gamma": "19",
+    "D_front": "1.5",
+    "q_allow": "",
+    "passive": "yes",
+    "kh": "0.15",
+    "kv": "0",
+    "fs_ot": "2",
+    "fs_sl": "1.5",
+    "fs_bc": "3",
+    "fs_ot_eq": "1.5",
+    "fs_sl_eq": "1.1",
+    "fs_bc_eq": "2"
+   },
+   "result": {
+    "summary": "FS overturning = 1.8; FS sliding = 2.03; e = 0.742 m; q_max = 213 kPa; FS bearing = 2.16; FS overturning, seismic = 1.08; FS sliding, seismic = 1.27; Checks = not OK",
+    "values": [
+     {
+      "label": "Base width B",
+      "value": 4.0,
+      "unit": "m"
+     },
+     {
+      "label": "Height of the pressure plane",
+      "value": 7.158,
+      "unit": "m"
+     },
+     {
+      "label": "Ka (c' = 0)",
+      "value": 0.3495,
+      "unit": ""
+     },
+     {
+      "label": "Kp (foundation soil)",
+      "value": 2.04,
+      "unit": ""
+     },
+     {
+      "label": "Active thrust Pa",
+      "value": 140.1,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Ph",
+      "value": 138.0,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Pv",
+      "value": 24.33,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Pa acts above the base underside at",
+      "value": 2.56,
+      "unit": "m"
+     },
+     {
+      "label": "Passive resistance Pp",
+      "value": 215.0,
+      "unit": "kN/m"
+     },
+     {
+      "label": "ΣV",
+      "value": 402.0,
+      "unit": "kN/m"
+     },
+     {
+      "label": "ΣM resisting",
+      "value": 1135.0,
+      "unit": "kN·m/m"
+     },
+     {
+      "label": "ΣM overturning",
+      "value": 629.6,
+      "unit": "kN·m/m"
+     },
+     {
+      "label": "Eccentricity e",
+      "value": 0.742,
+      "unit": "m"
+     },
+     {
+      "label": "B/6",
+      "value": 0.667,
+      "unit": "m"
+     },
+     {
+      "label": "q_max (toe)",
+      "value": 213.0,
+      "unit": "kPa"
+     },
+     {
+      "label": "q_min (heel)",
+      "value": 0.0,
+      "unit": "kPa"
+     },
+     {
+      "label": "Load inclination ψ",
+      "value": 27.0,
+      "unit": "°"
+     },
+     {
+      "label": "Ultimate bearing capacity qu",
+      "value": 461.1,
+      "unit": "kPa"
+     },
+     {
+      "label": "K_AE (Mononobe–Okabe)",
+      "value": 0.4921,
+      "unit": ""
+     },
+     {
+      "label": "ΔPAE",
+      "value": 57.16,
+      "unit": "kN/m"
+     },
+     {
+      "label": "Overturning FS, seismic",
+      "value": 1.08,
+      "unit": ""
+     },
+     {
+      "label": "Sliding FS, seismic",
+      "value": 1.27,
+      "unit": ""
+     },
+     {
+      "label": "Eccentricity e, seismic",
+      "value": 1.79,
+      "unit": "m"
+     },
+     {
+      "label": "q_max, seismic",
+      "value": 1319.0,
+      "unit": "kPa"
+     }
+    ],
+    "tables": [
+     {
+      "title": "Vertical forces and resisting moments about the toe",
+      "columns": [
+       "Item",
+       "Area (m²/m)",
+       "Force (kN/m)",
+       "Arm from toe (m)",
+       "Moment (kN·m/m)"
+      ],
+      "rows": [
+       [
+        "Stem",
+        3.6,
+        84.89,
+        1.097,
+        93.14
+       ],
+       [
+        "Base",
+        2.8,
+        66.02,
+        2.0,
+        132.0
+       ],
+       [
+        "Soil above the heel",
+        15.6,
+        288.6,
+        2.7,
+        779.2
+       ],
+       [
+        "Sloping backfill above the wall top",
+        0.596,
+        10.73,
+        3.133,
+        33.61
+       ],
+       [
+        "Earth thrust, vertical component Pv",
+        null,
+        24.33,
+        4.0,
+        97.32
+       ],
+       [
+        "Uplift under the base",
+        null,
+        -72.59,
+        2.667,
+        null
+       ],
+       [
+        "Total",
+        null,
+        402.0,
+        null,
+        1135.0
+       ]
+      ],
+      "key": [
+       0,
+       2,
+       4
+      ]
+     },
+     {
+      "title": "Horizontal forces and overturning moments about the toe",
+      "columns": [
+       "Item",
+       "Force (kN/m)",
+       "Height above base (m)",
+       "Moment (kN·m/m)"
+      ],
+      "rows": [
+       [
+        "Earth thrust, horizontal component Ph",
+        138.0,
+        2.56,
+        353.2
+       ],
+       [
+        "Water thrust on the plane",
+        67.15,
+        1.233,
+        82.82
+       ],
+       [
+        "Uplift under the base",
+        null,
+        null,
+        193.6
+       ],
+       [
+        "Total, static",
+        205.1,
+        null,
+        629.6
+       ],
+       [
+        "Seismic increment ΔPAE, horizontal",
+        56.3,
+        4.295,
+        241.8
+       ],
+       [
+        "Inertia of the wall and soil on it, kh·W",
+        67.54,
+        3.226,
+        217.9
+       ],
+       [
+        "Total, seismic",
+        329.0,
+        null,
+        1089.0
+       ]
+      ],
+      "key": [
+       0,
+       1,
+       3
+      ]
+     }
+    ],
+    "charts": [
+     {
+      "title": "Lateral pressure on the pressure plane",
+      "x": {
+       "label": "Horizontal pressure (kPa)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Depth below the top of the plane (m)",
+       "log": false,
+       "reverse": true
+      },
+      "series": [
+       {
+        "name": "Active earth pressure, horizontal",
+        "points": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          1.1088,
+          0.17896
+         ],
+         [
+          2.2176,
+          0.35792
+         ],
+         [
+          3.3264,
+          0.53688
+         ],
+         [
+          4.4352,
+          0.71585
+         ],
+         [
+          5.544,
+          0.89481
+         ],
+         [
+          6.6528,
+          1.0738
+         ],
+         [
+          7.7616,
+          1.2527
+         ],
+         [
+          8.8704,
+          1.4317
+         ],
+         [
+          9.9792,
+          1.6107
+         ],
+         [
+          11.088,
+          1.7896
+         ],
+         [
+          12.197,
+          1.9686
+         ],
+         [
+          13.306,
+          2.1475
+         ],
+         [
+          14.414,
+          2.3265
+         ],
+         [
+          15.523,
+          2.5055
+         ],
+         [
+          16.632,
+          2.6844
+         ],
+         [
+          17.741,
+          2.8634
+         ],
+         [
+          18.85,
+          3.0423
+         ],
+         [
+          19.958,
+          3.2213
+         ],
+         [
+          21.067,
+          3.4003
+         ],
+         [
+          21.81,
+          3.5792
+         ],
+         [
+          22.376,
+          3.7582
+         ],
+         [
+          22.942,
+          3.9371
+         ],
+         [
+          23.508,
+          4.1161
+         ],
+         [
+          24.074,
+          4.2951
+         ],
+         [
+          24.64,
+          4.474
+         ],
+         [
+          25.206,
+          4.653
+         ],
+         [
+          25.773,
+          4.832
+         ],
+         [
+          26.339,
+          5.0109
+         ],
+         [
+          26.905,
+          5.1899
+         ],
+         [
+          27.471,
+          5.3688
+         ],
+         [
+          28.037,
+          5.5478
+         ],
+         [
+          28.603,
+          5.7268
+         ],
+         [
+          29.169,
+          5.9057
+         ],
+         [
+          29.735,
+          6.0847
+         ],
+         [
+          30.301,
+          6.2636
+         ],
+         [
+          30.868,
+          6.4426
+         ],
+         [
+          31.434,
+          6.6216
+         ],
+         [
+          32.0,
+          6.8005
+         ],
+         [
+          32.566,
+          6.9795
+         ],
+         [
+          33.132,
+          7.1585
+         ],
+         [
+          33.132,
+          7.1585
+         ]
+        ],
+        "style": "line",
+        "dash": false
+       },
+       {
+        "name": "Water pressure",
+        "points": [
+         [
+          0.0,
+          3.4585
+         ],
+         [
+          36.297,
+          7.1585
+         ]
+        ],
+        "style": "line",
+        "dash": true
+       },
+       {
+        "name": "Seismic increment (inverted triangle)",
+        "points": [
+         [
+          15.729,
+          0.0
+         ],
+         [
+          17.16,
+          0.35792
+         ],
+         [
+          18.591,
+          0.71585
+         ],
+         [
+          20.022,
+          1.0738
+         ],
+         [
+          21.453,
+          1.4317
+         ],
+         [
+          22.884,
+          1.7896
+         ],
+         [
+          24.316,
+          2.1475
+         ],
+         [
+          25.747,
+          2.5055
+         ],
+         [
+          27.178,
+          2.8634
+         ],
+         [
+          28.609,
+          3.2213
+         ],
+         [
+          29.674,
+          3.5792
+         ],
+         [
+          30.02,
+          3.9371
+         ],
+         [
+          30.366,
+          4.2951
+         ],
+         [
+          30.711,
+          4.653
+         ],
+         [
+          31.057,
+          5.0109
+         ],
+         [
+          31.403,
+          5.3688
+         ],
+         [
+          31.749,
+          5.7268
+         ],
+         [
+          32.095,
+          6.0847
+         ],
+         [
+          32.44,
+          6.4426
+         ],
+         [
+          32.786,
+          6.8005
+         ],
+         [
+          33.132,
+          7.1585
+         ]
+        ],
+        "style": "line",
+        "dash": true
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Groundwater behind the wall: water thrust on the plane and triangular uplift under the base (no water in front) are included.",
+     "Seismic increment uses the average effective unit weight; hydrodynamic water pressure is not included.",
+     "e > B/6: part of the base lifts off; q_max = 2ΣV / (3(B/2 − e)).",
+     "Sliding resistance: ΣV·tan(2/3·φ'₂) + B·(2/3)·c'₂ (+ Pp when passive resistance is counted), after Das.",
+     "Passive resistance in front of the toe is counted.",
+     "Soil above the toe is ignored (conservative).",
+     "Bearing: Meyerhof equation with Hansen depth factors and Meyerhof inclination factors on B' = B − 2e (Das).",
+     "Required values: overturning ≥ 2.0, sliding ≥ 1.5, bearing ≥ 3.0, e ≤ B/6 static; ≥ 1.5, ≥ 1.1, ≥ 2.0 and e ≤ B/4 seismic, as common practice with SNI 8460:2017. Change them to the project specification where it differs.",
+     "Stem and base structural design (bending, shear, reinforcement) is not part of this check.",
+     "Overall stability (a slip surface below the wall) must be checked separately with the slope stability analysis.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Rankine earth pressure on the vertical plane through the heel; Mononobe–Okabe seismic increment (Seed & Whitman); overturning, sliding and bearing after Das",
+    "section": {
+     "polygons": [
+      {
+       "role": "concrete",
+       "points": [
+        [
+         0.7,
+         0.7
+        ],
+        [
+         1.4,
+         0.7
+        ],
+        [
+         1.4,
+         6.7
+        ],
+        [
+         0.9,
+         6.7
+        ]
+       ]
+      },
+      {
+       "role": "concrete",
+       "points": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ],
+        [
+         4.0,
+         0.7
+        ],
+        [
+         0.0,
+         0.7
+        ]
+       ]
+      },
+      {
+       "role": "soil",
+       "points": [
+        [
+         1.4,
+         0.7
+        ],
+        [
+         4.0,
+         0.7
+        ],
+        [
+         4.0,
+         6.7
+        ],
+        [
+         1.4,
+         6.7
+        ]
+       ]
+      },
+      {
+       "role": "soil",
+       "points": [
+        [
+         1.4,
+         6.7
+        ],
+        [
+         4.0,
+         6.7
+        ],
+        [
+         4.0,
+         7.158
+        ]
+       ]
+      },
+      {
+       "role": "pressure",
+       "points": [
+        [
+         4.0,
+         7.158
+        ],
+        [
+         4.0,
+         7.158
+        ],
+        [
+         4.157,
+         6.801
+        ],
+        [
+         4.314,
+         6.443
+        ],
+        [
+         4.471,
+         6.085
+        ],
+        [
+         4.628,
+         5.727
+        ],
+        [
+         4.785,
+         5.369
+        ],
+        [
+         4.942,
+         5.011
+        ],
+        [
+         5.099,
+         4.653
+        ],
+        [
+         5.256,
+         4.295
+        ],
+        [
+         5.413,
+         3.937
+        ],
+        [
+         5.544,
+         3.579
+        ],
+        [
+         5.624,
+         3.221
+        ],
+        [
+         5.704,
+         2.863
+        ],
+        [
+         5.784,
+         2.505
+        ],
+        [
+         5.864,
+         2.148
+        ],
+        [
+         5.944,
+         1.79
+        ],
+        [
+         6.024,
+         1.432
+        ],
+        [
+         6.105,
+         1.074
+        ],
+        [
+         6.185,
+         0.716
+        ],
+        [
+         6.265,
+         0.358
+        ],
+        [
+         6.345,
+         0.0
+        ],
+        [
+         6.345,
+         0.0
+        ],
+        [
+         4.0,
+         0.0
+        ]
+       ]
+      },
+      {
+       "role": "bearing",
+       "points": [
+        [
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         -1.675
+        ],
+        [
+         3.774,
+         0.0
+        ]
+       ]
+      }
+     ],
+     "lines": [
+      {
+       "role": "ground",
+       "points": [
+        [
+         1.4,
+         6.7
+        ],
+        [
+         8.02,
+         7.867
+        ]
+       ]
+      },
+      {
+       "role": "ground",
+       "points": [
+        [
+         -2.68,
+         1.5
+        ],
+        [
+         0.0,
+         1.5
+        ]
+       ]
+      },
+      {
+       "role": "plane",
+       "points": [
+        [
+         4.0,
+         0.0
+        ],
+        [
+         4.0,
+         7.158
+        ]
+       ]
+      },
+      {
+       "role": "water",
+       "points": [
+        [
+         1.4,
+         3.7
+        ],
+        [
+         8.02,
+         3.7
+        ]
+       ]
+      }
+     ],
+     "arrows": [
+      {
+       "role": "force",
+       "label": "Pa",
+       "value": 140.1,
+       "unit": "kN/m",
+       "from": [
+        5.675,
+        2.855
+       ],
+       "to": [
+        4.0,
+        2.56
+       ]
+      },
+      {
+       "role": "weight",
+       "label": "W",
+       "value": 450.2,
+       "unit": "kN/m",
+       "from": [
+        2.305,
+        3.4
+       ],
+       "to": [
+        2.305,
+        1.6
+       ]
+      }
+     ],
+     "marks": [
+      {
+       "role": "third",
+       "at": [
+        1.333,
+        0.0
+       ]
+      },
+      {
+       "role": "third",
+       "at": [
+        2.667,
+        0.0
+       ]
+      },
+      {
+       "role": "resultant",
+       "at": [
+        1.258,
+        0.0
+       ]
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        2.0,
+        -0.134
+       ],
+       "text": "B = 4.00 m"
+      }
+     ],
+     "pressure_max": 33.13,
+     "method": "rankine"
+    },
+    "checks": [
+     {
+      "check": "Overturning FS",
+      "case": "Static",
+      "value": 1.8,
+      "unit": "",
+      "required": "≥ 2",
+      "ok": false
+     },
+     {
+      "check": "Sliding FS",
+      "case": "Static",
+      "value": 2.03,
+      "unit": "",
+      "required": "≥ 1.5",
+      "ok": true
+     },
+     {
+      "check": "Eccentricity e (m)",
+      "case": "Static",
+      "value": 0.742,
+      "unit": "m",
+      "required": "≤ B/6 = 0.667",
+      "ok": false
+     },
+     {
+      "check": "Bearing FS = qu / q_max",
+      "case": "Static",
+      "value": 2.16,
+      "unit": "",
+      "required": "≥ 3",
+      "ok": false
+     },
+     {
+      "check": "Overturning FS",
+      "case": "Seismic",
+      "value": 1.08,
+      "unit": "",
+      "required": "≥ 1.5",
+      "ok": false
+     },
+     {
+      "check": "Sliding FS",
+      "case": "Seismic",
+      "value": 1.27,
+      "unit": "",
+      "required": "≥ 1.1",
+      "ok": true
+     },
+     {
+      "check": "Eccentricity e (m)",
+      "case": "Seismic",
+      "value": 1.79,
+      "unit": "m",
+      "required": "≤ B/4 = 1",
+      "ok": false
+     },
+     {
+      "check": "Bearing FS = qu / q_max",
+      "case": "Seismic",
+      "value": 0.281,
+      "unit": "",
+      "required": "≥ 2",
+      "ok": false
+     }
+    ],
+    "standards": [
+     [
+      "SNI 8460:2017",
+      "Geotechnical design requirements"
+     ],
+     [
+      "Das (2011)",
+      "Principles of Foundation Engineering: lateral earth pressure and retaining walls"
+     ],
+     [
+      "Mazindrani & Ganjali (1997)",
+      "Lateral earth pressure of c'–φ' soil behind sloping ground"
+     ],
+     [
+      "Mononobe–Okabe; Seed & Whitman (1970)",
+      "Seismic active earth pressure and its line of action"
+     ],
+     [
+      "Kramer (1996)",
+      "Geotechnical Earthquake Engineering: pseudo-static retaining wall design"
+     ]
+    ],
+    "status": "fail"
+   }
+  },
+  {
+   "kind": "slope",
+   "inputs": {
+    "mode": "infinite",
+    "geometry": "simple",
+    "H": "10",
+    "beta": "26.57",
+    "water": "none",
+    "ru": "",
+    "q": "0",
+    "kh": "0",
+    "z": "3",
+    "m": "0.5",
+    "gamma": "18",
+    "gamma_sat": "20",
+    "c": "5",
+    "phi": "30"
+   },
+   "result": {
+    "summary": "FS = 1.08; Required FS = 1.5",
+    "values": [
+     {
+      "label": "Slope angle β",
+      "value": 26.57,
+      "unit": "°"
+     },
+     {
+      "label": "Depth z",
+      "value": 3.0,
+      "unit": "m"
+     },
+     {
+      "label": "Water height ratio m",
+      "value": 0.5,
+      "unit": ""
+     },
+     {
+      "label": "Pore pressure u on the plane",
+      "value": 11.77,
+      "unit": "kPa"
+     },
+     {
+      "label": "Effective normal stress σ'n",
+      "value": 33.83,
+      "unit": "kPa"
+     },
+     {
+      "label": "Driving shear stress τ",
+      "value": 22.8,
+      "unit": "kPa"
+     },
+     {
+      "label": "Class",
+      "value": "Unsafe (FS < 1.25)",
+      "unit": ""
+     }
+    ],
+    "tables": [],
+    "charts": [
+     {
+      "title": "Factor of safety with depth of the slip plane",
+      "x": {
+       "label": "FS (capped at 5)",
+       "log": false,
+       "reverse": false
+      },
+      "y": {
+       "label": "Depth z (m)",
+       "log": false,
+       "reverse": true
+      },
+      "series": [
+       {
+        "name": "FS",
+        "points": [
+         [
+          5.0,
+          0.15
+         ],
+         [
+          3.0491,
+          0.3
+         ],
+         [
+          2.3182,
+          0.45
+         ],
+         [
+          1.9528,
+          0.6
+         ],
+         [
+          1.7335,
+          0.75
+         ],
+         [
+          1.5873,
+          0.9
+         ],
+         [
+          1.4829,
+          1.05
+         ],
+         [
+          1.4046,
+          1.2
+         ],
+         [
+          1.3437,
+          1.35
+         ],
+         [
+          1.295,
+          1.5
+         ],
+         [
+          1.2551,
+          1.65
+         ],
+         [
+          1.2219,
+          1.8
+         ],
+         [
+          1.1938,
+          1.95
+         ],
+         [
+          1.1697,
+          2.1
+         ],
+         [
+          1.1488,
+          2.25
+         ],
+         [
+          1.1305,
+          2.4
+         ],
+         [
+          1.1144,
+          2.55
+         ],
+         [
+          1.1001,
+          2.7
+         ],
+         [
+          1.0872,
+          2.85
+         ],
+         [
+          1.0757,
+          3.0
+         ],
+         [
+          1.0652,
+          3.15
+         ],
+         [
+          1.0558,
+          3.3
+         ],
+         [
+          1.0471,
+          3.45
+         ],
+         [
+          1.0391,
+          3.6
+         ],
+         [
+          1.0318,
+          3.75
+         ],
+         [
+          1.0251,
+          3.9
+         ],
+         [
+          1.0188,
+          4.05
+         ],
+         [
+          1.013,
+          4.2
+         ],
+         [
+          1.0076,
+          4.35
+         ],
+         [
+          1.0026,
+          4.5
+         ],
+         [
+          0.99788,
+          4.65
+         ],
+         [
+          0.99346,
+          4.8
+         ],
+         [
+          0.98931,
+          4.95
+         ],
+         [
+          0.9854,
+          5.1
+         ],
+         [
+          0.98172,
+          5.25
+         ],
+         [
+          0.97824,
+          5.4
+         ],
+         [
+          0.97494,
+          5.55
+         ],
+         [
+          0.97183,
+          5.7
+         ],
+         [
+          0.96887,
+          5.85
+         ],
+         [
+          0.96606,
+          6.0
+         ]
+        ],
+        "style": "line",
+        "dash": false
+       },
+       {
+        "name": "Required FS",
+        "points": [
+         [
+          1.5,
+          0.15
+         ],
+         [
+          1.5,
+          6.0
+         ]
+        ],
+        "style": "line",
+        "dash": true
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Infinite slope: slip plane parallel to the surface, seepage parallel to the slope, end effects ignored.",
+     "m = 0: dry; m = 1: water table at the ground surface.",
+     "Required FS after SNI 8460:2017: 1.25 to ≥ 2.0 by the uncertainty and the cost of failure; 1.5 is usual for permanent slopes, 1.1 under the seismic load.",
+     "Preliminary estimate only; results must be checked by a qualified geotechnical engineer."
+    ],
+    "method": "Infinite slope with seepage parallel to the slope (Das)",
+    "checks": [
+     {
+      "check": "Factor of safety",
+      "case": "Static",
+      "value": 1.08,
+      "unit": "",
+      "required": "≥ 1.5",
+      "ok": false
+     }
+    ],
+    "standards": [
+     [
+      "SNI 8460:2017",
+      "Geotechnical design requirements: minimum factors of safety for slopes"
+     ],
+     [
+      "Das (2010)",
+      "Principles of Geotechnical Engineering: infinite slope with seepage"
+     ]
+    ],
+    "status": "fail",
+    "classification": "Unsafe (FS < 1.25)"
+   }
+  },
+  {
+   "kind": "slope",
+   "inputs": {
+    "mode": "infinite"
+   },
+   "error": "Slope angle β is required"
+  },
+  {
+   "kind": "nothing",
+   "inputs": {},
+   "error": "Choose an analysis type"
+  }
+ ]
+}

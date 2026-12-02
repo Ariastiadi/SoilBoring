@@ -1,10 +1,15 @@
 services:
+  # The Rust server (root Dockerfile). nginx (frontend) serves the UI and proxies /api to it.
   backend:
     build:
       context: .
-      dockerfile: backend/Dockerfile
+      dockerfile: Dockerfile
+    # Starts as root only to make the bind-mounted ./data writable for the app user (uid 10001);
+    # the entrypoint then runs the server as that user.
+    user: "0:0"
     environment:
       DATA_DIR: /app/data
+      PORT: "8000"
       # Required: compose refuses to start without it (put it in .env, see .env.example).
       AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:?Set AUTH_TOKEN_SECRET in .env (see .env.example)}
       AUTH_TOKEN_TTL: ${AUTH_TOKEN_TTL:-28800}

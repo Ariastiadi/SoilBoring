@@ -1,10 +1,3 @@
-# Python
-__pycache__/
-.venv/
-venv/
-*.pyc
-.pytest_cache/
-
 # Node
 node_modules/
 dist/
@@ -18,12 +11,6 @@ data/*
 .env
 frontend/.env
 frontend/.env.local
-backend/.env
-
-# Local test tool caches
-.schemathesis/
-.ruff_cache/
-.mypy_cache/
 
 # Android app (android/)
 android/.gradle/
@@ -33,3 +20,6 @@ android/local.properties
 *.jks
 *.p12
 *.keystore
+
+# Rust build output
+target/

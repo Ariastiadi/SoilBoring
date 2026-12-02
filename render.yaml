@@ -1,4 +1,4 @@
-# Render Blueprint: one free web service (UI + API) using the root Dockerfile.
+# Render Blueprint: one free web service (UI + API) using the root Dockerfile (the Rust server).
 # Data lives in Postgres (DATABASE_URL, e.g. a free Neon database) because the free
 # web service has no persistent disk. See README "Deploy on Render (free)".
 services:

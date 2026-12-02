@@ -1,0 +1,10 @@
+# Not needed to build or run the deployment (the UI is built from frontend/, the function from
+# the root Cargo package and server/: server/src and server/data, which is compiled in).
+target/**
+android/**
+archive/**
+docs/**
+data/**
+scripts/**
+server/tests/**
+frontend/node_modules/**

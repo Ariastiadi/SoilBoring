@@ -7,7 +7,7 @@
  * Art. 11(3); consultancy direct cost, INKINDO 2025) and an indicative expected credit loss on the
  * receivables (PSAK 109 simplified approach) are calculated on the server.
  *
- * The server calculates (backend/app/erp_commercial.py, /api/erp/commercial); these pages show
+ * The server calculates (server/src/erp_commercial.rs, /api/erp/commercial); these pages show
  * the results and give a live preview while a document is drafted.
  */
 import { ReactNode, useEffect, useMemo, useState } from 'react'

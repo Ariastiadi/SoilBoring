@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Start backend (Uvicorn, auto-reload) and frontend (Vite) together for development.
+# Start the Rust server (cargo run) and the frontend (Vite) together for development.
 #   ./dev.sh
 #   BACKEND_PORT=9000 FRONTEND_PORT=5180 ./dev.sh
+# Vite reloads the UI on every change; after a server change, stop with Ctrl+C and start again
+# (cargo then rebuilds only what changed).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,14 +15,6 @@ BACKEND_HOST="${BACKEND_HOST:-0.0.0.0}"
 FRONTEND_HOST="${FRONTEND_HOST:-0.0.0.0}"
 # The Vite dev server forwards /api to the backend; keep it in sync with BACKEND_PORT.
 export VITE_BACKEND_URL="${VITE_BACKEND_URL:-http://127.0.0.1:$BACKEND_PORT}"
-
-if [[ -z "${UVICORN_CMD:-}" ]]; then
-  if [[ -x "$ROOT_DIR/.venv/bin/uvicorn" ]]; then
-    UVICORN_CMD="$ROOT_DIR/.venv/bin/uvicorn"
-  else
-    UVICORN_CMD="uvicorn"
-  fi
-fi
 
 log() {
   printf '[dev] %s\n' "$*"
@@ -50,10 +44,8 @@ cleanup() {
 trap cleanup EXIT
 trap cleanup INT TERM
 
-if ! command -v "$UVICORN_CMD" >/dev/null 2>&1; then
-  log "Could not find uvicorn command: $UVICORN_CMD"
-  log "Install the backend first: pip install -r backend/requirements.txt"
-  log "(or set UVICORN_CMD=/path/to/uvicorn when it lives in another venv)."
+if ! command -v cargo >/dev/null 2>&1; then
+  log "cargo is required to run the server: install Rust from https://rustup.rs"
   exit 1
 fi
 
@@ -67,8 +59,13 @@ if [[ ! -x frontend/node_modules/.bin/vite ]]; then
   (cd frontend && npm ci)
 fi
 
+# Build first, so a compile error stops here instead of scrolling past the Vite output.
+log "Building the server (cargo build)…"
+cargo build --package soilboring-server --bin soilboring
+
 log "Starting backend on http://$BACKEND_HOST:$BACKEND_PORT"
-"$UVICORN_CMD" backend.app.main:app --reload --host "$BACKEND_HOST" --port "$BACKEND_PORT" &
+# exec: the PID we keep is the server itself (cargo run replaces its own process).
+(HOST="$BACKEND_HOST" PORT="$BACKEND_PORT" exec cargo run --quiet --package soilboring-server --bin soilboring -- serve) &
 BACKEND_PID=$!
 
 log "Starting frontend on http://$FRONTEND_HOST:$FRONTEND_PORT (API proxied to $VITE_BACKEND_URL)"
