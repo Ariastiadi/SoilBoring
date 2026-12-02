@@ -96,6 +96,8 @@ cutover the JSON files are the source.
 ## Tests
 
 * Unit tests: `cargo test` (port the Python unit tests of a module next to it).
+* API tests in Rust: `cargo test --test api` (`tests/api/`, harness `tests/common/mod.rs`; how to
+  port a pytest file: `tests/README.md`). They replace `backend/tests` at the cutover.
 * API conformance: `SOILBORING_TARGET=rust pytest backend/tests/test_x.py` starts the binary
   (`$SOILBORING_RUST_BIN`, or a `cargo build`) on a free port (`SOILBORING_TEST_PORTS=a-b` to
   choose the range) with the tests' `DATA_DIR`, secret and `SOILBORING_TESTING=1`. With
