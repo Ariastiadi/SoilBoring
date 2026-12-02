@@ -8,7 +8,9 @@ use vercel_runtime::Error;
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let level = std::env::var("LOG_LEVEL").unwrap_or_else(|_| "info".into()).to_lowercase();
+    let level = std::env::var("LOG_LEVEL")
+        .unwrap_or_else(|_| "info".into())
+        .to_lowercase();
     let _ = tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_new(level)
@@ -16,8 +18,12 @@ async fn main() -> Result<(), Error> {
         )
         .with_writer(std::io::stderr)
         .try_init();
-    app::startup().await.map_err(|e| Error::from(e.to_string()))?;
+    app::startup()
+        .await
+        .map_err(|e| Error::from(e.to_string()))?;
     let router = app::build(app::AppState::from_env());
-    let service = ServiceBuilder::new().layer(VercelLayer::new()).service(router);
+    let service = ServiceBuilder::new()
+        .layer(VercelLayer::new())
+        .service(router);
     vercel_runtime::run(service).await
 }

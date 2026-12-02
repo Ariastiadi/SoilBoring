@@ -81,11 +81,16 @@ fn test_vercel_defaults() {
     let root = repo_root();
     let config: Value =
         serde_json::from_str(&fs::read_to_string(root.join("vercel.json")).unwrap()).unwrap();
-    assert!(config["functions"].get("backend/app/main.py").is_some());
-    assert!(
-        !str_of(&config["functions"]["backend/app/main.py"]["excludeFiles"])
-            .contains("frontend/dist")
-    );
+    // The API is the Rust function; Vercel serves the built UI as static files.
+    assert!(config["functions"].get("api/index.rs").is_some());
+    assert_eq!(config["outputDirectory"], "frontend/dist");
+    assert!(config["framework"].is_null());
+    let rewrites = config["rewrites"].as_array().unwrap();
+    assert!(rewrites
+        .iter()
+        .any(|r| r["source"] == "/api/:path*" && r["destination"] == "/api/index"));
+    let ignore = fs::read_to_string(root.join(".vercelignore")).unwrap();
+    assert!(!ignore.lines().any(|l| l.trim() == "frontend/dist/**"));
 
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_soilboring"))
         .arg("print-config")

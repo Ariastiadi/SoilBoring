@@ -229,7 +229,11 @@ fn prefer_ipv4(config: &mut tokio_postgres::Config) {
         let tokio_postgres::config::Host::Tcp(name) = host else {
             return; // unix sockets: nothing to resolve
         };
-        let port = ports.get(i).or_else(|| ports.first()).copied().unwrap_or(5432);
+        let port = ports
+            .get(i)
+            .or_else(|| ports.first())
+            .copied()
+            .unwrap_or(5432);
         let Ok(resolved) = (name.as_str(), port).to_socket_addrs() else {
             return; // let the driver resolve and report the error itself
         };
