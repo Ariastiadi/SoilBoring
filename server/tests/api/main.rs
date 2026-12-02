@@ -1,5 +1,5 @@
-//! API tests: the pytest files of `backend/tests` ported to Rust, one module per file with the
-//! same test names. All of them share one test binary (one build, one link) and run one at a
+//! API tests: the HTTP API contract, one module per area (they replaced the former pytest suite
+//! and keep its test names). All of them share one test binary (one build, one link) and run one at a
 //! time against a fresh in-process app; see `common/mod.rs` and `README.md`.
 
 #[macro_use]
@@ -12,6 +12,7 @@ mod test_ai_and_analytics;
 mod test_auth;
 mod test_calc_field;
 mod test_calc_lab;
+mod test_cli;
 mod test_client_reports;
 mod test_deploy;
 mod test_details;

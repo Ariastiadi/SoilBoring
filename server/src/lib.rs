@@ -1,6 +1,6 @@
 //! SoilBoring server library: the HTTP API of the field log, the business records and the
-//! worksheets, a drop-in replacement for the Python server in `backend/app` (same paths, JSON,
-//! status codes, error texts and stored documents). See `server/ARCHITECTURE.md`.
+//! worksheets. It replaced the earlier Python server without changing the API or the stored
+//! documents (same paths, JSON, status codes, error texts and files). See `server/ARCHITECTURE.md`.
 
 pub mod ags;
 pub mod ags_import;
@@ -40,6 +40,7 @@ pub mod report_templates;
 pub mod routers;
 pub mod seals;
 pub mod secrets;
+pub mod seed_demo;
 pub mod seismic;
 pub mod sheets;
 pub mod signup;
