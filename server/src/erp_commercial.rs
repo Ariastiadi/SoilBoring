@@ -2151,8 +2151,7 @@ pub fn work_plan_compute(
     let week = |k: usize| by_week.get(&(k as i64)).unwrap_or(&empty);
 
     let mut planned = vec![0.0f64; n + 1];
-    let plan_source;
-    if week_rows.iter().any(|w| num_of(w, "planned_pct").is_some()) {
+    let plan_source = if week_rows.iter().any(|w| num_of(w, "planned_pct").is_some()) {
         // Python fills in dict order: the sorted weekly rows, the last of equal weeks winning.
         for (k, w) in weeks_seen.iter().zip(&week_rows) {
             let i = py_index(planned.len(), *k)
@@ -2161,7 +2160,7 @@ pub fn work_plan_compute(
                 .filter(|x| *x != 0.0)
                 .unwrap_or(0.0);
         }
-        plan_source = "rows";
+        "rows"
     } else {
         for (a, (s, e)) in acts.iter().zip(&starts) {
             let weight = num_of(a, "weight_pct").unwrap_or(0.0);
@@ -2172,8 +2171,8 @@ pub fn work_plan_compute(
                 planned[i] += weight / span;
             }
         }
-        plan_source = "gantt";
-    }
+        "gantt"
+    };
     let actual: Vec<Option<f64>> = (0..=n).map(|k| num_of(week(k), "actual_pct")).collect();
     let last = (1..=n)
         .filter(|k| actual[*k].is_some() || num_of(week(*k), "realised").is_some())
