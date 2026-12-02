@@ -90,6 +90,31 @@ pub fn list_records(entity: &str) -> AppResult<Vec<Record>> {
     Ok(out)
 }
 
+/// The name a record is known by in the activity log: its title field, or for a record titled
+/// by a link (a vendor evaluation by its vendor) the linked record's title; the ID if neither.
+pub fn display_title(entity: &Entity, record: &Record) -> String {
+    let id = || record.get("id").map(py::str_of).unwrap_or_default();
+    let value = match record.get(&entity.title) {
+        Some(v) if py::truthy(v) => py::str_of(v),
+        _ => return id(),
+    };
+    let Some(linked_entity) = entity
+        .field(&entity.title)
+        .filter(|f| f.kind == "ref")
+        .and_then(|f| f.ref_entity.as_deref())
+        .and_then(entities::get)
+    else {
+        return value;
+    };
+    match get_record(&linked_entity.name, &value) {
+        Ok(linked) => match linked.get(&linked_entity.title) {
+            Some(v) if py::truthy(v) => py::str_of(v),
+            _ => value,
+        },
+        Err(_) => value,
+    }
+}
+
 pub fn get_record(entity: &str, record_id: &str) -> AppResult<Record> {
     let text = docstore::read_text(&doc_name(entity, record_id)?)?.ok_or(AppError::NotFound)?;
     match serde_json::from_str(&text)? {

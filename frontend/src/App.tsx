@@ -15,7 +15,7 @@ import { confirmLeave } from './unsaved'
 import { lang, setLang, t } from './i18n'
 import { appTitle, getPublicConfig, login as loginApi, setAuthToken, setUnauthorizedHandler, setupFirstAdmin } from './api'
 import type { Role, Session } from './api'
-import { BrandMark, Icon, PageHead, ROLE_LABELS } from './ui'
+import { BrandMark, Icon, PageHead, ROLE_LABELS, useFitFigures } from './ui'
 import { NavContext, type Intent, type TabKey } from './nav'
 import { SchemaContext, invalidate } from './records'
 import { apiGet, getApprovals, getSchemas, listAccountRequests, type Schemas } from './api'
@@ -93,9 +93,10 @@ function clearUserData() {
   USER_DATA_KEYS.forEach(key => window.localStorage.removeItem(key))
 }
 
-type NavItem = { key: TabKey, label: string, icon: string, entity?: string }
+type NavItem = { key: TabKey, label: string, icon: string, entity?: string | string[] }
 
 export default function App() {
+  useFitFigures()
   const [tab, setTab] = useState<TabKey>('boreholes')
   const [auth, setAuth] = useState<AuthState>(() => {
     if (typeof window === 'undefined') return null
@@ -208,7 +209,7 @@ export default function App() {
   // Work counters for the menu: my overdue tasks, field packages waiting, overdue lab work orders, crew warnings.
   const [workCounts, setWorkCounts] = useState<Record<string, number | null>>({})
   useEffect(() => {
-    if (!auth) return
+    if (!auth || auth.role === 'client') return
     let live = true
     apiGet<Record<string, number | null>>('/api/erp/work/summary').then(c => { if (live) setWorkCounts(c) }).catch(() => {})
     return () => { live = false }
@@ -282,7 +283,7 @@ export default function App() {
       window.scrollTo(0, 0)
     }
   }
-  const can = (entity?: string) => !entity || !schemas || !!schemas[entity]?.can_read
+  const can = (entity?: string | string[]) => !entity || !schemas || [entity].flat().every(e => !!schemas[e]?.can_read)
   const switchLanguage = () => { if (confirmLeave()) setLang(lang() === 'id' ? 'en' : 'id') }
 
   const work: NavItem[] = [
@@ -301,7 +302,7 @@ export default function App() {
     { key: 'contracts', label: t('Contracts'), icon: 'contract', entity: 'contracts' },
     { key: 'guarantees', label: t('Bank guarantees & SKBDN'), icon: 'contract', entity: 'guarantees' },
     { key: 'work_plans', label: t('Weekly work plans'), icon: 'calendar', entity: 'work_plans' },
-    { key: 'client_cards', label: t('Client cards'), icon: 'users', entity: 'clients' },
+    { key: 'client_cards', label: t('Client cards'), icon: 'users', entity: ['clients', 'invoices'] },
   ]
   const field: NavItem[] = [
     { key: 'boreholes', label: t('Boreholes'), icon: 'boreholes' },

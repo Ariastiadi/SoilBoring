@@ -1,10 +1,9 @@
-First Android release of SoilBoring: the same app as https://soilboring.vercel.app, installed on the phone.
+SoilBoring 1.1.0. The server behind https://soilboring.vercel.app now runs on Rust instead of Python. Logs, projects, accounts and passwords carry over unchanged, so you sign in as before.
 
-- **Photos from the camera or the gallery** for logs, CPT, field worksheets and lab sheets. Camera photos are also kept in Pictures/SoilBoring.
-- **GPS position** for boreholes and survey points. The location permission is asked the first time a page needs it.
-- **Exports** (CSV, KML, AGS4, recovery codes) are saved to Download/SoilBoring and opened with a suitable app.
-- **Print / save as PDF** opens the Android print dialog on A4.
-- **Offline logging** works as in the browser: a log submitted without a connection stays on the phone and is sent when the connection is back.
-- The back button goes back inside the app. A retry screen appears when there is no connection and nothing is stored yet.
+- **Activity log** says what changed in words: "Klien diubah (Jenis: Kontraktor → Pemerintah)" instead of internal field names and record IDs. On a phone each change is one block.
+- **Large amounts** such as Rp 12.500.000.000 shrink to fit their tile instead of breaking in the middle of the number.
+- **Vendor evaluations** are named by vendor and date, not by an internal code.
+- **Client cards** only appear for roles that can open them; field and lab staff no longer get an error page.
+- **Phone layout**: the dashboard's latest logs and the empty sample list read properly on a narrow screen.
 
-Android 8.0 or newer. Install `soilboring-v1.0.0.apk` below, or add `https://github.com/Ariastiadi/SoilBoring` in Obtainium or Komi Store to get updates.
+Android 8.0 or newer. Install `soilboring-v1.1.0.apk` below over the old version (same signing key), or let Obtainium / Komi Store update it from `https://github.com/Ariastiadi/SoilBoring`.

@@ -1002,8 +1002,15 @@ fn test_vendor_evaluation_scores_outcomes_and_standing() {
         json!({"quality": 30, "delivery": 25, "price": 20, "hse": 15, "responsiveness": 10})
     );
     let st = erp_ops::vendor_standing(&vid, &evaluations(), today());
-    assert!(st["status"] == "approved" && st["reevaluation_overdue"] == true); // due 1 Sep 2026, before 26 Oct 2026
-                                                                               // 40, 40, 60, 60, 40 -> (1200 + 1000 + 1200 + 900 + 400) / 100 = 47.0 -> below 60: blocked; no improvement actions written.
+    assert!(st["status"] == "approved" && st["reevaluation_overdue"] == true);
+    // The activity log names an evaluation by its vendor, not by the evaluation's internal ID.
+    let events = app.get("/api/audit").headers(&admin_headers).send().json();
+    assert!(events
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|e| e["action"] == "vendor_evaluations.created" && e["target"] == "Bengkel Hidrolik")); // due 1 Sep 2026, before 26 Oct 2026
+                                                                                                     // 40, 40, 60, 60, 40 -> (1200 + 1000 + 1200 + 900 + 400) / 100 = 47.0 -> below 60: blocked; no improvement actions written.
     let e2 = post(
         &app,
         "vendor_evaluations",

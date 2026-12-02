@@ -260,10 +260,7 @@ fn store(
     } else {
         "created"
     };
-    let target = match record.get(&entity.title) {
-        Some(v) if py::truthy(v) => py::str_of(v),
-        _ => record.get("id").map(py::str_of).unwrap_or_default(),
-    };
+    let target = records::display_title(entity, &record);
     audit::record(
         &user.email,
         &format!("{}.{action}", entity.name),
@@ -318,10 +315,7 @@ async fn delete_record(
             ));
         }
         let removed = records::remove(&entity.name, &record_id)?;
-        let target = match removed.get(&entity.title) {
-            Some(v) if py::truthy(v) => py::str_of(v),
-            _ => record_id.clone(),
-        };
+        let target = records::display_title(entity, &removed);
         audit::record(
             &user.email,
             &format!("{}.deleted", entity.name),
